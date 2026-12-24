@@ -1,59 +1,46 @@
 # Contributing to VibeTree
 
-We love your input! We want to make contributing to VibeTree as easy and transparent as possible, whether it's:
+Bug reports, ideas and pull requests are all welcome, from a typo to a whole feature.
 
-- Reporting a bug
-- Discussing the current state of the code
-- Submitting a fix
-- Proposing new features
-- Becoming a maintainer
+## Report a bug or suggest something
 
-## Development Process
+[Open an issue](https://github.com/sahithvibudhi/vibe-tree/issues/new). For a bug, include:
 
-We use GitHub to host code, to track issues and feature requests, as well as accept pull requests.
+- your operating system, VibeTree version and the agent you were using
+- the steps that led to it
+- what you expected, and what happened instead
 
-1. Fork the repo and create your branch from `main`
-2. If you've added code that should be tested, add tests
-3. If you've changed APIs, update the documentation
-4. Ensure the test suite passes
-5. Make sure your code lints
-6. Issue that pull request!
+## Find something to work on
 
-## Pull Request Process
+Pick anything from the [open issues](https://github.com/sahithvibudhi/vibe-tree/issues), and comment on it so that nobody else starts the same thing. For a large change, open an issue first so we can agree on the approach.
 
-1. Update the README.md with details of changes to the interface, this includes new environment variables, exposed ports, useful file locations and container parameters
-2. Increase the version numbers in any examples files and the README.md to the new version that this Pull Request would represent
-3. You may merge the Pull Request in once you have the sign-off of two other developers, or if you do not have permission to do that, you may request the second reviewer to merge it for you
+## Set up the project
 
-## Any contributions you make will be under the MIT Software License
+You need git, Node.js 22 and pnpm 8.
 
-In short, when you submit code changes, your submissions are understood to be under the same [MIT License](http://choosealicense.com/licenses/mit/) that covers the project. Feel free to contact the maintainers if that's a concern.
+```bash
+git clone https://github.com/sahithvibudhi/vibe-tree && cd vibe-tree
+pnpm install
+pnpm dev:desktop   # desktop app
+pnpm dev:all       # server and web app
+```
 
-## Report bugs using GitHub's [issues](https://github.com/sahithvibudhi/vibe-tree/issues)
+If the desktop app doesn't start, run `pnpm fix:electron`. [ARCHITECTURE.md](ARCHITECTURE.md) explains how the parts fit together.
 
-We use GitHub issues to track public bugs. Report a bug by [opening a new issue](https://github.com/sahithvibudhi/vibe-tree/issues/new); it's that easy!
+| Folder                          | What it holds                              |
+| ------------------------------- | ------------------------------------------ |
+| `apps/desktop`                  | The desktop app                            |
+| `apps/web`, `apps/server`       | The browser app and the server it talks to |
+| `packages/ui`                   | Screens and components the apps share      |
+| `packages/core`, `server-core`  | Git, worktrees, terminals and agents       |
+| `packages/cli`, `packages/auth` | The command line client and login          |
+| `apps/site`                     | The website and docs                       |
 
-## Write bug reports with detail, background, and sample code
+## Send a pull request
 
-**Great Bug Reports** tend to have:
+1. Fork the repository and create a branch from `main`.
+2. Make your change, with a test if it changes behaviour.
+3. Run `pnpm build:deps && pnpm test:run && pnpm typecheck && pnpm lint`.
+4. Open the pull request. Say what changed and why, and add a screenshot if it's visible.
 
-- A quick summary and/or background
-- Steps to reproduce
-  - Be specific!
-  - Give sample code if you can
-- What you expected would happen
-- What actually happens
-- Notes (possibly including why you think this might be happening, or stuff you tried that didn't work)
-
-## Use a Consistent Coding Style
-
-- 2 spaces for indentation rather than tabs
-- You can try running `pnpm lint` for style unification
-
-## License
-
-By contributing, you agree that your contributions will be licensed under its MIT License.
-
-## References
-
-This document was adapted from the open-source contribution guidelines for [Facebook's Draft](https://github.com/facebook/draft-js/blob/a9316a723f9e918afde44dea68b5f9f39b7d9b00/CONTRIBUTING.md)
+VibeTree is under the [MIT License](LICENSE), and so is anything you contribute.
