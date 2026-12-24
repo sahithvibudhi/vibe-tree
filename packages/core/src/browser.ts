@@ -15,6 +15,7 @@ export { escapeShellPath } from './utils/shell-escape';
 
 // Agent activity detection (pure string processing, browser-safe)
 export * from './utils/agent-activity';
+export * from './utils/agent-states';
 
 // Version info
 export const VERSION = '0.0.1';

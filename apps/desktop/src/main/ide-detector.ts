@@ -2,14 +2,9 @@ import { ipcMain } from 'electron';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import * as fs from 'fs';
+import type { IDE } from '@vibetree/core';
 
 const execAsync = promisify(exec);
-
-interface IDE {
-  name: string;
-  command: string;
-  icon?: string;
-}
 
 class IDEDetector {
   private detectedIDEs: IDE[] = [];

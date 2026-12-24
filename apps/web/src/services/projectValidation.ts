@@ -1,12 +1,6 @@
+import type { ProjectValidationResult } from '@vibetree/core';
 import { getServerHttpUrl } from './portDiscovery';
 import { authenticatedFetch } from './authService';
-
-interface ProjectValidationResult {
-  path: string;
-  name?: string;
-  valid: boolean;
-  error?: string;
-}
 
 interface AutoLoadResponse {
   projectPaths: string[];

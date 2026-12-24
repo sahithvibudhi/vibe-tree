@@ -1,4 +1,4 @@
-import type { AgentState } from '../hooks/useAgentStates';
+import type { AgentState } from '@vibetree/core';
 
 const STYLES: Record<AgentState, { dot: string; label: string }> = {
   working: { dot: 'bg-foreground animate-pulse', label: 'Agent working' },

@@ -1,14 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
-
-/**
- * Per-project VibeTree configuration, stored inside the repository at
- * .vibetree/config.json next to the lifecycle hooks, so a team can commit
- * shared defaults (which agent CLI this project uses).
- */
-export interface ProjectConfig {
-  agentCommand?: string;
-}
+import type { ProjectConfig } from '../types';
 
 function configPath(projectPath: string): string {
   return path.join(projectPath, '.vibetree', 'config.json');

@@ -1,12 +1,7 @@
 import { app } from 'electron';
 import path from 'path';
 import fs from 'fs';
-
-export interface RecentProject {
-  path: string;
-  name: string;
-  lastOpened: number;
-}
+import type { RecentProject } from '@vibetree/core';
 
 class RecentProjectsManager {
   private recentProjects: RecentProject[] = [];

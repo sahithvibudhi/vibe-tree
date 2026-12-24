@@ -4,5 +4,6 @@
     "outDir": "dist/preload",
     "module": "CommonJS"
   },
-  "include": ["src/preload/**/*"]
+  "include": ["src/preload/**/*"],
+  "exclude": ["src/preload/**/*.test.*"]
 }

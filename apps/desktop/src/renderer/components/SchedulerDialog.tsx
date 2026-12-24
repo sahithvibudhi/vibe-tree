@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger
 } from './ui/dropdown-menu';
 import { PlayCircle, StopCircle, History } from 'lucide-react';
+import type { SchedulerHistoryEntry } from '@vibetree/core';
 
 export interface SchedulerConfig {
   command: string;
@@ -30,13 +31,6 @@ interface SchedulerDialogProps {
   onStop: () => void | Promise<void>;
   isRunning: boolean;
   currentConfig: SchedulerConfig | null;
-}
-
-interface SchedulerHistoryEntry {
-  command: string;
-  delayMs: number;
-  repeat: boolean;
-  timestamp: number;
 }
 
 export function SchedulerDialog({

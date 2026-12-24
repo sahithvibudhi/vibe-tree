@@ -1,13 +1,6 @@
-import { AgentActivityMonitor } from '@vibetree/core';
+import { AgentActivityMonitor, type AgentState, type AgentStates } from '@vibetree/core';
 
-export type AgentState = 'idle' | 'working' | 'needs-input' | 'done';
-
-export interface AgentStateEntry {
-  worktreePath: string;
-  state: AgentState;
-}
-
-type ChangeListener = (states: Record<string, AgentStateEntry>) => void;
+type ChangeListener = (states: AgentStates) => void;
 
 /**
  * Fleet view of what every terminal session's agent is doing, derived
@@ -58,8 +51,8 @@ export class AgentStateTracker {
     else if (event === 'question') this.transition(sessionId, 'needs-input');
   }
 
-  getStates(): Record<string, AgentStateEntry> {
-    const states: Record<string, AgentStateEntry> = {};
+  getStates(): AgentStates {
+    const states: AgentStates = {};
     this.sessions.forEach((session, sessionId) => {
       states[sessionId] = { worktreePath: session.worktreePath, state: session.state };
     });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X, Folder, FolderGit2, ArrowUp } from 'lucide-react';
-import { listServerDirectory, type DirectoryListing } from '../services/fsBrowse';
+import type { DirectoryListing } from '@vibetree/core';
+import { listServerDirectory } from '../services/fsBrowse';
 import { SkeletonRows } from './Skeleton';
 
 interface DirectoryPickerProps {

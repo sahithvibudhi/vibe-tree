@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { Worktree } from '@vibetree/core';
+import type { Project as CoreProject, Worktree } from '@vibetree/core';
 
 export type ToastVariant = 'error' | 'success' | 'info';
 
@@ -9,12 +9,7 @@ export interface Toast {
   variant: ToastVariant;
 }
 
-interface Project {
-  id: string;
-  path: string;
-  name: string;
-  worktrees: Worktree[];
-  selectedWorktree: string | null;
+interface Project extends CoreProject {
   selectedTab: 'terminal' | 'changes' | 'preview';
 }
 

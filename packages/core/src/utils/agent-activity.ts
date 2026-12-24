@@ -38,7 +38,7 @@ export const QUESTION_PATTERNS: RegExp[] = [
 
 export type AgentActivityEvent = 'completed' | 'question';
 
-type AgentState = 'idle' | 'working' | 'completed' | 'question';
+type MonitorState = 'idle' | 'working' | AgentActivityEvent;
 
 /**
  * Per-session state machine. Events fire only for a working -> done
@@ -47,7 +47,7 @@ type AgentState = 'idle' | 'working' | 'completed' | 'question';
  * restores) must never look like the agent got busy or finished.
  */
 export class AgentActivityMonitor {
-  private state: AgentState = 'idle';
+  private state: MonitorState = 'idle';
   private hasNotifiedForCurrentCompletion = false;
 
   markUserInput(): void {

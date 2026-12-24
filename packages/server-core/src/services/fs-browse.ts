@@ -1,25 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
-
-export interface DirectoryEntry {
-  name: string;
-  path: string;
-  isGitRepo: boolean;
-}
-
-export interface DirectoryListing {
-  path: string;
-  parent: string | null;
-  isGitRepo: boolean;
-  entries: DirectoryEntry[];
-  truncated: boolean;
-}
-
-export interface DiscoveredRepo {
-  name: string;
-  path: string;
-}
+import type { DirectoryEntry, DirectoryListing, DiscoveredRepo } from '@vibetree/core';
 
 // Caps keep a single request bounded even on huge or network-mounted
 // directories; the client can always navigate deeper

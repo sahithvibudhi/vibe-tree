@@ -1,24 +1,7 @@
 import { useEffect, useState } from 'react';
+import { agentStatesByWorktree, countAgentStates, type AgentStates } from '@vibetree/core';
 import { useWebSocket } from './useWebSocket';
 import { useAppStore } from '../store';
-
-export type AgentState = 'idle' | 'working' | 'needs-input' | 'done';
-
-export interface AgentStateEntry {
-  worktreePath: string;
-  state: AgentState;
-}
-
-// Ranks states so a worktree with several sessions shows its most
-// attention-worthy one
-const URGENCY: AgentState[] = ['needs-input', 'working', 'done', 'idle'];
-
-export function mostUrgentState(states: AgentState[]): AgentState | null {
-  for (const state of URGENCY) {
-    if (states.includes(state)) return state;
-  }
-  return null;
-}
 
 /**
  * Live per-session agent states from the server, keyed by session ID.
@@ -27,7 +10,7 @@ export function mostUrgentState(states: AgentState[]): AgentState | null {
 export function useAgentStates() {
   const { getAdapter } = useWebSocket();
   const { connected } = useAppStore();
-  const [sessionStates, setSessionStates] = useState<Record<string, AgentStateEntry>>({});
+  const [sessionStates, setSessionStates] = useState<AgentStates>({});
 
   useEffect(() => {
     const adapter = getAdapter();
@@ -54,22 +37,8 @@ export function useAgentStates() {
     };
   }, [getAdapter, connected]);
 
-  const byWorktree: Record<string, AgentState> = {};
-  const grouped = new Map<string, AgentState[]>();
-  Object.values(sessionStates).forEach(({ worktreePath, state }) => {
-    grouped.set(worktreePath, [...(grouped.get(worktreePath) ?? []), state]);
-  });
-  grouped.forEach((states, worktreePath) => {
-    const urgent = mostUrgentState(states);
-    if (urgent) byWorktree[worktreePath] = urgent;
-  });
-
-  const counts = { working: 0, needsInput: 0, done: 0 };
-  Object.values(byWorktree).forEach((state) => {
-    if (state === 'working') counts.working += 1;
-    else if (state === 'needs-input') counts.needsInput += 1;
-    else if (state === 'done') counts.done += 1;
-  });
+  const byWorktree = agentStatesByWorktree(sessionStates);
+  const counts = countAgentStates(Object.values(byWorktree));
 
   return { sessionStates, byWorktree, counts };
 }

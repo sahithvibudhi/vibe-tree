@@ -5,23 +5,17 @@ import { execSync } from 'child_process';
 import {
   stripAnsiAndSplitLines,
   COMPLETION_PATTERNS,
-  QUESTION_PATTERNS
+  QUESTION_PATTERNS,
+  type AgentActivityEvent,
+  type NotificationPermissionStatus
 } from '@vibetree/core';
 import { notificationSettingsManager } from './notification-settings';
 
 // macOS notification flags - bit 25 controls "Allow Notifications"
 const ALLOW_NOTIFICATIONS_BIT = 1 << 25; // 33554432
 
-export type ClaudeNotificationType = 'completed' | 'question';
-
-export interface NotificationPermissionStatus {
-  supported: boolean;
-  authorized: boolean;
-  authorizationStatus: 'not-determined' | 'denied' | 'authorized' | 'provisional' | 'unknown';
-}
-
 interface NotificationInfo {
-  type: ClaudeNotificationType;
+  type: AgentActivityEvent;
   worktreePath: string;
   branchName: string;
   processId: string;
@@ -258,7 +252,7 @@ class NotificationManager {
    * Show a test notification (public method for testing from settings)
    */
   showTestNotification(
-    type: ClaudeNotificationType,
+    type: AgentActivityEvent,
     worktreePath: string,
     branchName: string
   ): boolean {
@@ -273,7 +267,7 @@ class NotificationManager {
    * Show a native notification
    */
   private showNotification(
-    type: ClaudeNotificationType,
+    type: AgentActivityEvent,
     worktreePath: string,
     branchName: string,
     processId: string

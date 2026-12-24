@@ -1,15 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Button } from './ui/button';
 import { FolderOpen, Clock } from 'lucide-react';
+import type { RecentProject } from '@vibetree/core';
 
 interface ProjectSelectorProps {
   onSelectProject: (path: string) => void;
-}
-
-interface RecentProject {
-  path: string;
-  name: string;
-  lastOpened: number;
 }
 
 export function ProjectSelector({ onSelectProject }: ProjectSelectorProps) {

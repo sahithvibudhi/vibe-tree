@@ -11,18 +11,13 @@ import {
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
 import { Check, GitBranch, Plus, RefreshCw, Trash2, Clock } from 'lucide-react';
+import type { Worktree } from '@vibetree/core';
 import { useToast } from './ui/use-toast';
 import { isProtectedBranch } from '../utils/worktree';
 import { DeletionReportingDialog } from './DeletionReportingDialog';
 import { activeSchedulersByWorktree, SCHEDULER_STATE_CHANGED_EVENT } from './ClaudeTerminal';
 import { cleanupWorktreeTerminals } from './TerminalGrid';
 import { backend } from '../services/backend';
-
-interface Worktree {
-  path: string;
-  branch: string;
-  head: string;
-}
 
 interface WorktreePanelProps {
   projectPath: string;
@@ -66,9 +61,7 @@ export function WorktreePanel({
   const loadWorktrees = useCallback(async () => {
     setRefreshing(true);
     try {
-      const result = await backend.git.listWorktrees(projectPath);
-      // Detached HEAD worktrees have no branch; the panel shows them by path
-      const trees = result.map((t) => ({ path: t.path, head: t.head, branch: t.branch ?? '' }));
+      const trees = await backend.git.listWorktrees(projectPath);
       setWorktrees(trees);
       onWorktreesChange?.(trees);
     } catch (error) {
@@ -281,7 +274,7 @@ export function WorktreePanel({
     if (!worktreeToDelete) return;
 
     // Store branch and path for the deletion dialog
-    const branchName = worktreeToDelete.branch.replace('refs/heads/', '');
+    const branchName = (worktreeToDelete.branch ?? '').replace('refs/heads/', '');
     const worktreePath = worktreeToDelete.path;
     setDeletionBranchName(branchName);
     setDeletionWorktreePath(worktreePath);
@@ -558,13 +551,13 @@ export function WorktreePanel({
             {worktreeToDelete && (
               <div className="bg-destructive/10 border border-destructive/20 rounded-md p-4">
                 <p className="text-sm">
-                  <strong>Branch:</strong> {worktreeToDelete.branch.replace('refs/heads/', '')}
+                  <strong>Branch:</strong> {worktreeToDelete.branch?.replace('refs/heads/', '')}
                 </p>
                 <p className="text-sm">
                   <strong>Path:</strong> {worktreeToDelete.path}
                 </p>
                 <p className="text-sm text-destructive mt-2">
-                   Both the worktree directory and git branch will be permanently deleted.
+                  Both the worktree directory and git branch will be permanently deleted.
                 </p>
               </div>
             )}
