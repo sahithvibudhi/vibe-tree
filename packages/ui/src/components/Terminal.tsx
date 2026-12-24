@@ -6,6 +6,7 @@ import { SerializeAddon } from '@xterm/addon-serialize';
 import { Unicode11Addon } from '@xterm/addon-unicode11';
 import { SearchAddon } from '@xterm/addon-search';
 import { escapeShellPath } from '@vibetree/core';
+import { terminalThemes } from '../theme/terminalThemes';
 import '@xterm/xterm/css/xterm.css';
 
 /**
@@ -59,62 +60,6 @@ export interface TerminalProps {
    */
   showSearchBar?: boolean;
 }
-
-/**
- * Get terminal color theme based on light/dark mode
- */
-const getTerminalTheme = (theme: 'light' | 'dark') => {
-  const themes = {
-    light: {
-      background: '#ffffff',
-      foreground: '#000000',
-      cursor: '#000000',
-      cursorAccent: '#ffffff',
-      selectionBackground: '#b5b5b5',
-      black: '#000000',
-      red: '#cd3131',
-      green: '#0dbc79',
-      yellow: '#e5e510',
-      blue: '#2472c8',
-      magenta: '#bc3fbc',
-      cyan: '#11a8cd',
-      white: '#e5e5e5',
-      brightBlack: '#666666',
-      brightRed: '#f14c4c',
-      brightGreen: '#23d18b',
-      brightYellow: '#f5f543',
-      brightBlue: '#3b8eea',
-      brightMagenta: '#d670d6',
-      brightCyan: '#29b8db',
-      brightWhite: '#e5e5e5'
-    },
-    dark: {
-      background: '#000000',
-      foreground: '#ffffff',
-      cursor: '#ffffff',
-      cursorAccent: '#000000',
-      selectionBackground: '#4a4a4a',
-      black: '#000000',
-      red: '#cd3131',
-      green: '#0dbc79',
-      yellow: '#e5e510',
-      blue: '#2472c8',
-      magenta: '#bc3fbc',
-      cyan: '#11a8cd',
-      white: '#e5e5e5',
-      brightBlack: '#666666',
-      brightRed: '#f14c4c',
-      brightGreen: '#23d18b',
-      brightYellow: '#f5f543',
-      brightBlue: '#3b8eea',
-      brightMagenta: '#d670d6',
-      brightCyan: '#29b8db',
-      brightWhite: '#e5e5e5'
-    }
-  };
-
-  return themes[theme];
-};
 
 /**
  * Terminal component that provides a cross-platform terminal interface
@@ -192,7 +137,7 @@ export const Terminal: React.FC<TerminalProps> = ({
 
     const term = new XTerm({
       ...terminalConfig,
-      theme: getTerminalTheme(theme)
+      theme: terminalThemes[theme]
     });
 
     // Load addons for enhanced functionality
@@ -342,7 +287,7 @@ export const Terminal: React.FC<TerminalProps> = ({
    */
   useEffect(() => {
     if (!terminal || !config.theme) return;
-    terminal.options.theme = getTerminalTheme(config.theme);
+    terminal.options.theme = terminalThemes[config.theme];
   }, [terminal, config.theme]);
 
   /**
