@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file.
 - The Linux app's executable is now called `vibetree-desktop`
 
 ### Fixed
+- A new task's terminal opens on the agent, without the shell's greeting or a garbled launch command
 - The packaged desktop app no longer crashes on launch because of missing dependencies
 - Quitting twice while terminals are closing no longer crashes the app
 - Pressing Enter restarts a terminal whose shell has exited

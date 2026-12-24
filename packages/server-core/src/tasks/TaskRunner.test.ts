@@ -94,7 +94,7 @@ describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
     expect(store.get(id)).toMatchObject({ branch: 'say-hi-to-users-team', worktreePath });
     expect(fs.existsSync(path.join(worktreePath, '.git'))).toBe(true);
     expect(opened).toHaveBeenCalledWith({ worktreePath, terminalId: `task-${id}` });
-    expect(written).toEqual([expect.stringMatching(/^claude "\$\(cat .*\.txt\)"\r$/)]);
+    expect(written).toEqual([expect.stringMatching(/^clear; claude "\$\(cat .*\.txt\)"\r$/)]);
     expect(prompt(id)).toBe(`Say "hi" to $USER's team`);
   });
 
@@ -153,8 +153,15 @@ describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
       expect(written).toEqual([]);
     });
 
-    it('reopens an agent that has stopped, and the task with it', async () => {
+    it('clears a new terminal before resuming in it', async () => {
       const { id } = await startTask();
+      await runner.send(id, 'Go on');
+      expect(written).toEqual([expect.stringMatching(/^clear; claude --continue /)]);
+    });
+
+    it('reopens a stopped agent in its terminal, keeping what is there', async () => {
+      const { id } = await startTask();
+      opened.mockResolvedValue({ success: true, processId: 'session', isNew: false });
       runner.update(id, { done: true });
       expect(store.get(id).doneAt).toBeTruthy();
 
