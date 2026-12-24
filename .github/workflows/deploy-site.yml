@@ -30,6 +30,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Leave out the site's tests
+        run: rm -r apps/site/test apps/site/package.json
+
       # The artifact path only works when a human has set the Pages source
       # to GitHub Actions; the workflow token is not allowed to create the
       # Pages site itself. Probe the real state and fall back to the
