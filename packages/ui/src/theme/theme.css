@@ -38,6 +38,7 @@
   --input: 115 10.2% 76.9%;
   --ring: 152.7 62.5% 26.5%;
   --radius: 0.5rem;
+  color-scheme: light;
 }
 
 .dark {
@@ -64,6 +65,7 @@
   --border: 150 13.3% 17.6%;
   --input: 146.2 12.1% 25.9%;
   --ring: 148.5 55.7% 63.7%;
+  color-scheme: dark;
 }
 
 body {
