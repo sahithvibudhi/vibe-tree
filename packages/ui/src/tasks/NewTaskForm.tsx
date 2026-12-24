@@ -5,7 +5,7 @@ import { ConnectAgent } from './ConnectAgent';
 import { Select } from '../controls/Select';
 import { card, plainButton, primaryButton } from '../controls/styles';
 import type { TasksActions, TasksData } from './types';
-import { useAction } from './useAction';
+import { useAction } from '../controls/useAction';
 
 interface NewTaskFormProps
   extends

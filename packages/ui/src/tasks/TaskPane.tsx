@@ -11,7 +11,7 @@ import { HandoffCard } from './HandoffCard';
 import { RequestCard } from './RequestCard';
 import { field, plainButton, primaryButton } from '../controls/styles';
 import type { TasksActions } from './types';
-import { useAction } from './useAction';
+import { useAction } from '../controls/useAction';
 
 interface TaskPaneProps {
   view: TaskView;

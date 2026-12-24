@@ -10,7 +10,7 @@ import { NewTaskForm } from './NewTaskForm';
 import { TaskList } from './TaskList';
 import { TaskPane } from './TaskPane';
 import type { TasksActions, TasksData } from './types';
-import { useAction } from './useAction';
+import { useAction } from '../controls/useAction';
 
 export interface TasksScreenProps {
   data: TasksData;

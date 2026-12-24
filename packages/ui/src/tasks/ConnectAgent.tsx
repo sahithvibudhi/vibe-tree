@@ -3,7 +3,7 @@ import type { KnownAgent } from '@vibetree/core';
 import { shortenHome } from './describe';
 import { plainButton } from '../controls/styles';
 import type { TasksActions, TasksData } from './types';
-import { useAction } from './useAction';
+import { useAction } from '../controls/useAction';
 
 interface ConnectAgentProps
   extends Pick<TasksData, 'connections'>, Pick<TasksActions, 'connectAgent'> {

@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { BranchTree } from '../character/BranchTree';
 import { Coconut } from '../character/Coconut';
 import { plainButton } from '../controls/styles';
-import { useAction } from '../tasks/useAction';
+import { useAction } from '../controls/useAction';
 import { CARD, cardTexts, copyCard } from './image';
 
 const MAX_BRANCHES = 14;

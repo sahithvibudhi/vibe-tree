@@ -4,7 +4,7 @@ import { Spinner } from '../controls/Spinner';
 import { plainButton, primaryButton } from '../controls/styles';
 import { shortenHome } from '../tasks/describe';
 import type { TasksActions, TasksData } from '../tasks/types';
-import { useAction } from '../tasks/useAction';
+import { useAction } from '../controls/useAction';
 import { AgentSwitch } from './AgentSwitch';
 import { StepHeading } from './StepHeading';
 

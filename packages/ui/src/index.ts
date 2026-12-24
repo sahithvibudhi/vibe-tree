@@ -16,6 +16,7 @@ export type { SegmentedControlProps, SegmentedOption } from './controls/Segmente
 export { NumberField } from './controls/NumberField';
 export { Select } from './controls/Select';
 export { Switch } from './controls/Switch';
+export { useAction } from './controls/useAction';
 export { field, plainButton, primaryButton } from './controls/styles';
 
 export { Welcome } from './onboarding/Welcome';
