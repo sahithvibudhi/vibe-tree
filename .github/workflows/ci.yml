@@ -78,7 +78,7 @@ jobs:
 
   build-windows:
     name: Build (Windows)
-    runs-on: windows-latest
+    runs-on: windows-2022
     needs: [lint-and-typecheck, unit-tests]
 
     steps:
@@ -101,12 +101,12 @@ jobs:
           node-version: 22.12.0
           cache: 'pnpm'
 
-      # The node-gyp bundled with pnpm 8 does not recognize the Visual Studio
-      # version on current windows-latest images, so native modules (node-pty)
-      # fail to build. Point install scripts at an up-to-date node-gyp.
+      # The node-gyp bundled with pnpm 8 does not recognize Visual Studio
+      # 2022. Pinned because newer majors require a later Node 22 than the
+      # one this workflow installs
       - name: Use current node-gyp
         run: |
-          npm install -g node-gyp@latest
+          npm install -g node-gyp@11
           "npm_config_node_gyp=$(npm root -g)\node-gyp\bin\node-gyp.js" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Install dependencies
@@ -214,7 +214,9 @@ jobs:
 
   web-e2e-tests:
     name: Web E2E Tests
-    runs-on: ubuntu-latest
+    # Playwright supports a fixed list of Ubuntu releases, so bump this
+    # together with @playwright/test
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
