@@ -10,6 +10,10 @@ describe('stripAnsi', () => {
     expect(stripAnsi(`${ESC}]0;title${BEL}text`)).toBe('text');
     expect(stripAnsi('plain')).toBe('plain');
   });
+
+  it('keeps words apart when the cursor moves between them', () => {
+    expect(stripAnsi(`Yes,${ESC}[12GI${ESC}[1Ctrust`)).toBe('Yes, I trust');
+  });
 });
 
 describe('AgentActivityMonitor', () => {
@@ -27,6 +31,22 @@ describe('AgentActivityMonitor', () => {
     const monitor = new AgentActivityMonitor();
     monitor.markUserInput();
     expect(monitor.processOutput('Do you want to proceed? [y/N]')).toBe('question');
+  });
+
+  it.each([
+    [
+      'the highlighted answer',
+      `${ESC}[2G${ESC}[38;5;153m❯${ESC}[4G${ESC}[38;5;246m1.${ESC}[7G${ESC}[38;5;153mYes,${ESC}[12GI${ESC}[14Gtrust${ESC}[39m`
+    ],
+    [
+      'the key hints',
+      `${ESC}[2GEnter${ESC}[8Gto${ESC}[11Gconfirm${ESC}[19G·${ESC}[21GEsc${ESC}[25Gto${ESC}[28Gcancel`
+    ]
+  ])('fires question when Claude Code asks about a new folder, from %s', (_part, output) => {
+    const monitor = new AgentActivityMonitor();
+    monitor.markUserInput();
+    expect(monitor.processOutput(`${ESC}[2GQuick${ESC}[8Gsafety${ESC}[15Gcheck:`)).toBeNull();
+    expect(monitor.processOutput(output)).toBe('question');
   });
 
   it('fires only once per prompt', () => {

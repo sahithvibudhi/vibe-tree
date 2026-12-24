@@ -19,11 +19,14 @@ test('project tabs scroll on a phone and leave the add button in reach', async (
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const addProject = page.getByRole('button', { name: 'Add project' });
+  const folder = page.getByPlaceholder('/path/to/your/project');
 
   for (const name of PROJECTS) {
     await addProject.click();
-    await page.getByPlaceholder('/path/to/your/project').fill(path.join(code, name));
+    await folder.fill(path.join(code, name));
     await page.locator('button[type="submit"]').click();
+    // The project also shows up among the picker's recent ones while it closes
+    await expect(folder).toBeHidden();
     await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 0.95 });
   }
 
