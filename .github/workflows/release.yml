@@ -32,10 +32,14 @@ jobs:
         # node-pty cannot compile there
         # ubuntu-22.04 because node-pty links against the build machine's
         # glibc, so building on a newer image drops support for older distros
-        os: [macos-latest, ubuntu-22.04, windows-2022]
+        # Two Macs because node-pty is compiled for the build machine's CPU, so
+        # an Intel app packaged on Apple Silicon cannot load it
+        os: [macos-latest, macos-15-intel, ubuntu-22.04, windows-2022]
         include:
           - os: macos-latest
             platform: mac
+          - os: macos-15-intel
+            platform: mac-intel
           - os: ubuntu-22.04
             platform: linux
           - os: windows-2022
@@ -72,7 +76,7 @@ jobs:
           "npm_config_node_gyp=$(npm root -g)\node-gyp\bin\node-gyp.js" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Install setuptools for Python (macOS)
-        if: matrix.os == 'macos-latest'
+        if: startsWith(matrix.platform, 'mac')
         run: pip install setuptools
 
       - name: Install dependencies
@@ -138,6 +142,7 @@ jobs:
         with:
           files: |
             mac-executables/*
+            mac-intel-executables/*
             linux-executables/*
             win-executables/*
           fail_on_unmatched_files: true
