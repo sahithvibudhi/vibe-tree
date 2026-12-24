@@ -11,6 +11,7 @@ function savedAs(settings: Partial<AppSettings>) {
     hasSeenOnboarding: true,
     openProjects: [],
     frontProject: null,
+    defaultAgent: null,
     ...settings
   });
 }

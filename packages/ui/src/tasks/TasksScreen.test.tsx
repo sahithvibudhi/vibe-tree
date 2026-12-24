@@ -1,6 +1,13 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { AgentRequest, AgentSession, AgentState, Handoff, Task } from '@vibetree/core';
+import type {
+  AgentKind,
+  AgentRequest,
+  AgentSession,
+  AgentState,
+  Handoff,
+  Task
+} from '@vibetree/core';
 import { TasksScreen } from './TasksScreen';
 import type { TasksActions, TasksData } from './types';
 
@@ -43,7 +50,7 @@ const states = (entries: Record<string, AgentState>) =>
     ])
   );
 
-function show(changes: Partial<TasksData> = {}) {
+function show(changes: Partial<TasksData> = {}, defaultAgent?: AgentKind) {
   const actions = {
     create: vi.fn<TasksActions['create']>(async (tasks) =>
       tasks.map(({ title }, index) => task(`new-${index}`, { title }))
@@ -75,7 +82,7 @@ function show(changes: Partial<TasksData> = {}) {
     handoffs: [],
     ...changes
   };
-  render(<TasksScreen data={data} actions={actions} />);
+  render(<TasksScreen data={data} actions={actions} defaultAgent={defaultAgent} />);
   return actions;
 }
 
@@ -98,6 +105,15 @@ describe('adding tasks', () => {
       { title: 'Add export', ...shared }
     ]);
     await waitFor(() => expect(screen.getByLabelText('What should get done?')).toHaveValue(''));
+  });
+
+  it('picks the default agent, or else the last one used', () => {
+    const tasks = [task('old', { agent: 'codex' })];
+    show({ tasks });
+    expect(screen.getByLabelText('Agent')).toHaveValue('codex');
+    cleanup();
+    show({ tasks }, 'claude');
+    expect(screen.getByLabelText('Agent')).toHaveValue('claude');
   });
 
   it('starts with the keyboard and saves for later', () => {

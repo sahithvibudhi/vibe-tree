@@ -4,6 +4,8 @@ import type { TelemetryStatus } from '@vibetree/core';
 import { GeneralSettings } from './settings/GeneralSettings';
 import { TelemetryPrompt } from './TelemetryPrompt';
 
+vi.mock('../contexts/TasksContext', () => ({ useTasks: () => ({ data: { agents: [] } }) }));
+
 const { telemetry } = window.electronAPI;
 const settings = <GeneralSettings theme="system" onThemeChange={() => {}} />;
 let push: (status: TelemetryStatus) => void;

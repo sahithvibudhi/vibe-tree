@@ -68,7 +68,12 @@ Object.defineProperty(window, 'electronAPI', {
     },
     appSettings: {
       get: vi.fn(() =>
-        Promise.resolve({ hasSeenOnboarding: true, openProjects: [], frontProject: null })
+        Promise.resolve({
+          hasSeenOnboarding: true,
+          openProjects: [],
+          frontProject: null,
+          defaultAgent: null
+        })
       ),
       update: vi.fn(() => Promise.resolve())
     },

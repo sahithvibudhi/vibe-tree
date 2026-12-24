@@ -1,5 +1,7 @@
-import type { ThemePreference } from '@vibetree/core';
-import { SegmentedControl, SettingGroup, SettingRow, Switch } from '@vibetree/ui';
+import type { AgentKind, ThemePreference } from '@vibetree/core';
+import { SegmentedControl, Select, SettingGroup, SettingRow, Switch } from '@vibetree/ui';
+import { useTasks } from '../../contexts/TasksContext';
+import { useAppSettings } from '../../hooks/useAppSettings';
 import { TELEMETRY_DOCS, useTelemetry } from '../../hooks/useTelemetry';
 
 const THEMES: { value: ThemePreference; label: string }[] = [
@@ -7,6 +9,8 @@ const THEMES: { value: ThemePreference; label: string }[] = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' }
 ];
+
+const LAST_USED = 'last-used';
 
 interface GeneralSettingsProps {
   theme: ThemePreference;
@@ -16,6 +20,8 @@ interface GeneralSettingsProps {
 export function GeneralSettings({ theme, onThemeChange }: GeneralSettingsProps) {
   const { available, consent } = useTelemetry();
   const sharing = available && consent === 'granted';
+  const { agents } = useTasks().data;
+  const [settings, updateSettings] = useAppSettings();
 
   return (
     <>
@@ -27,6 +33,24 @@ export function GeneralSettings({ theme, onThemeChange }: GeneralSettingsProps) 
             value={theme}
             onChange={onThemeChange}
           />
+        </SettingRow>
+      </SettingGroup>
+      <SettingGroup title="New tasks">
+        <SettingRow label="Default agent" detail="Picked first when you write a new task">
+          <Select
+            aria-label="Default agent"
+            value={settings?.defaultAgent ?? LAST_USED}
+            onChange={({ target: { value } }) =>
+              updateSettings({ defaultAgent: value === LAST_USED ? null : (value as AgentKind) })
+            }
+          >
+            <option value={LAST_USED}>Last used</option>
+            {agents.map(({ kind, name, installed }) => (
+              <option key={kind} value={kind} disabled={!installed}>
+                {installed ? name : `${name} (not installed)`}
+              </option>
+            ))}
+          </Select>
         </SettingRow>
       </SettingGroup>
       <SettingGroup title="Privacy">
