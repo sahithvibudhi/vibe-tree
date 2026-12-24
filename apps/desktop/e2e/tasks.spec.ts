@@ -38,6 +38,8 @@ test.describe('Tasks', () => {
     for (const file of ['.bash_profile', '.bashrc']) {
       fs.writeFileSync(path.join(home, file), `PATH="${__dirname}/fixtures/bin:$PATH"\n`);
     }
+    // Prints before the prompt is ready, like the macOS notice about zsh
+    fs.appendFileSync(path.join(home, '.bash_profile'), 'echo shell greeting; sleep 0.5\n');
     await launch();
     await app.evaluate(({ dialog }, folder) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
@@ -68,6 +70,7 @@ test.describe('Tasks', () => {
 
     await page.getByRole('button', { name: 'Open terminal' }).click();
     await expect(page.locator('.xterm-rows').first()).toContainText('tests allowed');
+    await expect(page.locator('.xterm-rows').first()).not.toContainText(/shell greeting|\.txt/);
     await expect(page.locator('button[data-worktree-branch="ask-before-testing"]')).toBeVisible();
 
     await page.getByTestId('tasks-button').click();
