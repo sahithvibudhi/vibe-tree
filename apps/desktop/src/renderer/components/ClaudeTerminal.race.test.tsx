@@ -81,10 +81,12 @@ vi.mock('@xterm/addon-search', () => ({ SearchAddon: class {} }));
 vi.mock('@xterm/xterm/css/xterm.css', () => ({}));
 vi.mock('./SchedulerDialog', () => ({ SchedulerDialog: () => null }));
 
-const { shellWrite, shellStart, startResolvers } = vi.hoisted(() => {
+const { shellWrite, shellStart, startResolvers, exitListeners } = vi.hoisted(() => {
   const startResolvers: Array<() => void> = [];
+  const exitListeners = new Set<(code: number) => void>();
   return {
     startResolvers,
+    exitListeners,
     shellWrite: vi.fn(),
     shellStart: vi.fn(
       () =>
@@ -105,7 +107,10 @@ vi.mock('../services/backend', () => ({
       write: (...args: unknown[]) => shellWrite(...(args as [])),
       resize: vi.fn(async () => ({ success: true })),
       onOutput: vi.fn(() => () => {}),
-      onExit: vi.fn(() => () => {}),
+      onExit: vi.fn((_processId: string, listener: (code: number) => void) => {
+        exitListeners.add(listener);
+        return () => exitListeners.delete(listener);
+      }),
       status: vi.fn(async () => ({ running: true }))
     }
   }
@@ -127,6 +132,7 @@ describe('ClaudeTerminal input listener lifecycle', () => {
   beforeEach(() => {
     FakeTerminal.instances.length = 0;
     startResolvers.length = 0;
+    exitListeners.clear();
     shellWrite.mockClear();
     shellStart.mockClear();
     const api = window.electronAPI as unknown as Record<string, unknown>;
@@ -160,10 +166,7 @@ describe('ClaudeTerminal input listener lifecycle', () => {
     });
 
     await waitFor(() => {
-      const live = FakeTerminal.instances.reduce(
-        (sum, term) => sum + term.liveDataHandlerCount,
-        0
-      );
+      const live = FakeTerminal.instances.reduce((sum, term) => sum + term.liveDataHandlerCount, 0);
       expect(live).toBeGreaterThan(0);
     });
 
@@ -176,5 +179,28 @@ describe('ClaudeTerminal input listener lifecycle', () => {
     FakeTerminal.instances.forEach((term) => term.emitData('x'));
     expect(shellWrite).toHaveBeenCalledTimes(1);
     expect(shellWrite).toHaveBeenCalledWith('pid-1', 'x');
+  });
+
+  it('starts a new shell when Enter is pressed after the shell exits', async () => {
+    render(<ClaudeTerminal worktreePath="/tmp/repo-a" terminalId="term-1" isVisible />);
+    await waitFor(() => expect(shellStart).toHaveBeenCalledTimes(1));
+    await act(async () => startResolvers[0]());
+    await waitFor(() => expect(exitListeners.size).toBe(1));
+
+    const type = (data: string) =>
+      act(async () => FakeTerminal.instances.forEach((term) => term.emitData(data)));
+
+    await act(async () => exitListeners.forEach((listener) => listener(0)));
+    await type('x');
+    expect(shellStart).toHaveBeenCalledTimes(1);
+
+    await type('\r');
+    expect(shellStart).toHaveBeenCalledTimes(2);
+    expect(shellWrite).not.toHaveBeenCalled();
+
+    await act(async () => startResolvers[1]());
+    await type('y');
+    expect(shellWrite).toHaveBeenCalledTimes(1);
+    expect(shellWrite).toHaveBeenCalledWith('pid-1', 'y');
   });
 });
