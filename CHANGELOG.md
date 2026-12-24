@@ -13,6 +13,8 @@ All notable changes to this project will be documented in this file.
 - Unified and split diffs
 - Send the agent a note from a line of the diff (web app only)
 - A coconut that shows how your tasks are going
+- A day card with the tasks you finished, which you can copy as an image
+- Optional sounds when a task starts, needs you or is done, off by default
 
 ### Changed
 - New look for the desktop and web apps, in light and dark, with new fonts and a branch graph in the worktree list
