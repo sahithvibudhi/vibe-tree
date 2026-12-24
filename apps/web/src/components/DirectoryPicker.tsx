@@ -55,7 +55,7 @@ export function DirectoryPicker({ open, onClose, onSelect }: DirectoryPickerProp
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
+      className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50"
       onClick={onClose}
     >
       <div

@@ -8,11 +8,11 @@ export function ConnectionStatus() {
   const { connected, connecting, error } = useAppStore();
 
   const state = connecting
-    ? { dot: 'bg-yellow-500 animate-pulse', label: 'Connecting' }
+    ? { dot: 'bg-attention animate-pulse', label: 'Connecting' }
     : error
       ? { dot: 'bg-destructive', label: 'Disconnected' }
       : connected
-        ? { dot: 'bg-green-500', label: 'Connected' }
+        ? { dot: 'bg-working', label: 'Connected' }
         : null;
 
   if (!state) return null;

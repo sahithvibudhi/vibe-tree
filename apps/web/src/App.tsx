@@ -198,7 +198,7 @@ function App() {
         <Toaster />
         <ShortcutsHelp open={showShortcuts} onClose={() => setShowShortcuts(false)} />
         {/* Header */}
-        <header className="h-12 border-b flex items-center justify-between px-3 flex-shrink-0">
+        <header className="h-[42px] border-b bg-chrome flex items-center justify-between px-3 flex-shrink-0">
           <div className="flex items-center gap-2">
             <h1 className="text-sm font-semibold tracking-tight">VibeTree</h1>
           </div>
@@ -239,7 +239,7 @@ function App() {
       <ShortcutsHelp open={showShortcuts} onClose={() => setShowShortcuts(false)} />
 
       {/* Header */}
-      <header className="h-12 border-b flex items-center justify-between px-3 flex-shrink-0">
+      <header className="h-[42px] border-b bg-chrome flex items-center justify-between px-3 flex-shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <h1 className="text-sm font-semibold tracking-tight">VibeTree</h1>
           {(agentCounts.working > 0 || agentCounts['needs-input'] > 0) && (
