@@ -363,8 +363,8 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Package without installers
-        run: pnpm --filter @vibetree/desktop exec electron-builder --linux dir
+      - name: Package with installers
+        run: pnpm --filter @vibetree/desktop exec electron-builder --linux --publish never
 
       - name: Start the packaged app
         run: xvfb-run --auto-servernum pnpm --filter @vibetree/desktop smoke:packaged

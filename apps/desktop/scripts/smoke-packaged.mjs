@@ -16,7 +16,7 @@ const FAILED = /Uncaught Exception|Cannot find module/;
 const releaseDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'release');
 
 const CANDIDATES = {
-  linux: ['linux-unpacked/@vibetreedesktop'],
+  linux: ['linux-unpacked/vibetree-desktop'],
   win32: ['win-unpacked/VibeTree.exe'],
   darwin: [
     `mac-${process.arch}/VibeTree.app/Contents/MacOS/VibeTree`,
