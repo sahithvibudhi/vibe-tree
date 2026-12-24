@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0] - 2026-12-24
+
+### Added
+- Tasks: the desktop app opens on one list of work across projects and agents. Each task gets its own branch, worktree and agent
+- Answer approvals and questions from a task instead of the terminal, once the agent is connected
+- Claude Code, Codex, OpenCode and Pi can report their status and token usage to VibeTree
+- Connected agents can hand over pull requests and messages for you to review
+
+### Changed
+- New look for the desktop and web apps, in light and dark, with new fonts and a branch graph in the worktree list
+- The Linux app's executable is now called `vibetree-desktop`
+
+### Fixed
+- The packaged desktop app no longer crashes on launch because of missing dependencies
+- Quitting twice while terminals are closing no longer crashes the app
+- The Linux app is built on Ubuntu 22.04, so it runs on older distributions
+
+### Security
+- Tightened which clients can connect to the server
+
+### Upgrade notes
+- If you host the web app on a different hostname from the server, set `VIBETREE_ALLOWED_ORIGINS` on the server to the web app's origin
+
 ## [0.0.2] - 2025-08-03
 
 ### Added

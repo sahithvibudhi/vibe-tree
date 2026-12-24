@@ -1,6 +1,6 @@
 {
   "name": "@vibetree/desktop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "VibeTree Desktop Application",
   "homepage": "https://github.com/sahithvibudhi/vibe-tree",
   "main": "dist/main/index.js",
