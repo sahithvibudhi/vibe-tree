@@ -1,66 +1,93 @@
 <div align="center">
-  <img src="assets/icons/VibeTree.png" alt="VibeTree Logo" width="128" height="128">
+  <img src="assets/icons/VibeTree.png" alt="" width="112" height="112">
 
 # VibeTree
 
-**Run every AI coding agent in its own git worktree, in parallel.**
+**One screen for all your coding agents.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+VibeTree shows what's waiting on you across Claude Code, Codex, OpenCode and Pi.<br>
+Each task runs in its own git worktree.
+
 [![Release](https://img.shields.io/github/v/release/sahithvibudhi/vibe-tree)](https://github.com/sahithvibudhi/vibe-tree/releases)
 [![CI](https://github.com/sahithvibudhi/vibe-tree/actions/workflows/ci.yml/badge.svg)](https://github.com/sahithvibudhi/vibe-tree/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Works with Claude Code, OpenAI Codex CLI, Gemini CLI, Aider, opencode, and any other terminal program.
-
-[Website](https://sahithvibudhi.github.io/vibe-tree/) · [Docs](https://sahithvibudhi.github.io/vibe-tree/docs/) · [Demo](https://sahithvibudhi.github.io/vibe-tree/#demo) · [Download](https://github.com/sahithvibudhi/vibe-tree/releases/latest)
+[Download](https://github.com/sahithvibudhi/vibe-tree/releases/latest) · [Docs](https://sahithvibudhi.github.io/vibe-tree/docs/) · [Website](https://sahithvibudhi.github.io/vibe-tree/) · [Changelog](CHANGELOG.md)
 
 </div>
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/v0.3.0/tasks-question-dark.png">
+  <img src="docs/screenshots/v0.3.0/tasks-approve-light.png" alt="The Tasks screen. Three tasks need you, one is working and two are saved for later. The open task is waiting for an answer.">
+</picture>
 
-VibeTree is mission control for parallel AI coding agents. Every task gets its own git worktree: an isolated checkout with its own branch and a persistent terminal. Run one agent per worktree, watch them all at once, review each branch's diff, and throw away failed experiments with one click. Use it as a desktop app, or run the server and drive your agents from any browser, including your phone.
+Running several agents usually means checking several terminals to find the one that stopped to ask something. VibeTree puts their work in one list, with the tasks that need you at the top.
 
-![VibeTree Screenshot](assets/screenshot.png)
+## How it works
 
-## Why worktrees
+1. **Write down what should get done.** One task per line. Pick a project and an agent, then start the tasks or save them for later.
+2. **Each task gets its own branch, worktree and terminal.** Agents don't touch each other's files or your checkout.
+3. **Answer when you're needed.** Allow a command, answer a question or send the next step from the task. The agent's real terminal is one click away.
+4. **Review the changes.** See everything on the branch since it left its base, then mark the task done.
 
-- Parallel agents do not stomp on each other: each works in its own checkout on its own branch
-- Every conversation maps to one reviewable diff; review and merge per branch
-- Failed experiment? Delete the worktree and its branch is gone with it
+![The Changes screen, with a split diff of everything on the branch since main](docs/screenshots/v0.3.0/changes-light.png)
 
 ## Install
 
 ### macOS
 
+Download the dmg for Apple Silicon (`arm64`) or Intel (`x64`) from the [latest release](https://github.com/sahithvibudhi/vibe-tree/releases/latest), or use Homebrew:
+
 ```bash
-brew install --cask --no-quarantine sahithvibudhi/tap/vibetree
+brew install --cask sahithvibudhi/tap/vibetree
 ```
 
-Or download the dmg from the [latest release](https://github.com/sahithvibudhi/vibe-tree/releases/latest) (Intel and Apple Silicon). Builds are not yet notarized; approve the app once under System Settings, Privacy and Security, or use the brew command above.
+The app isn't notarized by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings > Privacy & Security** and click **Open Anyway**. If macOS says the app is damaged instead, remove the download flag and open it again:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/VibeTree.app
+```
 
 ### Windows and Linux
 
-Download the Setup exe, AppImage, or deb from the [latest release](https://github.com/sahithvibudhi/vibe-tree/releases/latest).
+Download the Setup exe, AppImage or deb from the [latest release](https://github.com/sahithvibudhi/vibe-tree/releases/latest).
 
-### From source
+You also need git and at least one agent installed.
+
+## Agents
+
+VibeTree starts tasks with the agents below. Connect an agent when VibeTree offers to, and it reports its status and token usage, and can hand you pull requests to review and messages to send.
+
+| Agent       | Allow or deny from Tasks | Answer questions from Tasks |
+| ----------- | ------------------------ | --------------------------- |
+| Claude Code | Yes                      | Yes                         |
+| OpenCode    | Yes                      | Yes                         |
+| Codex       | Yes                      | In its terminal             |
+| Pi          | Doesn't ask              | In its terminal             |
+
+Connecting adds hooks or a plugin to the agent's own settings. Codex asks you to trust the hooks the next time it starts.
+
+Gemini CLI, Aider and any other terminal program also work: open a worktree and run them in its terminal. They don't appear in Tasks.
+
+## Desktop and web
+
+The desktop app is the full experience. You can also run the server on the machine that has your code and open it from a browser or your phone:
 
 ```bash
-pnpm install
-pnpm dev:desktop    # desktop app
-pnpm dev:all        # server + web; scan the QR code with your phone
+git clone https://github.com/sahithvibudhi/vibe-tree && cd vibe-tree
+pnpm install && pnpm build
+pnpm start:server
 ```
 
-## Features
+|                                                | Desktop | Web     |
+| ---------------------------------------------- | ------- | ------- |
+| Tasks, and answering agents from them          | Yes     | Not yet |
+| Worktrees with terminals that survive a reload | Yes     | Yes     |
+| Changes, with unified and split diffs          | Yes     | Yes     |
+| Send the agent a note from a line of the diff  | Not yet | Yes     |
+| Preview your dev server beside the terminal    | Not yet | Yes     |
 
-| Feature | Description |
-| --- | --- |
-| Parallel worktrees | One isolated checkout, branch, and terminal per task |
-| Any agent CLI | It is a real terminal: claude, codex, gemini, aider, or plain shells |
-| Persistent sessions | Terminals keep running and scrollback survives reloads and reconnects |
-| Fleet status | See which agents are working, waiting, or done; a ding when one needs you |
-| Changes view | Review the diff beside the terminal and send a note back as the agent's next prompt |
-| Browser preview | Dev server URLs are detected and opened next to the terminal |
-| Lifecycle hooks | Run your own scripts when worktrees are created or removed |
-| Phone access | Installable web app with QR pairing; check the fleet from anywhere on your network |
+The server prints its address and a QR code for your phone. Anyone on your network can open it until you [turn on a login](https://sahithvibudhi.github.io/vibe-tree/docs/server.html).
 
 ## Worktree hooks
 
@@ -76,8 +103,8 @@ chmod +x .vibetree/hooks/post-create
 
 ## Security
 
-- The desktop app embeds its server on 127.0.0.1 with a per-launch token; nothing is exposed to the network.
-- The standalone server binds the network so phones can reach it, and warns at startup when reachable without auth. Enable login with `AUTH_REQUIRED=true`, `VIBETREE_USERNAME`, and `VIBETREE_PASSWORD`. All options are in the [configuration docs](https://sahithvibudhi.github.io/vibe-tree/docs/config.html).
+- The desktop app runs its server on 127.0.0.1 with a new token each launch, so nothing is exposed to your network.
+- The standalone server listens on your network so phones can reach it, and warns you when it has no login. Set `AUTH_REQUIRED=true`, `VIBETREE_USERNAME` and `VIBETREE_PASSWORD` to require one. See the [configuration docs](https://sahithvibudhi.github.io/vibe-tree/docs/config.html).
 
 ## Development
 
