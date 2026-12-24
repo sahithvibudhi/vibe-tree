@@ -35,20 +35,30 @@ function isExecutable(file: string): boolean {
   }
 }
 
-export function findAgents(searchPath: string): KnownAgent[] {
-  const directories = searchPath.split(path.delimiter).filter(Boolean);
-  const extensions = process.platform === 'win32' ? ['.exe', '.cmd', '.bat'] : [''];
+/** Where a user's terminal looks for commands, then what this process adds */
+export async function commandPath(): Promise<string> {
+  return [await loginShellPath(), process.env.PATH].filter(Boolean).join(path.delimiter);
+}
 
+/** Every copy of a command on the path, the one a terminal runs first */
+export function findCommand(command: string, searchPath: string): string[] {
+  const extensions = process.platform === 'win32' ? ['.exe', '.cmd', '.bat'] : [''];
+  const files = searchPath
+    .split(path.delimiter)
+    .filter(Boolean)
+    .flatMap((directory) => extensions.map((ext) => path.join(directory, command + ext)))
+    .filter(isExecutable);
+  return [...new Set(files)];
+}
+
+export function findAgents(searchPath: string): KnownAgent[] {
   return AGENT_CLIS.map(({ kind, name, command }) => ({
     kind,
     name,
-    installed: directories.some((directory) =>
-      extensions.some((extension) => isExecutable(path.join(directory, command + extension)))
-    )
+    installed: findCommand(command, searchPath).length > 0
   }));
 }
 
 export async function detectAgents(): Promise<KnownAgent[]> {
-  const searchPath = [process.env.PATH, await loginShellPath()].filter(Boolean);
-  return findAgents(searchPath.join(path.delimiter));
+  return findAgents(await commandPath());
 }

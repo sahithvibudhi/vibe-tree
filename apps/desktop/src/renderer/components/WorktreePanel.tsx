@@ -429,6 +429,7 @@ export function WorktreePanel({
                   className={`w-full h-8 text-left pl-9 pr-2 text-sm rounded-md flex items-center gap-2 ${
                     isSelected ? 'bg-accent text-foreground' : 'hover:bg-accent/50'
                   }`}
+                  title={worktreeLabel(worktree)}
                   data-worktree-branch={
                     worktree.branch
                       ? worktree.branch.replace('refs/heads/', '')
