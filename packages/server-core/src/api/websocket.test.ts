@@ -3,7 +3,7 @@ import { WebSocket } from 'ws';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { IPty } from '@vibetree/core';
+import type { IPty, Task } from '@vibetree/core';
 import { createVibeTreeServer, type VibeTreeServer } from '../server';
 import type { ServerConfig } from '../config';
 
@@ -238,6 +238,31 @@ describe('websocket API', () => {
 
     expect(events.length).toBeGreaterThan(0);
     expect(events[events.length - 1][worktree]).toBe(1);
+    ws1.close();
+    ws2.close();
+  });
+
+  it('shares tasks with every client', async () => {
+    const [ws1, ws2] = await Promise.all([connect(port), connect(port)]);
+    const seen: string[][] = [];
+    ws2.on('message', (raw: Buffer) => {
+      const { type, payload } = JSON.parse(raw.toString());
+      if (type === 'task:changed') seen.push(payload.map((task: Task) => task.title));
+    });
+
+    const task = await request<Task>(ws1, 'task:create', {
+      title: 'Fix login',
+      projectPath: worktree,
+      agent: 'claude',
+      start: false
+    });
+    await request(ws1, 'task:update', { id: task.id, changes: { title: 'Fix sign in' } });
+    expect(await request<Task[]>(ws2, 'task:list', {})).toMatchObject([{ title: 'Fix sign in' }]);
+
+    await request(ws1, 'task:remove', { id: task.id });
+    const missing = await request(ws1, 'task:start', { id: task.id });
+    expect(missing.error).toBe('This task no longer exists');
+    expect(seen).toEqual([['Fix login'], ['Fix sign in'], []]);
     ws1.close();
     ws2.close();
   });

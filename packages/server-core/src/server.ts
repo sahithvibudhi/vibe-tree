@@ -3,13 +3,17 @@ import { WebSocketServer } from 'ws';
 import cors from 'cors';
 import http from 'http';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { mostUrgentState, type AgentSession, type AgentState } from '@vibetree/core';
-import { setupWebSocketHandlers, type SessionHooks } from './api/websocket';
+import { setupWebSocketHandlers } from './api/websocket';
 import { setupRestRoutes } from './api/rest';
 import { ShellManager, type PtySpawn, type ShellSettings } from './services/ShellManager';
 import { AgentStateTracker } from './services/AgentStateTracker';
 import { AgentReporting } from './agents/AgentReporting';
+import { TerminalSessions, type SessionHooks } from './services/TerminalSessions';
+import { TaskRunner } from './tasks/TaskRunner';
+import { TaskStore } from './tasks/TaskStore';
 import { AuthService } from './auth/AuthService';
 import { isAllowedOrigin } from './auth/origin';
 import type { ServerConfig } from './config';
@@ -24,6 +28,8 @@ export interface CreateServerOptions {
   getShellSettings?: () => ShellSettings;
   /** Home folder whose agent settings VibeTree may manage. Omit to leave them alone */
   homeDir?: string;
+  /** Where tasks are kept. Omit to keep them in memory only */
+  dataDir?: string;
 }
 
 export interface VibeTreeServer {
@@ -48,7 +54,7 @@ function terminalStates(sessions: AgentSession[]): Map<string, AgentState> {
 }
 
 export function createVibeTreeServer(options: CreateServerOptions): VibeTreeServer {
-  const { config, spawn, staticDir, hooks, getShellSettings, homeDir } = options;
+  const { config, spawn, staticDir, hooks, getShellSettings, homeDir, dataDir } = options;
 
   const authService = new AuthService(config);
 
@@ -88,6 +94,19 @@ export function createVibeTreeServer(options: CreateServerOptions): VibeTreeServ
     agentStateTracker.setReported(terminalStates(sessions))
   );
 
+  const terminals = new TerminalSessions(shellManager, agentStateTracker, agentReporting, hooks);
+  const taskStore = new TaskStore(dataDir && path.join(dataDir, 'tasks.json'));
+  const taskRunner = new TaskRunner({
+    store: taskStore,
+    terminals,
+    promptDir: path.join(dataDir ?? path.join(os.tmpdir(), 'vibetree'), 'prompts'),
+    waitForOutput: (sessionId, timeoutMs) => shellManager.waitForOutput(sessionId, timeoutMs),
+    isAgentRunning: (sessionId) => shellManager.isRunningCommand(sessionId),
+    stateOf: (sessionId) => agentStateTracker.getStates()[sessionId]?.state,
+    reportOf: (sessionId) =>
+      agentReporting.sessions.list().find(({ terminalId }) => terminalId === sessionId)
+  });
+
   if (config.sessionIdleTimeoutMs > 0) {
     shellManager.startIdleCleanup(config.sessionIdleTimeoutMs);
   }
@@ -97,7 +116,9 @@ export function createVibeTreeServer(options: CreateServerOptions): VibeTreeServ
     shellManager,
     authService,
     config,
-    hooks,
+    terminals,
+    taskStore,
+    taskRunner,
     agentStateTracker,
     agentReporting
   });

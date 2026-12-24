@@ -6,7 +6,9 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs';
 import { Button } from './components/ui/button';
 import { Toaster } from './components/ui/toaster';
 import { ProjectProvider, useProjects } from './contexts/ProjectContext';
-import { Plus, X } from 'lucide-react';
+import { TasksProvider, useTasks } from './contexts/TasksContext';
+import { TasksTab } from './components/TasksTab';
+import { ListChecks, Plus, X } from 'lucide-react';
 import { GlobalTerminalSettings } from './components/GlobalTerminalSettings';
 import { GlobalSettings } from './components/GlobalSettings';
 import { OnboardingDialog } from './components/OnboardingDialog';
@@ -24,9 +26,12 @@ function AppContent() {
   const [projectToClose, setProjectToClose] = useState<{ id: string; name: string } | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const { data: taskData, needsYou } = useTasks();
   const {
     projects,
     activeProjectId,
+    tasksOpen,
+    showTasks,
     addProject,
     removeProject,
     setActiveProject,
@@ -155,28 +160,49 @@ function AppContent() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      {projects.length === 0 ? (
+      {projects.length === 0 && taskData.tasks.length === 0 ? (
         <>
           <TitleBar theme={theme} onThemeToggle={toggleTheme} />
           <ProjectSelector onSelectProject={handleSelectProject} />
         </>
       ) : (
         <Tabs
-          value={activeProjectId || ''}
+          value={tasksOpen ? '' : (activeProjectId ?? '')}
           onValueChange={setActiveProject}
           className="flex-1 flex flex-col overflow-hidden"
         >
           <TitleBar
             theme={theme}
             onThemeToggle={toggleTheme}
-            onToggleSidebar={() => setSidebarCollapsed((collapsed) => !collapsed)}
+            onToggleSidebar={
+              tasksOpen ? undefined : () => setSidebarCollapsed((collapsed) => !collapsed)
+            }
           >
+            <Button
+              variant="ghost"
+              aria-current={tasksOpen ? 'page' : undefined}
+              onClick={showTasks}
+              className="gap-1.5 px-2.5 font-semibold aria-[current]:bg-accent"
+              data-testid="tasks-button"
+            >
+              <ListChecks className="h-4 w-4" />
+              Tasks
+              {needsYou > 0 && (
+                <span
+                  className="min-w-[18px] rounded-full bg-attention/15 px-1.5 text-center text-xs leading-[17px] text-attention"
+                  aria-label={`${needsYou} need you`}
+                >
+                  {needsYou}
+                </span>
+              )}
+            </Button>
+            <span aria-hidden="true" className="mx-1.5 h-4 w-px flex-none bg-input" />
             <TabsList className="h-full bg-transparent p-0 rounded-none gap-1">
               {projects.map((project) => (
                 <TabsTrigger
                   key={project.id}
                   value={project.id}
-                  className="group relative h-6 rounded-md px-2.5 pr-6 text-xs font-medium text-muted-foreground hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-foreground"
+                  className="group relative h-7 rounded-md px-2.5 pr-6 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-foreground"
                 >
                   {project.name}
                   <span
@@ -197,6 +223,12 @@ function AppContent() {
               <Plus className="h-3.5 w-3.5" />
             </Button>
           </TitleBar>
+
+          {tasksOpen && (
+            <div className="min-h-0 flex-1">
+              <TasksTab />
+            </div>
+          )}
 
           {projects.map((project) => (
             <TabsContent
@@ -250,7 +282,9 @@ function AppContent() {
 function App() {
   return (
     <ProjectProvider>
-      <AppContent />
+      <TasksProvider>
+        <AppContent />
+      </TasksProvider>
     </ProjectProvider>
   );
 }

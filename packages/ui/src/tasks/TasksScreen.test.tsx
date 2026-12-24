@@ -1,0 +1,307 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { AgentRequest, AgentSession, AgentState, Handoff, Task } from '@vibetree/core';
+import { TasksScreen } from './TasksScreen';
+import type { TasksActions, TasksData } from './types';
+
+const task = (id: string, changes: Partial<Task> = {}): Task => ({
+  id,
+  title: `Task ${id}`,
+  projectPath: '/code/web',
+  agent: 'claude',
+  createdAt: Date.now(),
+  ...changes
+});
+
+const started = (id: string, changes: Partial<Task> = {}): Task =>
+  task(id, {
+    startedAt: Date.now(),
+    branch: `task-${id}`,
+    worktreePath: `/code/web-${id}`,
+    sessionId: `s-${id}`,
+    ...changes
+  });
+
+const session = (id: string, changes: Partial<AgentSession>): AgentSession => ({
+  id: `agent-${id}`,
+  agent: 'claude',
+  terminalId: `s-${id}`,
+  cwd: `/code/web-${id}`,
+  worktreePath: `/code/web-${id}`,
+  state: 'working',
+  startedAt: 1,
+  updatedAt: 2,
+  requests: [],
+  ...changes
+});
+
+const states = (entries: Record<string, AgentState>) =>
+  Object.fromEntries(
+    Object.entries(entries).map(([id, state]) => [
+      `s-${id}`,
+      { worktreePath: `/code/web-${id}`, state }
+    ])
+  );
+
+function show(changes: Partial<TasksData> = {}) {
+  const actions = {
+    create: vi.fn<TasksActions['create']>(async (tasks) =>
+      tasks.map(({ title }, index) => task(`new-${index}`, { title }))
+    ),
+    start: vi.fn(async () => {}),
+    send: vi.fn(async () => {}),
+    update: vi.fn(async () => {}),
+    remove: vi.fn(async () => {}),
+    answer: vi.fn(async () => ({ success: true })),
+    dismissHandoff: vi.fn(async () => {}),
+    connectAgent: vi.fn(async () => {}),
+    openTerminal: vi.fn(),
+    openUrl: vi.fn()
+  };
+  const data: TasksData = {
+    tasks: [],
+    projects: [
+      { path: '/code/web', name: 'web' },
+      { path: '/code/api', name: 'api' }
+    ],
+    agents: [
+      { kind: 'claude', name: 'Claude Code', installed: true },
+      { kind: 'codex', name: 'Codex', installed: true },
+      { kind: 'pi', name: 'Pi', installed: false }
+    ],
+    connections: [],
+    states: {},
+    sessions: [],
+    handoffs: [],
+    ...changes
+  };
+  render(<TasksScreen data={data} actions={actions} />);
+  return actions;
+}
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+const click = (name: string | RegExp) => fireEvent.click(button(name));
+const type = (label: string | RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+describe('adding tasks', () => {
+  it('starts one task per line with the chosen project and agent', async () => {
+    const { create } = show();
+    type('Project', '/code/api');
+    type('Agent', 'codex');
+    type('What should get done?', '- Fix login\n- Add export');
+    click('Start 2 tasks');
+
+    const shared = { projectPath: '/code/api', agent: 'codex', start: true };
+    expect(create).toHaveBeenCalledWith([
+      { title: 'Fix login', ...shared },
+      { title: 'Add export', ...shared }
+    ]);
+    await waitFor(() => expect(screen.getByLabelText('What should get done?')).toHaveValue(''));
+  });
+
+  it('starts with the keyboard and saves for later', () => {
+    const { create } = show();
+    type('What should get done?', 'Fix login');
+    fireEvent.keyDown(screen.getByLabelText('What should get done?'), {
+      key: 'Enter',
+      metaKey: true
+    });
+    expect(create).toHaveBeenLastCalledWith([expect.objectContaining({ start: true })]);
+  });
+
+  it('keeps the text when a task cannot be added', async () => {
+    const { create } = show();
+    create.mockRejectedValueOnce(new Error('Disk full'));
+    type('What should get done?', 'Fix login');
+    click('Save for later');
+
+    expect(create).toHaveBeenCalledWith([expect.objectContaining({ start: false })]);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Disk full');
+    expect(screen.getByLabelText('What should get done?')).toHaveValue('Fix login');
+  });
+
+  it('only saves tasks when no agent is installed', () => {
+    show({ agents: [{ kind: 'pi', name: 'Pi', installed: false }] });
+    type('What should get done?', 'Fix login');
+    expect(button('Start task')).toBeDisabled();
+    expect(button('Save for later')).toBeEnabled();
+    expect(screen.getByText(/found none of these agents/)).toBeInTheDocument();
+  });
+
+  it('names the file before connecting an agent', () => {
+    const { connectAgent } = show({
+      connections: [
+        { agent: 'claude', connected: false, configPath: '/home/sam/.claude/settings.json' }
+      ]
+    });
+    expect(screen.getByText('~/.claude/settings.json')).toBeInTheDocument();
+    click('Connect');
+    expect(connectAgent).toHaveBeenCalledWith('claude');
+  });
+});
+
+describe('the task list', () => {
+  it('groups tasks by what they need', () => {
+    show({
+      tasks: [
+        task('later'),
+        started('busy'),
+        started('blocked'),
+        started('ended'),
+        started('closed'),
+        started('done', { doneAt: Date.now() })
+      ],
+      states: states({ busy: 'working', blocked: 'needs-input', ended: 'done' })
+    });
+
+    const rows = (group: string) =>
+      within(screen.getByRole('region', { name: group }))
+        .getAllByRole('button', { name: /^Task/ })
+        .map((row) => row.textContent?.match(/^Task (later|busy|blocked|ended|closed|done)/)?.[1]);
+
+    expect(rows('Needs you').sort()).toEqual(['blocked', 'ended']);
+    expect(rows('Working')).toEqual(['busy']);
+    expect(rows('Paused')).toEqual(['closed']);
+    expect(rows('Later')).toEqual(['later']);
+    expect(rows('Done')).toEqual(['done']);
+  });
+
+  it('starts a saved task from its row', () => {
+    const { start } = show({ tasks: [task('a')] });
+    click('Start Task a');
+    expect(start).toHaveBeenCalledWith('a');
+  });
+});
+
+describe('a task that needs the user', () => {
+  const blockedBy = (request: AgentRequest) => ({
+    tasks: [started('a')],
+    states: states({ a: 'needs-input' }),
+    sessions: [session('a', { state: 'needs-input', requests: [request] })]
+  });
+
+  const approval: AgentRequest = {
+    id: 'r1',
+    kind: 'approval',
+    tool: 'Bash',
+    summary: 'npm test',
+    createdAt: 1
+  };
+
+  it('approves and denies tool calls', async () => {
+    const { answer } = show(blockedBy(approval));
+    click(/^Task a/);
+    expect(screen.getByText('npm test')).toBeInTheDocument();
+    click('Allow');
+    await waitFor(() => expect(button('Deny')).toBeEnabled());
+    click('Deny');
+    expect(answer.mock.calls).toEqual([
+      ['r1', { behavior: 'allow' }],
+      ['r1', { behavior: 'deny' }]
+    ]);
+  });
+
+  it('hands an approval back to the terminal', async () => {
+    const { answer, openTerminal } = show(blockedBy(approval));
+    click(/^Task a/);
+    click('Answer in terminal');
+    expect(answer).toHaveBeenCalledWith('r1', { behavior: 'ask-in-terminal' });
+    await waitFor(() => expect(openTerminal).toHaveBeenCalled());
+  });
+
+  it('says when someone else answered first', async () => {
+    const { answer } = show(blockedBy(approval));
+    answer.mockResolvedValueOnce({ success: false });
+    click(/^Task a/);
+    click('Allow');
+    expect(await screen.findByRole('alert')).toHaveTextContent('already answered');
+  });
+
+  it('answers every question at once', () => {
+    const options = [{ label: 'One' }, { label: 'Two' }];
+    const { answer } = show(
+      blockedBy({
+        id: 'r2',
+        kind: 'question',
+        createdAt: 1,
+        questions: [
+          { question: 'Pick one', multiSelect: false, options },
+          { question: 'Pick some', multiSelect: true, options }
+        ]
+      })
+    );
+    click(/^Task a/);
+    const pick = (question: string, label: string) =>
+      fireEvent.click(within(screen.getByRole('group', { name: question })).getByLabelText(label));
+
+    pick('Pick one', 'One');
+    pick('Pick one', 'Two');
+    expect(button('Send answer')).toBeDisabled();
+    pick('Pick some', 'One');
+    pick('Pick some', 'Two');
+    click('Send answer');
+    expect(answer).toHaveBeenCalledWith('r2', {
+      behavior: 'answer',
+      answers: { 'Pick one': 'Two', 'Pick some': 'One, Two' }
+    });
+  });
+
+  it('shows handed over reviews and messages, even while the agent works on', () => {
+    const base = { agent: 'claude', worktreePath: '/code/web-a', createdAt: 1 } as const;
+    const handoffs: Handoff[] = [
+      { ...base, id: 'h1', kind: 'review', title: 'Prorate seats', url: 'https://example.com/1' },
+      { ...base, id: 'h2', kind: 'message', to: 'Priya', channel: 'Slack', body: 'Hi Priya' },
+      { ...base, id: 'h3', kind: 'review', title: 'Elsewhere', worktreePath: '/other' }
+    ];
+    const { openUrl, dismissHandoff } = show({
+      tasks: [started('a')],
+      states: states({ a: 'working' }),
+      handoffs
+    });
+    click(/^Task a.*Review: Prorate seats/);
+    click('Open review');
+    click('Sent');
+    expect(openUrl).toHaveBeenCalledWith('https://example.com/1');
+    expect(dismissHandoff).toHaveBeenCalledWith('h2');
+    expect(screen.queryByText('Elsewhere')).not.toBeInTheDocument();
+  });
+});
+
+describe('following up', () => {
+  const finished = { tasks: [started('a')], states: states({ a: 'done' }) };
+
+  it('sends the next step and clears the box', async () => {
+    const { send } = show(finished);
+    click(/^Task a/);
+    type('Message Claude Code', 'Add a test');
+    click('Send');
+    expect(send).toHaveBeenCalledWith('a', 'Add a test');
+    await waitFor(() => expect(screen.getByLabelText('Message Claude Code')).toHaveValue(''));
+  });
+
+  it('keeps the message when the agent cannot take it', async () => {
+    const { send } = show(finished);
+    send.mockRejectedValueOnce(new Error('Reply in its terminal'));
+    click(/^Task a/);
+    type('Message Claude Code', 'Add a test');
+    click('Send');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Reply in its terminal');
+    expect(screen.getByLabelText('Message Claude Code')).toHaveValue('Add a test');
+  });
+
+  it('marks a task done', () => {
+    const { update } = show(finished);
+    click(/^Task a/);
+    click('Mark done');
+    expect(update).toHaveBeenCalledWith('a', { done: true });
+  });
+
+  it('explains a failed start and tries again', () => {
+    const { start } = show({ tasks: [task('a', { startedAt: 1, error: 'Not a git repository' })] });
+    click(/^Task a/);
+    expect(screen.getAllByText('Not a git repository')).toHaveLength(2);
+    click('Try again');
+    expect(start).toHaveBeenCalledWith('a');
+  });
+});

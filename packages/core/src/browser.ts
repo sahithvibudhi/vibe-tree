@@ -18,6 +18,7 @@ export * from './utils/agent-activity';
 export * from './utils/agent-states';
 
 export * from './utils/worktree-list';
+export * from './utils/tasks';
 
 // Version info
 export const VERSION = '0.0.1';
