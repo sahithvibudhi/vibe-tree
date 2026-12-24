@@ -3,6 +3,7 @@ export * from './agent-report';
 export * from './filesystem';
 export * from './settings';
 export * from './task';
+export * from './telemetry';
 
 export interface Worktree {
   path: string;

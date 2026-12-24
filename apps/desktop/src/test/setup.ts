@@ -69,6 +69,11 @@ Object.defineProperty(window, 'electronAPI', {
       ),
       update: vi.fn(() => Promise.resolve())
     },
+    telemetry: {
+      get: vi.fn(() => Promise.resolve({ available: true, consent: 'unset' })),
+      setConsent: vi.fn(() => Promise.resolve({ available: true, consent: 'granted' })),
+      onChanged: vi.fn(() => () => {})
+    },
     shell: {
       terminateForWorktree: vi.fn(() => Promise.resolve({ success: true, count: 0 }))
     }

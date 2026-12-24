@@ -7,6 +7,7 @@ import { terminalSettingsManager } from './terminal-settings';
 import { appSettingsManager } from './app-settings';
 import './ide-detector';
 import { registerIpcHandlers } from './ipc-handlers';
+import { createAppTelemetry } from './app-telemetry';
 import { createMenu } from './menu';
 import { quitManager } from './quit-manager';
 import { titleBarOptions } from './title-bar';
@@ -62,7 +63,7 @@ app.whenReady().then(async () => {
 
   createWindow();
   createMenu(mainWindow);
-  registerIpcHandlers(mainWindow);
+  registerIpcHandlers(mainWindow, createAppTelemetry());
 
   quitManager.initialize(mainWindow);
   quitManager.options.onQuitConfirmed = () => embeddedServer.cleanup();
