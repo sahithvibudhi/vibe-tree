@@ -1,6 +1,10 @@
-import type { AgentQuestion } from '@vibetree/core';
+import type { AgentAnswer, AgentQuestion } from '@vibetree/core';
 import type { AgentEvent, ToolCall } from './events';
 import { isObject, text } from './json';
+
+type PermissionDecision =
+  | Exclude<AgentAnswer, { behavior: 'allow' }>
+  | { behavior: 'allow'; updatedInput?: Record<string, unknown> };
 
 const QUESTION_TOOL = 'AskUserQuestion';
 /** Input fields that say what a tool call does, most telling first */
@@ -71,7 +75,17 @@ export function parseHook(payload: unknown): AgentEvent | null {
   }
 }
 
-/** The reply that settles a PermissionRequest hook */
-export function permissionDecision(decision: object): unknown {
-  return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision } };
+const DENIED = 'The user looked at this and said no. Ask them what to do instead.';
+
+/** The reply that settles a PermissionRequest hook. Without a message, agents blame the hook */
+export function permissionDecision(decision: PermissionDecision): unknown {
+  return {
+    hookSpecificOutput: {
+      hookEventName: 'PermissionRequest',
+      decision:
+        decision.behavior === 'deny'
+          ? { ...decision, message: decision.message || DENIED }
+          : decision
+    }
+  };
 }

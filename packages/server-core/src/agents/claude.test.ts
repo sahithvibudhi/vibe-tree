@@ -100,6 +100,14 @@ describe('claudeAdapter.formatAnswer', () => {
       hookSpecificOutput: { decision: { behavior: 'deny', message: 'Use the script' } }
     });
   });
+
+  it('says that the user denied it when they gave no reason', () => {
+    expect(decisionFor({ behavior: 'deny' })).toMatchObject({
+      hookSpecificOutput: {
+        decision: { behavior: 'deny', message: expect.stringContaining('The user') }
+      }
+    });
+  });
 });
 
 describe('claudeAdapter.readUsage', () => {
