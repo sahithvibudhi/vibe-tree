@@ -146,3 +146,8 @@ export function formatTokens(count: number): string {
   if (count < 999_500) return `${Math.round(count / 1000)}k tokens`;
   return `${(count / 1_000_000).toFixed(1)}M tokens`;
 }
+
+const HOME = /^(?:\/Users|\/home)\/[^/]+(?=\/)|^[A-Z]:\\Users\\[^\\]+(?=\\)/;
+
+/** "~/.claude/settings.json" for a file in someone's home folder */
+export const shortenHome = (path: string): string => path.replace(HOME, '~');

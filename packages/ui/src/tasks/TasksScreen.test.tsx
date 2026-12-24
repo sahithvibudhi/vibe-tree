@@ -132,10 +132,10 @@ describe('adding tasks', () => {
   it('names the file before connecting an agent', () => {
     const { connectAgent } = show({
       connections: [
-        { agent: 'claude', connected: false, configPath: '/home/.claude/settings.json' }
+        { agent: 'claude', connected: false, configPath: '/home/sam/.claude/settings.json' }
       ]
     });
-    expect(screen.getByText('/home/.claude/settings.json')).toBeInTheDocument();
+    expect(screen.getByText('~/.claude/settings.json')).toBeInTheDocument();
     click('Connect');
     expect(connectAgent).toHaveBeenCalledWith('claude');
   });

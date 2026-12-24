@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { KnownAgent } from '@vibetree/core';
+import { shortenHome } from './describe';
 import { plainButton } from './styles';
 import type { TasksActions, TasksData } from './types';
 import { useAction } from './useAction';
@@ -34,8 +35,10 @@ export const ConnectAgent: React.FC<ConnectAgentProps> = ({ agent, connections, 
         <h2 className="text-sm font-semibold">Answer {agent.name} from here</h2>
         <p className="text-xs text-muted-foreground">
           Adds a VibeTree hook, tools and a skill to its settings, starting with{' '}
-          <code className="break-all font-mono text-[11px]">{connection.configPath}</code>. Without
-          it, questions only show in the terminal.
+          <code className="break-all font-mono text-[11px]">
+            {shortenHome(connection.configPath)}
+          </code>
+          . Without it, questions only show in the terminal.
         </p>
         {error && (
           <p role="alert" className="mt-1 text-xs text-destructive">

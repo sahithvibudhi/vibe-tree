@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baseName, formatAge, formatTokens } from './describe';
+import { baseName, formatAge, formatTokens, shortenHome } from './describe';
 
 const MINUTE = 60_000;
 
@@ -28,4 +28,13 @@ describe('formatTokens', () => {
 
 it.each(['/code/web', '/code/web/', 'C:\\code\\web'])('names the folder of %s', (path) => {
   expect(baseName(path)).toBe('web');
+});
+
+it.each([
+  ['/Users/sam/.claude/settings.json', '~/.claude/settings.json'],
+  ['/home/sam/.codex/hooks.json', '~/.codex/hooks.json'],
+  ['C:\\Users\\sam\\.claude\\settings.json', '~\\.claude\\settings.json'],
+  ['/opt/config.json', '/opt/config.json']
+])('shortens %s', (path, expected) => {
+  expect(shortenHome(path)).toBe(expected);
 });
