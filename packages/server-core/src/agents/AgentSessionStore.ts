@@ -59,6 +59,13 @@ export class AgentSessionStore {
         session.lastPrompt = event.prompt;
         session.state = 'working';
         break;
+      case 'waiting':
+        session.state = 'needs-input';
+        session.lastMessage = event.message ?? session.lastMessage;
+        break;
+      case 'resumed':
+        session.state = session.requests.length > 0 ? 'needs-input' : 'working';
+        break;
       case 'tool-finished':
         this.closeRequests(session, (pending) => isSameCall(pending.call, event.call));
         session.state = session.requests.length > 0 ? 'needs-input' : 'working';
@@ -73,6 +80,7 @@ export class AgentSessionStore {
         this.finish(session, 'needs-input', event.message);
         break;
     }
+    if (event.usage) session.usage = event.usage;
     this.touch(session);
   }
 
@@ -99,8 +107,9 @@ export class AgentSessionStore {
     const request = session?.requests.find(({ id }) => id === requestId);
     if (!session || !request || !fits(answer, request)) return false;
 
-    this.settle(session, requestId, answer);
-    if (session.requests.length === 0) session.state = 'working';
+    const leftToTerminal = answer.behavior === 'ask-in-terminal';
+    this.settle(session, requestId, leftToTerminal ? null : answer);
+    if (session.requests.length === 0 && !leftToTerminal) session.state = 'working';
     this.touch(session);
     return true;
   }
@@ -208,7 +217,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function fits(answer: AgentAnswer, request: AgentRequest): boolean {
-  if (answer.behavior === 'deny') return true;
+  if (answer.behavior === 'deny' || answer.behavior === 'ask-in-terminal') return true;
   if (request.kind === 'approval') return answer.behavior === 'allow';
   return (
     answer.behavior === 'answer' &&

@@ -60,13 +60,21 @@ vibe-tree/
 
 ## Agent reporting
 
-Agents tell VibeTree what they are doing through their own hooks, so the app does not have to guess from terminal output. Claude Code is supported today; the code lives in `packages/server-core/src/agents`.
+Agents tell VibeTree what they are doing through their own hooks, so the app does not have to guess from terminal output. The code lives in `packages/server-core/src/agents`.
 
-- **Connecting** (`agent:set-connected`) adds hooks to the agent's user settings and installs `~/.vibetree/agent-hooks/report.sh`, which posts each event to `POST /api/agent-reports/:agent`. Disconnecting removes only those hooks.
+| Agent       | What connecting adds                     | Approvals | Questions | Token counts from |
+| ----------- | ---------------------------------------- | --------- | --------- | ----------------- |
+| Claude Code | hooks in `~/.claude/settings.json`       | yes       | yes       | transcript        |
+| Codex       | hooks in `~/.codex/hooks.json`           | yes       | no        | session file      |
+| OpenCode    | `~/.config/opencode/plugins/vibetree.js` | yes       | yes       | plugin            |
+| Pi          | `~/.pi/agent/extensions/vibetree.js`     | none      | no        | extension         |
+
+- **Connecting** (`agent:set-connected`) changes only the file in the table, and disconnecting takes only VibeTree's part out. Hooks run `~/.vibetree/agent-hooks/report.sh`; plugins report by themselves. Both post to `POST /api/agent-reports/:agent`. Connections made by an older version are refreshed when the server starts.
+- **Codex asks the user to trust new hooks** the next time it starts, and again whenever they change.
 - **Finding the server**: terminals opened by VibeTree carry the address and a token in their environment. Agents started elsewhere read them from `~/.vibetree/agent-hooks/endpoint`, which exists only while the server runs.
 - **Report tokens** can only report. Each one names its terminal, which ties the agent to it.
 - **`AgentAdapter`** translates one agent's payloads into shared events. `AgentSessionStore` applies them and broadcasts `agent:sessions-changed`.
-- **Approvals and questions** hold the hook's request open. The user can answer in VibeTree (`agent:answer`) or in the terminal, and whichever comes first wins.
+- **Approvals and questions** hold the hook's request open. The user can answer in VibeTree (`agent:answer`) or in the terminal, and whichever comes first wins. Codex hides its own prompt until its hook returns, so VibeTree holds a Codex request only in its own terminals, and `ask-in-terminal` hands it back.
 
 Sessions are kept in memory. Terminals whose agent does not report still use output detection (`AgentStateTracker`).
 

@@ -96,6 +96,20 @@ describe('AgentSessionStore', () => {
     expect(await answer).toBeNull();
   });
 
+  it('leaves a request to the terminal when asked to', async () => {
+    const { id, answer } = askApproval();
+    expect(store.answer(id, { behavior: 'ask-in-terminal' })).toBe(true);
+    expect(await answer).toBeNull();
+    expect(session()).toMatchObject({ state: 'needs-input', requests: [] });
+  });
+
+  it('shows a prompt it cannot answer as needing input until the agent resumes', () => {
+    store.apply({ ...event, type: 'waiting', message: 'Pick a branch' }, origin);
+    expect(session()).toMatchObject({ state: 'needs-input', lastMessage: 'Pick a branch' });
+    store.apply({ ...event, type: 'resumed' }, origin);
+    expect(session().state).toBe('working');
+  });
+
   it('refuses an answer that does not fit the request', () => {
     const approval = askApproval();
     expect(store.answer(approval.id, { behavior: 'answer', answers: {} })).toBe(false);
@@ -113,6 +127,12 @@ describe('AgentSessionStore', () => {
     store.removeTerminal('terminal-1');
     expect(await answer).toBeNull();
     expect(store.list()).toEqual([]);
+  });
+
+  it('takes usage from events that carry it', () => {
+    const usage = { input: 1, output: 2, cacheRead: 3, cacheWrite: 4 };
+    store.apply({ ...event, type: 'finished', usage }, origin);
+    expect(session().usage).toEqual(usage);
   });
 
   it('stays quiet when usage has not changed', () => {

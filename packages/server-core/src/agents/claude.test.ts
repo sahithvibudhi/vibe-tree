@@ -125,7 +125,7 @@ describe('claudeAdapter.readUsage', () => {
     const file = path.join(dir, 'session.jsonl');
     const lines = [line('a', 10, 1), line('a', 10, 8), line('b', 20, 2), '{"message":{"usage"'];
     fs.writeFileSync(file, lines.join('\n'));
-    expect(await claudeAdapter.readUsage(file)).toEqual({
+    expect(await claudeAdapter.readUsage?.(file)).toEqual({
       input: 30,
       output: 10,
       cacheRead: 10,
@@ -134,6 +134,6 @@ describe('claudeAdapter.readUsage', () => {
   });
 
   it('returns nothing for a missing transcript', async () => {
-    expect(await claudeAdapter.readUsage(path.join(dir, 'missing.jsonl'))).toBeUndefined();
+    expect(await claudeAdapter.readUsage?.(path.join(dir, 'missing.jsonl'))).toBeUndefined();
   });
 });

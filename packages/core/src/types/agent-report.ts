@@ -46,7 +46,9 @@ export type AgentAnswer =
   | { behavior: 'allow' }
   | { behavior: 'deny'; message?: string }
   /** Keyed by question text. Join the labels with ", " for a multi-select question */
-  | { behavior: 'answer'; answers: Record<string, string> };
+  | { behavior: 'answer'; answers: Record<string, string> }
+  /** Closes the request here and leaves it to the agent's own prompt */
+  | { behavior: 'ask-in-terminal' };
 
 export interface AgentSession {
   id: string;

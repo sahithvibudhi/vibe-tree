@@ -33,7 +33,7 @@ export async function installReporter(homeDir: string): Promise<void> {
   await fs.writeFile(reporterScript(homeDir), REPORT_SCRIPT, { mode: 0o755 });
 }
 
-function endpointFile(homeDir: string): string {
+export function endpointFile(homeDir: string): string {
   return path.join(reporterDir(homeDir), 'endpoint');
 }
 
