@@ -3,6 +3,7 @@ import { Button } from './ui/button';
 import { useToast } from './ui/use-toast';
 import {
   Bell,
+  Volume2,
   RefreshCw,
   Send,
   ExternalLink,
@@ -11,6 +12,7 @@ import {
   AlertTriangle,
   HelpCircle
 } from 'lucide-react';
+import { playSound } from '../services/sounds';
 import type { NotificationSettings, NotificationPermissionStatus } from '@vibetree/core';
 
 interface NotificationSettingsTabProps {
@@ -252,11 +254,33 @@ export function NotificationSettingsTab({ isVisible }: NotificationSettingsTabPr
         </div>
         <input
           type="checkbox"
+          aria-label="Enable Notifications"
           checked={settings.enabled}
           onChange={(e) => updateSettings({ enabled: e.target.checked })}
           className="w-5 h-5 cursor-pointer accent-primary"
         />
       </div>
+
+      <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-4">
+        <Volume2
+          className={`h-5 w-5 flex-none ${settings.sounds ? 'text-primary' : 'text-muted-foreground'}`}
+        />
+        <span className="flex-1">
+          <span className="block text-sm font-medium">Task sounds</span>
+          <span className="block text-xs text-muted-foreground">
+            A short sound when a task starts, needs you or is done
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          checked={settings.sounds}
+          onChange={(event) => {
+            if (event.target.checked) playSound('needs-you');
+            void updateSettings({ sounds: event.target.checked });
+          }}
+          className="h-5 w-5 cursor-pointer accent-primary"
+        />
+      </label>
     </div>
   );
 }
