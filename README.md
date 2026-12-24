@@ -41,7 +41,7 @@ brew install --cask sahithvibudhi/tap/vibetree
 
 You need git and at least one agent installed.
 
-**macOS blocks the first launch** because the app isn't notarized by Apple yet. Try to open it once, then click **Open Anyway** in System Settings > Privacy & Security. If it says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/VibeTree.app`.
+**macOS blocks the first launch** because the app isn't notarized by Apple yet. Try to open it once, then click **Open Anyway** in System Settings > Privacy & Security.
 
 ## Agents
 
