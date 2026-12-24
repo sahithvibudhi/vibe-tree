@@ -12,37 +12,54 @@ export interface AppInfo {
   arch: string;
 }
 
+interface CaptureEvent {
+  event: string;
+  uuid?: string;
+  timestamp?: string;
+  properties?: Record<string, number>;
+}
+
 /** Everything that leaves the machine. Keep apps/site/docs/telemetry.html in step */
-export function usageEvent(installId: string, report: UsageReport, app: AppInfo) {
-  return {
+async function capture(
+  installId: string,
+  app: AppInfo,
+  { properties, ...event }: CaptureEvent
+): Promise<void> {
+  const body = {
     api_key: POSTHOG_TOKEN,
-    event: 'usage',
     distinct_id: installId,
-    // A retry repeats the ID and time, so PostHog can drop the duplicate
-    uuid: report.id,
-    timestamp: `${report.day}T12:00:00Z`,
+    ...event,
     properties: {
       $process_person_profile: false,
       $geoip_disable: true,
       app_version: app.version,
       os: app.os,
       arch: app.arch,
-      active_minutes: report.activeMinutes,
-      max_parallel_terminals: report.maxParallelTerminals
+      ...properties
     }
   };
-}
-
-export async function sendUsage(
-  installId: string,
-  report: UsageReport,
-  app: AppInfo
-): Promise<void> {
   const response = await net.fetch(CAPTURE_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(usageEvent(installId, report, app)),
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS)
   });
   if (!response.ok) throw new Error(`PostHog answered ${response.status}`);
+}
+
+export function sendUsage(installId: string, report: UsageReport, app: AppInfo): Promise<void> {
+  return capture(installId, app, {
+    event: 'usage',
+    // A retry repeats the ID and time, so PostHog can drop the duplicate
+    uuid: report.id,
+    timestamp: `${report.day}T12:00:00Z`,
+    properties: {
+      active_minutes: report.activeMinutes,
+      max_parallel_terminals: report.maxParallelTerminals
+    }
+  });
+}
+
+export function sendOptOut(installId: string, app: AppInfo): Promise<void> {
+  return capture(installId, app, { event: 'telemetry_off' });
 }

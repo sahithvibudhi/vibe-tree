@@ -13,6 +13,7 @@ function setup(initial: Partial<TelemetryState> = {}, available = true) {
   let state: TelemetryState = { consent: 'unset', installId: null, unsent: [], ...initial };
   const user = { active: true, terminals: 2 };
   const send = vi.fn(async (_installId: string, _report: UsageReport) => {});
+  const sendOptOut = vi.fn(async (_installId: string) => {});
   const onChange = vi.fn();
   const telemetry = new Telemetry({
     store: {
@@ -23,9 +24,10 @@ function setup(initial: Partial<TelemetryState> = {}, available = true) {
     isActive: () => user.active,
     countTerminals: () => user.terminals,
     send,
+    sendOptOut,
     onChange
   });
-  return { telemetry, user, send, onChange, state: () => state };
+  return { telemetry, user, send, sendOptOut, onChange, state: () => state };
 }
 
 const agreed = { consent: 'granted', installId: 'install' } as const;
@@ -109,6 +111,37 @@ describe('Telemetry', () => {
     expect(telemetry.setConsent(false)).toEqual({ available: true, consent: 'denied' });
     expect(state()).toEqual({ consent: 'denied', installId: null, unsent: [] });
     expect(onChange).toHaveBeenCalledWith({ available: true, consent: 'denied' });
+  });
+
+  it('reports opting out once, and only the opt-out', () => {
+    const { telemetry, send, sendOptOut } = setup({
+      ...agreed,
+      unsent: [report('a', '2026-01-04')]
+    });
+    telemetry.setConsent(false);
+    telemetry.setConsent(false);
+    expect(sendOptOut.mock.calls).toEqual([['install']]);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('opts out even when the last event cannot be sent', async () => {
+    const { telemetry, sendOptOut, state } = setup(agreed);
+    sendOptOut.mockRejectedValueOnce(new Error('offline'));
+    telemetry.setConsent(false);
+    await vi.runAllTimersAsync();
+    expect(state()).toEqual({ consent: 'denied', installId: null, unsent: [] });
+  });
+
+  it('sends nothing when the user declines the first prompt', () => {
+    const { telemetry, sendOptOut } = setup();
+    telemetry.setConsent(false);
+    expect(sendOptOut).not.toHaveBeenCalled();
+  });
+
+  it('does not report opting out when unavailable', () => {
+    const { telemetry, sendOptOut } = setup(agreed, false);
+    telemetry.setConsent(false);
+    expect(sendOptOut).not.toHaveBeenCalled();
   });
 
   it('stops sending when the user opts out part way through', async () => {

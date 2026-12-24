@@ -17,6 +17,7 @@ export interface TelemetryOptions {
   countTerminals: () => number;
   /** Rejects when the report did not arrive */
   send: (installId: string, report: UsageReport) => Promise<void>;
+  sendOptOut: (installId: string) => Promise<void>;
   onChange?: (status: TelemetryStatus) => void;
 }
 
@@ -61,9 +62,11 @@ export class Telemetry {
     };
   }
 
+  /** Opting out after sharing sends one last event. It is not retried, as the ID is gone */
   setConsent(granted: boolean): TelemetryStatus {
-    const { store, onChange } = this.options;
+    const { store, sendOptOut, onChange } = this.options;
     const { installId } = store.getSettings();
+    if (!granted && installId && this.canSend()) void sendOptOut(installId).catch(() => {});
     store.updateSettings(
       granted
         ? { consent: 'granted', installId: installId ?? randomUUID() }

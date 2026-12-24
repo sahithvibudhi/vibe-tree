@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { sendUsage } from './posthog';
+import { sendOptOut, sendUsage } from './posthog';
 
 const electron = vi.hoisted(() => ({ fetch: vi.fn() }));
 vi.mock('electron', () => ({ net: { fetch: electron.fetch } }));
@@ -29,6 +29,22 @@ it('sends exactly the documented fields', async () => {
       arch: 'arm64',
       active_minutes: 90,
       max_parallel_terminals: 4
+    }
+  });
+});
+
+it('says only that sharing was turned off', async () => {
+  await sendOptOut('install', app);
+  expect(JSON.parse(electron.fetch.mock.calls[0][1].body)).toEqual({
+    api_key: expect.any(String),
+    event: 'telemetry_off',
+    distinct_id: 'install',
+    properties: {
+      $process_person_profile: false,
+      $geoip_disable: true,
+      app_version: '0.4.0',
+      os: 'darwin',
+      arch: 'arm64'
     }
   });
 });
