@@ -114,7 +114,7 @@ jobs:
       - name: Check the packaged app starts
         if: matrix.platform != 'linux'
         run: pnpm --filter @vibetree/desktop smoke:packaged ${{ matrix.arch }}
-        timeout-minutes: 3
+        timeout-minutes: 7
 
       # Output lands in apps/desktop/release since the monorepo move; an
       # empty upload must fail loudly instead of shipping an assetless
