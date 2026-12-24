@@ -9,6 +9,7 @@ import {
   WorktreeRemoveResult,
   IDE
 } from '../types';
+import type { ChangedFile, ChangeSet, DiffScope } from '../types/diff';
 
 /**
  * Unified communication interface for VibeTree applications.
@@ -85,20 +86,14 @@ export interface CommunicationAdapter {
   getGitStatus(worktreePath: string): Promise<GitStatus[]>;
 
   /**
-   * Get git diff for unstaged changes
-   * @param worktreePath - Path to the git worktree
-   * @param filePath - Optional specific file to diff
-   * @returns Diff output as string
+   * List the files changed in a worktree, with line counts
    */
-  getGitDiff(worktreePath: string, filePath?: string): Promise<string>;
+  getChangeSet(worktreePath: string, scope: DiffScope): Promise<ChangeSet>;
 
   /**
-   * Get git diff for staged changes
-   * @param worktreePath - Path to the git worktree
-   * @param filePath - Optional specific file to diff
-   * @returns Staged diff output as string
+   * Get the unified diff of one file from a change set
    */
-  getGitDiffStaged(worktreePath: string, filePath?: string): Promise<string>;
+  getFileDiff(worktreePath: string, scope: DiffScope, file: ChangedFile): Promise<string>;
 
   /**
    * Create a new git worktree with a new branch
@@ -175,8 +170,8 @@ export abstract class BaseAdapter implements CommunicationAdapter {
 
   abstract listWorktrees(projectPath: string): Promise<Worktree[]>;
   abstract getGitStatus(worktreePath: string): Promise<GitStatus[]>;
-  abstract getGitDiff(worktreePath: string, filePath?: string): Promise<string>;
-  abstract getGitDiffStaged(worktreePath: string, filePath?: string): Promise<string>;
+  abstract getChangeSet(worktreePath: string, scope: DiffScope): Promise<ChangeSet>;
+  abstract getFileDiff(worktreePath: string, scope: DiffScope, file: ChangedFile): Promise<string>;
   abstract addWorktree(projectPath: string, branchName: string): Promise<WorktreeAddResult>;
   abstract removeWorktree(
     projectPath: string,

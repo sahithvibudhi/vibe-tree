@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { WebSocket } from 'ws';
+import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -128,6 +129,23 @@ describe('websocket API', () => {
   afterEach(async () => {
     await server.close();
     fs.rmSync(worktree, { recursive: true, force: true });
+  });
+
+  it('lists changed files and returns the diff of one', async () => {
+    execFileSync('git', ['init', '-b', 'main'], { cwd: worktree, stdio: 'pipe' });
+    fs.writeFileSync(path.join(worktree, 'new.txt'), 'hello\n');
+    const ws = await connect(port);
+
+    const changes = await request(ws, 'git:changes', { worktreePath: worktree, scope: 'branch' });
+    expect(changes.files).toMatchObject([{ path: 'new.txt', kind: 'untracked', additions: 1 }]);
+
+    const { diff } = await request(ws, 'git:file-diff', {
+      worktreePath: worktree,
+      scope: 'branch',
+      file: changes.files[0]
+    });
+    expect(diff).toContain('+hello');
+    ws.close();
   });
 
   it('starts a shell and forwards output', async () => {

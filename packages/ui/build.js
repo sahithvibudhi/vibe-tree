@@ -22,7 +22,9 @@ await build({
     '@xterm/addon-serialize',
     '@xterm/addon-unicode11',
     '@xterm/addon-web-links',
-    'clsx'
+    'clsx',
+    'lucide-react',
+    '@git-diff-view/react'
   ],
   sourcemap: true
 });
@@ -44,7 +46,9 @@ await build({
     '@xterm/addon-serialize',
     '@xterm/addon-unicode11',
     '@xterm/addon-web-links',
-    'clsx'
+    'clsx',
+    'lucide-react',
+    '@git-diff-view/react'
   ],
   sourcemap: true
 });

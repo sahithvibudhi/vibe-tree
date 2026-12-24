@@ -6,7 +6,10 @@ import type {
   Worktree,
   GitStatus,
   WorktreeAddResult,
-  WorktreeRemoveResult
+  WorktreeRemoveResult,
+  ChangedFile,
+  ChangeSet,
+  DiffScope
 } from '@vibetree/core';
 
 /**
@@ -131,13 +134,17 @@ export const backend = {
       const adapter = await getAdapter();
       return adapter.getGitStatus(worktreePath);
     },
-    diff: async (worktreePath: string, filePath?: string): Promise<string> => {
+    changeSet: async (worktreePath: string, scope: DiffScope): Promise<ChangeSet> => {
       const adapter = await getAdapter();
-      return adapter.getGitDiff(worktreePath, filePath);
+      return adapter.getChangeSet(worktreePath, scope);
     },
-    diffStaged: async (worktreePath: string, filePath?: string): Promise<string> => {
+    fileDiff: async (
+      worktreePath: string,
+      scope: DiffScope,
+      file: ChangedFile
+    ): Promise<string> => {
       const adapter = await getAdapter();
-      return adapter.getGitDiffStaged(worktreePath, filePath);
+      return adapter.getFileDiff(worktreePath, scope, file);
     }
   }
 };

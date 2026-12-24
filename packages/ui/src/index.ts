@@ -11,8 +11,11 @@ export type {
   TabsContentProps
 } from './components/Tabs';
 
+export { ChangesView } from './components/changes/ChangesView';
+export type { ChangesViewProps } from './components/changes/ChangesView';
+export type { ChangesSource } from './components/changes/useChangeSet';
+
 // Future exports for other shared components
 // export { WorktreeList } from './components/WorktreeList';
-// export { GitDiffViewer } from './components/GitDiffViewer';
 // export { Button } from './components/Button';
 // export { Dialog } from './components/Dialog';

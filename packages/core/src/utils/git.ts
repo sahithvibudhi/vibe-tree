@@ -27,7 +27,17 @@ const GIT_FALLBACK_PATHS = [
 
 let resolvedGitCommand: string | null = null;
 
-function runGit(gitCommand: string, args: string[], cwd: string): Promise<string> {
+export interface GitCommandOptions {
+  /** Exit codes that count as success. Defaults to 0 only. */
+  okExitCodes?: number[];
+}
+
+function runGit(
+  gitCommand: string,
+  args: string[],
+  cwd: string,
+  { okExitCodes = [0] }: GitCommandOptions
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(gitCommand, args, {
       cwd,
@@ -37,12 +47,16 @@ function runGit(gitCommand: string, args: string[], cwd: string): Promise<string
     let stdout = '';
     let stderr = '';
 
-    child.stdout.on('data', (data) => {
-      stdout += data.toString();
+    // Decoding per stream keeps multi-byte characters split across chunks intact
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+
+    child.stdout.on('data', (data: string) => {
+      stdout += data;
     });
 
-    child.stderr.on('data', (data) => {
-      stderr += data.toString();
+    child.stderr.on('data', (data: string) => {
+      stderr += data;
     });
 
     child.on('error', (error) => {
@@ -50,7 +64,7 @@ function runGit(gitCommand: string, args: string[], cwd: string): Promise<string
     });
 
     child.on('close', (code) => {
-      if (code === 0) {
+      if (code !== null && okExitCodes.includes(code)) {
         resolve(stdout);
       } else {
         reject(new Error(stderr || `Git command failed: git ${args.join(' ')}`));
@@ -59,7 +73,11 @@ function runGit(gitCommand: string, args: string[], cwd: string): Promise<string
   });
 }
 
-export async function executeGitCommand(args: string[], cwd: string): Promise<string> {
+export async function executeGitCommand(
+  args: string[],
+  cwd: string,
+  options: GitCommandOptions = {}
+): Promise<string> {
   const candidates = resolvedGitCommand
     ? [resolvedGitCommand]
     : ['git', ...GIT_FALLBACK_PATHS];
@@ -67,7 +85,7 @@ export async function executeGitCommand(args: string[], cwd: string): Promise<st
   let lastError: unknown;
   for (const candidate of candidates) {
     try {
-      const output = await runGit(candidate, args, cwd);
+      const output = await runGit(candidate, args, cwd, options);
       resolvedGitCommand = candidate;
       return output;
     } catch (error) {
@@ -115,7 +133,7 @@ export async function getGitStatus(worktreePath: string): Promise<GitStatus[]> {
 export async function getGitDiff(worktreePath: string, filePath?: string): Promise<string> {
   const args = ['diff'];
   if (filePath) {
-    args.push(filePath);
+    args.push('--', filePath);
   }
   return executeGitCommand(args, worktreePath);
 }
@@ -129,7 +147,7 @@ export async function getGitDiff(worktreePath: string, filePath?: string): Promi
 export async function getGitDiffStaged(worktreePath: string, filePath?: string): Promise<string> {
   const args = ['diff', '--staged'];
   if (filePath) {
-    args.push(filePath);
+    args.push('--', filePath);
   }
   return executeGitCommand(args, worktreePath);
 }
