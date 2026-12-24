@@ -1,3 +1,5 @@
+import { useCallback } from 'react';
+import type { Worktree } from '@vibetree/core';
 import { WorktreePanel } from './WorktreePanel';
 import { RightPaneView } from './RightPaneView';
 import { useProjects } from '../contexts/ProjectContext';
@@ -11,6 +13,12 @@ interface ProjectWorkspaceProps {
 export function ProjectWorkspace({ projectId, theme, sidebarCollapsed }: ProjectWorkspaceProps) {
   const { getProject, setSelectedWorktree, updateProjectWorktrees } = useProjects();
   const project = getProject(projectId);
+
+  // Stable, because the panel reloads its worktrees when this changes
+  const handleWorktreesChange = useCallback(
+    (worktrees: Worktree[]) => updateProjectWorktrees(projectId, worktrees),
+    [projectId, updateProjectWorktrees]
+  );
 
   if (!project) {
     return (
@@ -28,7 +36,7 @@ export function ProjectWorkspace({ projectId, theme, sidebarCollapsed }: Project
           projectPath={project.path}
           selectedWorktree={project.selectedWorktree}
           onSelectWorktree={(worktree) => setSelectedWorktree(projectId, worktree)}
-          onWorktreesChange={(worktrees) => updateProjectWorktrees(projectId, worktrees)}
+          onWorktreesChange={handleWorktreesChange}
           initialWorktrees={project.worktrees}
         />
       </div>
@@ -41,7 +49,9 @@ export function ProjectWorkspace({ projectId, theme, sidebarCollapsed }: Project
       ) : (
         <div className="flex-1 flex items-center justify-center text-muted-foreground">
           <div className="text-center max-w-sm px-6">
-            <p className="text-lg mb-2">Pick a worktree to open its terminal</p>
+            <p className="text-lg font-semibold text-foreground mb-2">
+              Pick a worktree to open its terminal
+            </p>
             <p className="text-sm">
               Each worktree is an isolated checkout with its own branch and terminal session. Use
               the + button in the panel to create one per task or AI agent.

@@ -35,13 +35,12 @@ function createWindow() {
       : {
           titleBarStyle: 'hidden' as const,
           titleBarOverlay: {
-            // Matches the dark ash chrome (--background 0 0% 8%)
-            color: nativeTheme.shouldUseDarkColors ? '#141414' : '#ffffff',
-            symbolColor: nativeTheme.shouldUseDarkColors ? '#ededed' : '#000000',
-            height: 40
+            color: nativeTheme.shouldUseDarkColors ? '#1a2420' : '#e5eae3',
+            symbolColor: nativeTheme.shouldUseDarkColors ? '#e8eee9' : '#16211b',
+            height: 41
           }
         }),
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#141414' : '#ffffff',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f1512' : '#fbfcfa',
     icon: path.join(__dirname, '../../assets/icons/VibeTree.png'),
     title: windowTitle,
     webPreferences: {

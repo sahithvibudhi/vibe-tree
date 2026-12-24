@@ -140,12 +140,10 @@ export function NotificationSettingsTab({ isVisible }: NotificationSettingsTabPr
 
     if (!permissionStatus.authorized) {
       return (
-        <div className="flex items-center gap-3 p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
-          <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0" />
+        <div className="flex items-center gap-3 p-4 bg-attention/10 border border-attention/20 rounded-lg">
+          <AlertTriangle className="h-5 w-5 text-attention flex-shrink-0" />
           <div className="flex-1">
-            <p className="text-sm font-medium text-yellow-700 dark:text-yellow-500">
-              Notifications Blocked
-            </p>
+            <p className="text-sm font-medium text-attention">Notifications Blocked</p>
             <p className="text-xs text-muted-foreground">
               Notifications are disabled in system settings.
             </p>
@@ -170,12 +168,10 @@ export function NotificationSettingsTab({ isVisible }: NotificationSettingsTabPr
 
     if (permissionStatus.authorizationStatus === 'authorized') {
       return (
-        <div className="flex items-center gap-3 p-4 bg-green-500/10 border border-green-500/20 rounded-lg">
-          <ShieldCheck className="h-5 w-5 text-green-600 flex-shrink-0" />
+        <div className="flex items-center gap-3 p-4 bg-working/10 border border-working/20 rounded-lg">
+          <ShieldCheck className="h-5 w-5 text-working flex-shrink-0" />
           <div className="flex-1">
-            <p className="text-sm font-medium text-green-700 dark:text-green-500">
-              Notifications Enabled
-            </p>
+            <p className="text-sm font-medium text-working">Notifications Enabled</p>
             <p className="text-xs text-muted-foreground">
               System notifications are allowed for this app.
             </p>
@@ -232,7 +228,7 @@ export function NotificationSettingsTab({ isVisible }: NotificationSettingsTabPr
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-medium mb-1">Notification Settings</h3>
+        <h3 className="text-sm font-semibold mb-1">Notification Settings</h3>
         <p className="text-sm text-muted-foreground">
           Configure when to receive notifications for Claude Code CLI activity.
         </p>

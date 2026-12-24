@@ -67,16 +67,18 @@ export function DeletionReportingDialog({
                       <div className="w-4 h-4 rounded-full border-2 border-muted" />
                     )}
                     {step.status === 'in-progress' && (
-                      <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+                      <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
                     )}
-                    {step.status === 'success' && (
-                      <CheckCircle className="w-4 h-4 text-green-500" />
-                    )}
-                    {step.status === 'error' && <XCircle className="w-4 h-4 text-red-500" />}
+                    {step.status === 'success' && <CheckCircle className="w-4 h-4 text-working" />}
+                    {step.status === 'error' && <XCircle className="w-4 h-4 text-destructive" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium">{step.message}</p>
-                    {step.error && <p className="text-xs text-red-500 mt-1">{step.error}</p>}
+                    {step.error && (
+                      <p role="alert" className="text-xs text-destructive mt-1">
+                        {step.error}
+                      </p>
+                    )}
                   </div>
                 </div>
               ))}

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { ElectronApplication, Page, _electron as electron } from 'playwright';
 import { closeElectronApp } from './helpers/test-launcher';
+import { waitForCountInTerminal, waitForShellPrompt } from './helpers/terminal';
 import path from 'path';
 import { createTestGitRepo, cleanupTestGitRepo } from './helpers/test-git-repo';
 
@@ -83,14 +84,11 @@ test.describe('Terminal Scheduler Overlap Fix Verification', () => {
     }, dummyRepoPath);
 
     await openButton.click();
-    await page.waitForTimeout(3000);
 
     // Open terminal
     const worktreeButton = page.locator('button[data-worktree-branch="main"]');
-    const worktreeCount = await worktreeButton.count();
-    expect(worktreeCount).toBeGreaterThan(0);
     await worktreeButton.click();
-    await page.waitForTimeout(3000);
+    await waitForShellPrompt(page);
 
     // Find the scheduler button
     const schedulerButton = page.locator('button[title="Schedule Command"]');
@@ -122,10 +120,9 @@ test.describe('Terminal Scheduler Overlap Fix Verification', () => {
     await expect(page.locator('text=Schedule Terminal Command')).not.toBeVisible({ timeout: 3000 });
 
     // Verify scheduler is running
-    await expect(schedulerButton).toHaveClass(/text-blue-500/, { timeout: 2000 });
-
-    // Wait for several executions to occur (let the bug manifest)
-    await page.waitForTimeout(5000);
+    await expect(schedulerButton).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 });
+    // Each execution prints the text twice: the typed command and its output
+    await waitForCountInTerminal(page, 'Hello World', 6);
 
     // Stop the scheduler
     await schedulerButton.click();
@@ -196,14 +193,11 @@ test.describe('Terminal Scheduler Overlap Fix Verification', () => {
     }, dummyRepoPath);
 
     await openButton.click();
-    await page.waitForTimeout(3000);
 
     // Open terminal
     const worktreeButton = page.locator('button[data-worktree-branch="main"]');
-    const worktreeCount = await worktreeButton.count();
-    expect(worktreeCount).toBeGreaterThan(0);
     await worktreeButton.click();
-    await page.waitForTimeout(3000);
+    await waitForShellPrompt(page);
 
     // Open scheduler
     const schedulerButton = page.locator('button[title="Schedule Command"]');
@@ -227,8 +221,7 @@ test.describe('Terminal Scheduler Overlap Fix Verification', () => {
     await startButton.click();
     await expect(page.locator('text=Schedule Terminal Command')).not.toBeVisible({ timeout: 3000 });
 
-    // Wait for several executions
-    await page.waitForTimeout(6000);
+    await waitForCountInTerminal(page, 'Hello World', 4);
 
     // Stop scheduler
     await schedulerButton.click();
@@ -283,14 +276,11 @@ test.describe('Terminal Scheduler Overlap Fix Verification', () => {
     }, dummyRepoPath);
 
     await openButton.click();
-    await page.waitForTimeout(3000);
 
     // Open terminal
     const worktreeButton = page.locator('button[data-worktree-branch="main"]');
-    const worktreeCount = await worktreeButton.count();
-    expect(worktreeCount).toBeGreaterThan(0);
     await worktreeButton.click();
-    await page.waitForTimeout(3000);
+    await waitForShellPrompt(page);
 
     // Open scheduler
     const schedulerButton = page.locator('button[title="Schedule Command"]');
@@ -314,10 +304,7 @@ test.describe('Terminal Scheduler Overlap Fix Verification', () => {
     await startButton.click();
     await expect(page.locator('text=Schedule Terminal Command')).not.toBeVisible({ timeout: 3000 });
 
-    // Let it run for 2.2 seconds - enough to complete 3 full iterations without catching mid-execution
-    // With 200ms interval + ~570ms command time = ~770ms per iteration
-    // 2200ms allows 2-3 complete iterations plus a safety buffer
-    await page.waitForTimeout(2200);
+    await waitForCountInTerminal(page, 'This is a longer command to test overlap', 6);
 
     // Stop
     await schedulerButton.click();
@@ -327,8 +314,7 @@ test.describe('Terminal Scheduler Overlap Fix Verification', () => {
     // Wait for the stop scheduler dialog to close, ensuring any in-progress command completes
     await expect(page.locator('text=Schedule Terminal Command')).not.toBeVisible({ timeout: 3000 });
 
-    // Additional wait to ensure terminal output is fully rendered
-    await page.waitForTimeout(200);
+    await waitForShellPrompt(page);
 
     // Check for corruption
     const terminalContent = await page.locator('.xterm-screen').textContent();

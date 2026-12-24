@@ -146,9 +146,9 @@ export function ProjectProvider({ children }: ProjectProviderProps) {
     setActiveProjectId(id);
   };
 
-  const updateProjectWorktrees = (id: string, worktrees: Worktree[]) => {
+  const updateProjectWorktrees = useCallback((id: string, worktrees: Worktree[]) => {
     setProjects((prev) => prev.map((p) => (p.id === id ? { ...p, worktrees } : p)));
-  };
+  }, []);
 
   const setSelectedWorktree = (projectId: string, worktreePath: string | null) => {
     setProjects((prev) =>

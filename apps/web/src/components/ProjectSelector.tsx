@@ -87,7 +87,7 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
           {/* Brand + open form */}
           <div className="space-y-8">
             <div className="space-y-3">
-              <h2 className="text-3xl font-semibold tracking-tight">VibeTree</h2>
+              <h2 className="text-title">VibeTree</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Run every AI coding agent in its own git worktree, in parallel. Works with Claude
                 Code, Codex, Gemini CLI, Aider, or any terminal program.
@@ -97,7 +97,7 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
             <form onSubmit={handleSubmit} className="space-y-3">
               <label
                 htmlFor="projectPath"
-                className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+                className="block text-xs font-semibold text-muted-foreground"
               >
                 Open a project
               </label>
@@ -139,9 +139,7 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
           {/* Recent projects */}
           <div className="space-y-2">
             <div className="flex items-center justify-between h-6">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Recent
-              </span>
+              <span className="text-xs font-semibold text-muted-foreground">Recent</span>
               {checkedPaths.length > 0 && (
                 <button
                   onClick={openChecked}
@@ -211,7 +209,7 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
             {discovered &&
               discovered.filter((r) => !recentProjects.includes(r.path)).length > 0 && (
                 <div className="pt-4 space-y-2" data-testid="discovered-repos">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="block text-xs font-semibold text-muted-foreground">
                     On this server
                   </span>
                   <div className="border rounded-md divide-y">

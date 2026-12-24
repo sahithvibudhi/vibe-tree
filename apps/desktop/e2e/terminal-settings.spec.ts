@@ -60,9 +60,6 @@ test.describe('Terminal Settings', () => {
     // Click the open button which will trigger the mocked dialog
     await openButton.click();
 
-    // Wait for worktree list to appear
-    await page.waitForTimeout(3000);
-
     // Click the worktree button to open the terminal
     const worktreeButton = page
       .locator('button[data-worktree-branch="main"], button[data-worktree-branch="master"]')
@@ -120,41 +117,7 @@ test.describe('Terminal Settings', () => {
       windows[0].webContents.send('menu:open-terminal-settings');
     });
 
-    // Wait for dialog to appear
-    await page.waitForTimeout(1000);
-
-    // Check if dialog is visible now
-    const dialogVisible = await page
-      .locator('[role="dialog"]')
-      .isVisible()
-      .catch(() => false);
-    console.log('Dialog visible after IPC:', dialogVisible);
-
-    if (!dialogVisible) {
-      // Try a different approach - look for the actual dialog content
-      const anyDialogContent = await page.evaluate(() => {
-        const allElements = document.querySelectorAll('*');
-        for (const el of allElements) {
-          if (
-            el.textContent?.includes('Terminal Settings') &&
-            el.textContent?.includes('Font Family')
-          ) {
-            return true;
-          }
-        }
-        return false;
-      });
-      console.log('Found dialog content in DOM:', anyDialogContent);
-
-      if (!anyDialogContent) {
-        throw new Error('Settings dialog did not appear');
-      }
-    }
-
-    // Wait for dialog to be ready
-    await page.waitForSelector('[role="dialog"], h2:has-text("Terminal Settings")', {
-      timeout: 5000
-    });
+    await expect(page.getByRole('dialog')).toBeVisible();
 
     // Verify the dialog title
     const dialogTitle = await page.textContent('h2:has-text("Terminal Settings")');
@@ -207,12 +170,7 @@ test.describe('Terminal Settings', () => {
     });
 
     const settingsPath = path.join(userDataPath, 'terminal-settings.json');
-
-    // Wait a moment for settings to be saved
-    await page.waitForTimeout(500);
-
-    // Verify settings file exists
-    expect(fs.existsSync(settingsPath)).toBeTruthy();
+    await expect.poll(() => fs.existsSync(settingsPath)).toBe(true);
 
     // Verify settings file contains our changes
     const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
@@ -241,9 +199,6 @@ test.describe('Terminal Settings', () => {
 
     // Test Reset to Defaults
     await page.click('button:has-text("Reset to Defaults")');
-
-    // Wait for reset to apply
-    await page.waitForTimeout(500);
 
     // Verify defaults are restored
     await expect(fontSelect).toHaveValue('Menlo, Monaco, "Courier New", monospace');
@@ -275,17 +230,13 @@ test.describe('Terminal Settings', () => {
     await page.click('button:has-text("Done")');
 
     // Verify the terminal has the new font size applied
-    // This would require checking the actual terminal element's computed styles
-    const terminalElement = await page.locator('.xterm').first();
+    const terminalElement = page.locator('.xterm-rows').first();
     const fontSize = await terminalElement.evaluate((el) => {
       const computedStyle = window.getComputedStyle(el);
       return computedStyle.fontSize;
     });
 
-    // The font size should be 18px (or scaled equivalent)
-    expect(fontSize).toBeTruthy();
-    // Verify font size matches what we set (accounting for potential scaling)
-    expect(parseFloat(fontSize)).toBeGreaterThan(14);
+    expect(parseFloat(fontSize)).toBe(18);
   });
 
   test('should handle custom font input', async () => {
@@ -313,9 +264,6 @@ test.describe('Terminal Settings', () => {
 
     // Apply the custom font
     await page.click('button:has-text("Apply")');
-
-    // Wait for the change to be applied
-    await page.waitForTimeout(500);
 
     // Close and reopen to verify persistence
     await page.click('button:has-text("Done")');

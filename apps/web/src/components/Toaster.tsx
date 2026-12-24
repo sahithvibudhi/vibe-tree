@@ -11,7 +11,7 @@ const DISMISS_MS: Record<Toast['variant'], number> = {
 
 const ICONS = {
   error: <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />,
-  success: <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0" />,
+  success: <CheckCircle className="h-4 w-4 text-working flex-shrink-0" />,
   info: <Info className="h-4 w-4 text-muted-foreground flex-shrink-0" />
 };
 
