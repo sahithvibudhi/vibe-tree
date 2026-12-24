@@ -69,6 +69,11 @@ describe('claudeAdapter.parse', () => {
       { before: 'a', after: 'b', everywhere: true }
     ],
     ['Write', { content: 'new file' }, { before: '', after: 'new file' }],
+    [
+      'Write',
+      { file_path: __filename, content: 'new text' },
+      { before: '', after: 'new text', overwrites: true }
+    ],
     ['Write', { content: 'x'.repeat(50_001) }, undefined],
     ['Bash', { command: 'ls' }, undefined]
   ])('reads what a %s would change', (tool, input, edit) => {

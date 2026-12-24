@@ -40,24 +40,27 @@ interface EditPreviewProps {
   edit: ProposedEdit;
 }
 
-export const EditPreview: React.FC<EditPreviewProps> = ({ file, edit }) => (
-  <div className={`${card} mt-2 font-mono text-xs leading-relaxed`}>
-    <p className="break-words border-b px-3.5 py-2">
-      {file}
-      {edit.everywhere && (
-        <span className="ml-2 font-sans text-muted-foreground">every match in the file</span>
-      )}
-    </p>
-    <div className="max-h-80 overflow-auto py-1">
-      {editLines(edit).map(([kind, line], index) => (
-        <div
-          key={index}
-          className={`flex select-text whitespace-pre-wrap px-3.5 ${LINE_STYLE[kind].className}`}
-        >
-          <span className="w-4 flex-none select-none">{LINE_STYLE[kind].mark}</span>
-          <span className="min-w-0 break-words">{line || ' '}</span>
-        </div>
-      ))}
+export const EditPreview: React.FC<EditPreviewProps> = ({ file, edit }) => {
+  const scope = edit.overwrites
+    ? 'replaces the whole file'
+    : edit.everywhere && 'every match in the file';
+  return (
+    <div className={`${card} mt-2 font-mono text-xs leading-relaxed`}>
+      <p className="break-words border-b px-3.5 py-2">
+        {file}
+        {scope && <span className="ml-2 font-sans text-muted-foreground">{scope}</span>}
+      </p>
+      <div className="max-h-80 overflow-auto py-1">
+        {editLines(edit).map(([kind, line], index) => (
+          <div
+            key={index}
+            className={`flex select-text whitespace-pre-wrap px-3.5 ${LINE_STYLE[kind].className}`}
+          >
+            <span className="w-4 flex-none select-none">{LINE_STYLE[kind].mark}</span>
+            <span className="min-w-0 break-words">{line || ' '}</span>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};

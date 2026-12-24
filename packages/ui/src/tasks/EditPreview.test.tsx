@@ -26,7 +26,10 @@ describe('editLines', () => {
   });
 });
 
-it('says when an edit applies to every match', () => {
-  render(<EditPreview file="src/a.ts" edit={{ before: 'a', after: 'b', everywhere: true }} />);
-  expect(screen.getByText('src/a.ts')).toHaveTextContent('every match in the file');
+it.each([
+  ['applies to every match', { everywhere: true }, 'every match in the file'],
+  ['replaces an existing file', { overwrites: true }, 'replaces the whole file']
+])('says when an edit %s', (_, scope, label) => {
+  render(<EditPreview file="src/a.ts" edit={{ before: '', after: 'b', ...scope }} />);
+  expect(screen.getByText('src/a.ts')).toHaveTextContent(label);
 });

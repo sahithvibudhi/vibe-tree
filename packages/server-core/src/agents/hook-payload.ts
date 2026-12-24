@@ -1,3 +1,4 @@
+import fs from 'fs';
 import path from 'path';
 import type { AgentAnswer, AgentQuestion, ProposedEdit } from '@vibetree/core';
 import type { AgentEvent, ToolCall } from './events';
@@ -38,7 +39,14 @@ function parseEdit(tool: string, input: unknown): ProposedEdit | undefined {
         : [];
   if (typeof before !== 'string' || typeof after !== 'string') return undefined;
   if (before.length + after.length > MAX_EDIT_LENGTH) return undefined;
-  return { before, after, ...(input.replace_all === true && { everywhere: true }) };
+  const file = text(input.file_path);
+  const overwrites = tool === 'Write' && file !== undefined && fs.existsSync(file);
+  return {
+    before,
+    after,
+    ...(input.replace_all === true && { everywhere: true }),
+    ...(overwrites && { overwrites })
+  };
 }
 
 function parseApproval({ tool, input }: ToolCall, cwd: string) {
