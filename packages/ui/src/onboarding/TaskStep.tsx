@@ -4,7 +4,7 @@ import { Spinner } from '../controls/Spinner';
 import { field, plainButton, primaryButton } from '../controls/styles';
 import { baseName } from '../tasks/describe';
 import type { TasksActions, TasksData } from '../tasks/types';
-import { useAction } from '../tasks/useAction';
+import { useAction } from '../controls/useAction';
 import { StepHeading } from './StepHeading';
 
 interface TaskStepProps {

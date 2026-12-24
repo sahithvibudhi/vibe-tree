@@ -183,6 +183,7 @@ test.describe('Application Menu Structure', () => {
       (item: { label?: string; accelerator?: string }) => item.accelerator
     );
     expect(shortcuts).toContain('CmdOrCtrl+O'); // Open Project Folder
+    expect(shortcuts).toContain('CmdOrCtrl+,'); // Settings
   });
 
   test('should update Recent Projects menu when a project is added', async () => {

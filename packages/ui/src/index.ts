@@ -13,9 +13,23 @@ export type { Mood } from './character/mood';
 export { RollingNumber } from './controls/RollingNumber';
 export { SegmentedControl } from './controls/SegmentedControl';
 export type { SegmentedControlProps, SegmentedOption } from './controls/SegmentedControl';
+export { NumberField } from './controls/NumberField';
+export { Select } from './controls/Select';
+export { Switch } from './controls/Switch';
+export { useAction } from './controls/useAction';
+export { field, plainButton, primaryButton } from './controls/styles';
 
 export { Welcome } from './onboarding/Welcome';
 export type { WelcomeProps } from './onboarding/Welcome';
+
+export { AgentConnections } from './settings/AgentConnections';
+export type { AgentConnectionsProps } from './settings/AgentConnections';
+export { DiffLayoutSettings } from './settings/DiffLayoutSettings';
+export { GitHubConnection } from './settings/GitHubConnection';
+export type { GitHubConnectionProps } from './settings/GitHubConnection';
+export { SettingGroup, SettingRow } from './settings/SettingRow';
+export { SettingsScreen } from './settings/SettingsScreen';
+export type { SettingsPane, SettingsScreenProps } from './settings/SettingsScreen';
 
 export { TasksScreen } from './tasks/TasksScreen';
 export type { TasksScreenProps } from './tasks/TasksScreen';

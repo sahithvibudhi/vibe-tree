@@ -16,6 +16,7 @@ import { AgentStateTracker } from '../services/AgentStateTracker';
 import { AgentReporting } from '../agents/AgentReporting';
 import type { TerminalSessions } from '../services/TerminalSessions';
 import { detectAgents } from '../agents/detect';
+import { readGitHubStatus } from '../github/status';
 import type { TaskRunner } from '../tasks/TaskRunner';
 import type { TaskStore } from '../tasks/TaskStore';
 import { AuthService } from '../auth/AuthService';
@@ -429,6 +430,15 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
 
           case 'agent:list': {
             respond('agent:list:response', await detectAgents());
+            break;
+          }
+
+          case 'github:status': {
+            try {
+              respond('github:status:response', await readGitHubStatus());
+            } catch (error) {
+              respondError(error);
+            }
             break;
           }
 

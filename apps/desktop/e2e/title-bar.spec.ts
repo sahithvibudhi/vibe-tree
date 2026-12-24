@@ -26,7 +26,7 @@ test.describe('Title bar', () => {
   });
 
   const gapToWindowControls = () =>
-    page.getByTitle('Toggle theme').evaluate((button) => {
+    page.getByRole('button', { name: 'Settings', exact: true }).evaluate((button) => {
       const probe = document.createElement('div');
       probe.style.cssText =
         'position:fixed;left:env(titlebar-area-x, 0px);width:env(titlebar-area-width, 100vw)';
@@ -36,7 +36,7 @@ test.describe('Title bar', () => {
       return Math.round(gap);
     });
 
-  test('keeps the theme switch at the top right, whatever is open', async () => {
+  test('keeps settings and the theme switch at the top right, whatever is open', async () => {
     await expect.poll(gapToWindowControls).toBe(8);
 
     await app.evaluate(({ BrowserWindow }) =>
@@ -56,6 +56,7 @@ test.describe('Title bar', () => {
     await expect(page.getByRole('button', { name: 'Add project' })).toBeInViewport({ ratio: 1 });
     await expect.poll(gapToWindowControls).toBe(8);
 
+    await expect(page.getByTitle('Toggle theme')).toBeInViewport({ ratio: 1 });
     const root = page.locator('html');
     const wasDark = await root.evaluate((html) => html.classList.contains('dark'));
     await page.getByTitle('Toggle theme').click();

@@ -3,7 +3,7 @@ import type { AgentAnswer, AgentQuestion, AgentRequest } from '@vibetree/core';
 import { card, plainButton, primaryButton } from '../controls/styles';
 import { EditPreview } from './EditPreview';
 import type { TasksActions } from './types';
-import { useAction } from './useAction';
+import { useAction } from '../controls/useAction';
 
 interface RequestCardProps extends Pick<TasksActions, 'answer'> {
   request: AgentRequest;

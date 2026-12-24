@@ -1,10 +1,13 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { TelemetryStatus } from '@vibetree/core';
-import { GeneralSettingsTab } from './GeneralSettingsTab';
+import { GeneralSettings } from './settings/GeneralSettings';
 import { TelemetryPrompt } from './TelemetryPrompt';
 
+vi.mock('../contexts/TasksContext', () => ({ useTasks: () => ({ data: { agents: [] } }) }));
+
 const { telemetry } = window.electronAPI;
+const settings = <GeneralSettings theme="system" onThemeChange={() => {}} />;
 let push: (status: TelemetryStatus) => void;
 
 beforeEach(() => {
@@ -42,8 +45,8 @@ it.each([
 });
 
 it('turns sharing off from Settings', async () => {
-  await show(<GeneralSettingsTab />, { available: true, consent: 'granted' });
-  const toggle = screen.getByRole('checkbox', { name: /Share anonymous usage/ });
+  await show(settings, { available: true, consent: 'granted' });
+  const toggle = screen.getByRole('switch', { name: /Share anonymous usage/ });
   expect(toggle).toBeChecked();
   expect(screen.getByText(/Turning this off tells us once/)).toBeInTheDocument();
   fireEvent.click(toggle);
@@ -51,8 +54,8 @@ it('turns sharing off from Settings', async () => {
 });
 
 it('shows sharing as off and locked when it is unavailable', async () => {
-  await show(<GeneralSettingsTab />, { available: false, consent: 'granted' });
-  const toggle = screen.getByRole('checkbox', { name: /Share anonymous usage/ });
+  await show(settings, { available: false, consent: 'granted' });
+  const toggle = screen.getByRole('switch', { name: /Share anonymous usage/ });
   expect(toggle).not.toBeChecked();
   expect(toggle).toBeDisabled();
 });

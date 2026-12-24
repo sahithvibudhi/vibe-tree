@@ -13,7 +13,7 @@ interface FileDiffProps {
   layout: DiffLayout;
   theme: 'light' | 'dark';
   onSendNote?: (note: string) => Promise<boolean>;
-  onNoteOpenChange: (open: boolean) => void;
+  onNoteOpenChange?: (open: boolean) => void;
 }
 
 function emptyMessage(file: ChangedFile, text: string): string | null {

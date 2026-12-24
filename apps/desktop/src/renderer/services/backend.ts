@@ -5,6 +5,7 @@ import type {
   AgentKind,
   AgentSession,
   AgentStates,
+  GitHubStatus,
   Handoff,
   KnownAgent,
   NewTask,
@@ -156,6 +157,9 @@ export const backend = {
       (await getAdapter()).listAgentConnections(),
     setConnected: async (agent: AgentKind, connected: boolean): Promise<AgentConnection> =>
       (await getAdapter()).setAgentConnected(agent, connected)
+  },
+  github: {
+    status: async (): Promise<GitHubStatus> => (await getAdapter()).getGitHubStatus()
   },
   projects: {
     validate: async (paths: string[]): Promise<ProjectValidationResult[]> =>

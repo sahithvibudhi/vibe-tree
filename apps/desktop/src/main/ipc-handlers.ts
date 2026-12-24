@@ -1,4 +1,4 @@
-import { ipcMain, dialog, nativeTheme, shell, BrowserWindow } from 'electron';
+import { app, ipcMain, dialog, nativeTheme, shell, BrowserWindow } from 'electron';
 import { terminalSettingsManager } from './terminal-settings';
 import { appSettingsManager } from './app-settings';
 import { recentProjectsManager } from './recent-projects';
@@ -8,13 +8,18 @@ import { notificationManager } from './notification-manager';
 import { createMenu } from './menu';
 import { setTitleBarTheme } from './title-bar';
 import type { Telemetry } from './telemetry';
-import type { Theme } from '@vibetree/core';
+import type { AppInfo, Theme } from '@vibetree/core';
 import fs from 'fs';
 import { execSync } from 'child_process';
 import * as os from 'os';
 import * as path from 'path';
 
 export function registerIpcHandlers(mainWindow: BrowserWindow | null, telemetry: Telemetry) {
+  ipcMain.handle('app:get-info', (): AppInfo => ({
+    version: app.getVersion(),
+    homeDir: os.homedir()
+  }));
+
   // Theme handling
   ipcMain.handle('theme:get', () => {
     return nativeTheme.shouldUseDarkColors ? 'dark' : 'light';

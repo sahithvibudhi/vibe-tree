@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import type { TelemetryStatus, Theme } from '@vibetree/core';
+import type { AppInfo, SettingsSection, TelemetryStatus, Theme } from '@vibetree/core';
 
 /**
  * Native-only bridge. Shell and git traffic goes over WebSocket to the
@@ -8,6 +8,9 @@ import type { TelemetryStatus, Theme } from '@vibetree/core';
  * IDE launching, settings files, and menu events.
  */
 const api = {
+  app: {
+    getInfo: (): Promise<AppInfo> => ipcRenderer.invoke('app:get-info')
+  },
   server: {
     getEndpoint: (): Promise<{ url: string; port: number }> =>
       ipcRenderer.invoke('server:get-endpoint')
@@ -89,13 +92,8 @@ const api = {
     clear: () => ipcRenderer.invoke('scheduler-history:clear')
   },
   menu: {
-    onOpenTerminalSettings: (callback: () => void) => {
-      const listener = () => callback();
-      ipcRenderer.on('menu:open-terminal-settings', listener);
-      return () => ipcRenderer.removeListener('menu:open-terminal-settings', listener);
-    },
-    onOpenSettings: (callback: () => void) => {
-      const listener = () => callback();
+    onOpenSettings: (callback: (section?: SettingsSection) => void) => {
+      const listener = (_: unknown, section?: SettingsSection) => callback(section);
       ipcRenderer.on('menu:open-settings', listener);
       return () => ipcRenderer.removeListener('menu:open-settings', listener);
     },

@@ -4,7 +4,7 @@ import { FolderOpen, X } from 'lucide-react';
 import { Spinner } from '../controls/Spinner';
 import { iconButton, primaryButton } from '../controls/styles';
 import { formatAge, shortenHome } from '../tasks/describe';
-import { useAction } from '../tasks/useAction';
+import { useAction } from '../controls/useAction';
 import { StepHeading } from './StepHeading';
 import { row } from './styles';
 

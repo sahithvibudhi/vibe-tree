@@ -18,9 +18,12 @@ export class AgentConnector {
 
   async status(): Promise<AgentConnection> {
     const installed = await this.installed();
+    const connected = installed.every(Boolean);
     return {
       agent: this.agent,
-      connected: installed.every(Boolean),
+      connected,
+      ...(!connected &&
+        installed.some(Boolean) && { problem: 'Part of its VibeTree setup is missing' }),
       configPath: this.configPath
     };
   }

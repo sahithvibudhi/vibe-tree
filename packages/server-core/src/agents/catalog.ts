@@ -4,6 +4,7 @@ export interface AgentCli {
   kind: AgentKind;
   name: string;
   command: string;
+  installUrl: string;
   /** Arguments that open the agent with a first prompt */
   start: (prompt: string) => string;
   /** Arguments that pick up the folder's last conversation with a new prompt */
@@ -15,6 +16,7 @@ export const AGENT_CLIS: AgentCli[] = [
     kind: 'claude',
     name: 'Claude Code',
     command: 'claude',
+    installUrl: 'https://code.claude.com/docs/en/setup',
     start: (prompt) => prompt,
     resume: (prompt) => `--continue ${prompt}`
   },
@@ -22,6 +24,7 @@ export const AGENT_CLIS: AgentCli[] = [
     kind: 'codex',
     name: 'Codex',
     command: 'codex',
+    installUrl: 'https://developers.openai.com/codex/cli/',
     start: (prompt) => prompt,
     resume: (prompt) => `resume --last ${prompt}`
   },
@@ -29,6 +32,7 @@ export const AGENT_CLIS: AgentCli[] = [
     kind: 'opencode',
     name: 'OpenCode',
     command: 'opencode',
+    installUrl: 'https://opencode.ai/docs',
     start: (prompt) => `--prompt ${prompt}`,
     resume: (prompt) => `--continue --prompt ${prompt}`
   },
@@ -36,6 +40,7 @@ export const AGENT_CLIS: AgentCli[] = [
     kind: 'pi',
     name: 'Pi',
     command: 'pi',
+    installUrl: 'https://pi.dev',
     start: (prompt) => prompt,
     resume: (prompt) => `--continue ${prompt}`
   }

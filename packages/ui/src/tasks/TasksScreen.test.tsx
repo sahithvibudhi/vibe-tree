@@ -1,6 +1,13 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { AgentRequest, AgentSession, AgentState, Handoff, Task } from '@vibetree/core';
+import type {
+  AgentKind,
+  AgentRequest,
+  AgentSession,
+  AgentState,
+  Handoff,
+  Task
+} from '@vibetree/core';
 import { TasksScreen } from './TasksScreen';
 import type { TasksActions, TasksData } from './types';
 
@@ -43,7 +50,7 @@ const states = (entries: Record<string, AgentState>) =>
     ])
   );
 
-function show(changes: Partial<TasksData> = {}) {
+function show(changes: Partial<TasksData> = {}, defaultAgent?: AgentKind) {
   const actions = {
     create: vi.fn<TasksActions['create']>(async (tasks) =>
       tasks.map(({ title }, index) => task(`new-${index}`, { title }))
@@ -65,9 +72,9 @@ function show(changes: Partial<TasksData> = {}) {
       { path: '/code/api', name: 'api' }
     ],
     agents: [
-      { kind: 'claude', name: 'Claude Code', installed: true },
-      { kind: 'codex', name: 'Codex', installed: true },
-      { kind: 'pi', name: 'Pi', installed: false }
+      { kind: 'claude', name: 'Claude Code', installed: true, installUrl: '' },
+      { kind: 'codex', name: 'Codex', installed: true, installUrl: '' },
+      { kind: 'pi', name: 'Pi', installed: false, installUrl: '' }
     ],
     connections: [],
     states: {},
@@ -75,7 +82,7 @@ function show(changes: Partial<TasksData> = {}) {
     handoffs: [],
     ...changes
   };
-  render(<TasksScreen data={data} actions={actions} />);
+  render(<TasksScreen data={data} actions={actions} defaultAgent={defaultAgent} />);
   return actions;
 }
 
@@ -100,6 +107,15 @@ describe('adding tasks', () => {
     await waitFor(() => expect(screen.getByLabelText('What should get done?')).toHaveValue(''));
   });
 
+  it('picks the default agent, or else the last one used', () => {
+    const tasks = [task('old', { agent: 'codex' })];
+    show({ tasks });
+    expect(screen.getByLabelText('Agent')).toHaveValue('codex');
+    cleanup();
+    show({ tasks }, 'claude');
+    expect(screen.getByLabelText('Agent')).toHaveValue('claude');
+  });
+
   it('starts with the keyboard and saves for later', () => {
     const { create } = show();
     type('What should get done?', 'Fix login');
@@ -122,7 +138,7 @@ describe('adding tasks', () => {
   });
 
   it('only saves tasks when no agent is installed', () => {
-    show({ agents: [{ kind: 'pi', name: 'Pi', installed: false }] });
+    show({ agents: [{ kind: 'pi', name: 'Pi', installed: false, installUrl: '' }] });
     type('What should get done?', 'Fix login');
     expect(button('Start task')).toBeDisabled();
     expect(button('Save for later')).toBeEnabled();

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react';
 import type {
   AgentConnection,
+  AgentKind,
   AgentSession,
   AgentStates,
   Handoff,
@@ -21,6 +22,9 @@ interface TasksContextType {
   /** Tasks waiting for the user */
   needsYou: number;
   recentProjects: RecentProject[];
+  disconnectAgent: (agent: AgentKind) => Promise<void>;
+  /** Looks again for installed agents and tests the connected ones */
+  refreshAgents: () => Promise<void>;
   /** Drops a folder from the recent projects */
   forgetProject: (path: string) => void;
 }
@@ -64,11 +68,21 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  useEffect(() => {
-    const report = (error: unknown) => console.error('Could not load agents:', error);
-    backend.agents.list().then(setAgents).catch(report);
-    loadConnections().catch(report);
+  const refreshAgents = useCallback(async () => {
+    await Promise.all([backend.agents.list().then(setAgents), loadConnections()]);
   }, [loadConnections]);
+
+  useEffect(() => {
+    refreshAgents().catch((error) => console.error('Could not load agents:', error));
+  }, [refreshAgents]);
+
+  const disconnectAgent = useCallback(
+    async (agent: AgentKind) => {
+      await backend.agents.setConnected(agent, false);
+      await loadConnections();
+    },
+    [loadConnections]
+  );
 
   const loadRecentProjects = useCallback(
     () =>
@@ -132,8 +146,16 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   useTaskSounds(groups);
 
   const value = useMemo(
-    () => ({ data, actions, needsYou, recentProjects, forgetProject }),
-    [data, actions, needsYou, recentProjects, forgetProject]
+    () => ({
+      data,
+      actions,
+      needsYou,
+      recentProjects,
+      forgetProject,
+      disconnectAgent,
+      refreshAgents
+    }),
+    [data, actions, needsYou, recentProjects, forgetProject, disconnectAgent, refreshAgents]
   );
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;
 }

@@ -1,9 +1,13 @@
+import type { AgentKind } from './agent-report';
+
 export interface AppSettings {
   hasSeenOnboarding: boolean;
   /** Folders of the project tabs to reopen on launch, in tab order */
   openProjects: string[];
   /** Folder of the project tab in front, or null for Tasks */
   frontProject: string | null;
+  /** Agent picked first for new tasks, or null for the last one used */
+  defaultAgent: AgentKind | null;
 }
 
 export interface TerminalSettings {
@@ -56,3 +60,14 @@ export interface SchedulerHistoryEntry {
 }
 
 export type Theme = 'light' | 'dark';
+
+/** System follows the computer */
+export type ThemePreference = 'system' | Theme;
+
+export type SettingsSection =
+  'general' | 'connections' | 'changes' | 'terminal' | 'notifications' | 'about';
+
+export interface AppInfo {
+  version: string;
+  homeDir: string;
+}

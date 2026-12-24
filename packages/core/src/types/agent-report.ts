@@ -84,6 +84,8 @@ export interface AgentSession {
 export interface AgentConnection {
   agent: AgentKind;
   connected: boolean;
+  /** Why an agent that was set up is not connected */
+  problem?: string;
   /** File that connecting the agent changes */
   configPath: string;
 }

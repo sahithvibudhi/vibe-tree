@@ -5,6 +5,7 @@ import type {
   AgentKind,
   AgentSession,
   AgentStates,
+  GitHubStatus,
   Handoff,
   KnownAgent,
   NewTask,
@@ -268,6 +269,10 @@ export class WebSocketAdapter extends BaseAdapter {
 
   async removeTask(id: string): Promise<{ success: boolean }> {
     return this.sendMessage('task:remove', { id });
+  }
+
+  async getGitHubStatus(): Promise<GitHubStatus> {
+    return this.sendMessage('github:status', {});
   }
 
   async listAgents(): Promise<KnownAgent[]> {

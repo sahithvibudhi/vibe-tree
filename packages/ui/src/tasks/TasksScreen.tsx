@@ -10,18 +10,25 @@ import { NewTaskForm } from './NewTaskForm';
 import { TaskList } from './TaskList';
 import { TaskPane } from './TaskPane';
 import type { TasksActions, TasksData } from './types';
-import { useAction } from './useAction';
+import { useAction } from '../controls/useAction';
 
 export interface TasksScreenProps {
   data: TasksData;
   actions: TasksActions;
   defaultProjectPath?: string;
+  /** Picked first for a new task. The last agent used when not set */
+  defaultAgent?: AgentKind;
 }
 
 const MINUTE = 60_000;
 
 /** Everything the user has going on, across projects: what needs them, what runs, what waits */
-export const TasksScreen: React.FC<TasksScreenProps> = ({ data, actions, defaultProjectPath }) => {
+export const TasksScreen: React.FC<TasksScreenProps> = ({
+  data,
+  actions,
+  defaultProjectPath,
+  defaultAgent
+}) => {
   const views = useMemo(() => viewTasks(data), [data]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [lastAgent, setLastAgent] = useState<AgentKind | undefined>(data.tasks.at(-1)?.agent);
@@ -73,7 +80,7 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({ data, actions, default
               create={actions.create}
               connectAgent={actions.connectAgent}
               defaultProjectPath={defaultProjectPath}
-              defaultAgent={lastAgent}
+              defaultAgent={defaultAgent ?? lastAgent}
               onCreated={(tasks, started) => {
                 setLastAgent(tasks[0]?.agent);
                 if (started && tasks.length === 1) setSelectedId(tasks[0].id);

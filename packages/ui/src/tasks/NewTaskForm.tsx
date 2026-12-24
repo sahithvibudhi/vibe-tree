@@ -5,7 +5,7 @@ import { ConnectAgent } from './ConnectAgent';
 import { Select } from '../controls/Select';
 import { card, plainButton, primaryButton } from '../controls/styles';
 import type { TasksActions, TasksData } from './types';
-import { useAction } from './useAction';
+import { useAction } from '../controls/useAction';
 
 interface NewTaskFormProps
   extends
@@ -28,12 +28,13 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
 }) => {
   const [draft, setDraft] = useState('');
   const [pickedProject, setPickedProject] = useState(defaultProjectPath);
-  const [pickedAgent, setPickedAgent] = useState(defaultAgent);
+  const [pickedAgent, setPickedAgent] = useState<AgentKind>();
   const { busy, error, run } = useAction();
 
   const project = projects.find(({ path }) => path === pickedProject) ?? projects[0];
   const installed = agents.filter((candidate) => candidate.installed);
-  const agent = installed.find(({ kind }) => kind === pickedAgent) ?? installed[0];
+  const agent =
+    installed.find(({ kind }) => kind === (pickedAgent ?? defaultAgent)) ?? installed[0];
   const titles = parseTaskTitles(draft);
   const canSave = titles.length > 0 && !!project && agents.length > 0 && !busy;
 

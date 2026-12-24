@@ -4,7 +4,7 @@ interface LineNoteFormProps {
   location: string;
   onSend: (text: string) => Promise<boolean>;
   onClose: () => void;
-  onOpenChange: (open: boolean) => void;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function LineNoteForm({ location, onSend, onClose, onOpenChange }: LineNoteFormProps) {
@@ -12,8 +12,8 @@ export function LineNoteForm({ location, onSend, onClose, onOpenChange }: LineNo
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    onOpenChange(true);
-    return () => onOpenChange(false);
+    onOpenChange?.(true);
+    return () => onOpenChange?.(false);
   }, [onOpenChange]);
 
   const send = async () => {
