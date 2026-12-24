@@ -1,9 +1,9 @@
 import { net } from 'electron';
 import type { UsageReport } from '@vibetree/core';
 
-/** Write-only and public by design. While it is empty, telemetry is unavailable */
-export const POSTHOG_TOKEN = '';
-const CAPTURE_URL = 'https://eu.i.posthog.com/i/v0/e/';
+/** Write-only, and public by design */
+const POSTHOG_TOKEN = 'phc_ANFxAaPLss6hZZdDANm3YyBhmDTjLyzRsgzz78AJoxib';
+const CAPTURE_URL = 'https://us.i.posthog.com/i/v0/e/';
 const TIMEOUT_MS = 3000;
 
 export interface AppInfo {

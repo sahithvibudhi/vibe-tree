@@ -14,7 +14,7 @@ beforeEach(() => {
 it('sends exactly the documented fields', async () => {
   await sendUsage('install', report, app);
   const [url, request] = electron.fetch.mock.calls[0];
-  expect(url).toBe('https://eu.i.posthog.com/i/v0/e/');
+  expect(url).toBe('https://us.i.posthog.com/i/v0/e/');
   expect(JSON.parse(request.body)).toEqual({
     api_key: expect.any(String),
     event: 'usage',

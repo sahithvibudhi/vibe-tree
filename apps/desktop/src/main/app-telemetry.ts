@@ -1,6 +1,6 @@
 import { app, BrowserWindow, powerMonitor } from 'electron';
 import { ShellSessionManager } from '@vibetree/core';
-import { POSTHOG_TOKEN, sendUsage } from './posthog';
+import { sendUsage } from './posthog';
 import { SettingsStore } from './settings-store';
 import { isDisabledByEnv, Telemetry, type TelemetryState } from './telemetry';
 
@@ -17,7 +17,7 @@ export function createAppTelemetry(): Telemetry {
   store.initialize();
   return new Telemetry({
     store,
-    available: app.isPackaged && POSTHOG_TOKEN !== '' && !isDisabledByEnv(process.env),
+    available: app.isPackaged && !isDisabledByEnv(process.env),
     isActive: () =>
       BrowserWindow.getFocusedWindow() !== null &&
       powerMonitor.getSystemIdleTime() < IDLE_AFTER_SECONDS,
