@@ -14,6 +14,9 @@ export { RollingNumber } from './controls/RollingNumber';
 export { SegmentedControl } from './controls/SegmentedControl';
 export type { SegmentedControlProps, SegmentedOption } from './controls/SegmentedControl';
 
+export { Onboarding } from './onboarding/Onboarding';
+export type { OnboardingProps } from './onboarding/Onboarding';
+
 export { TasksScreen } from './tasks/TasksScreen';
 export type { TasksScreenProps } from './tasks/TasksScreen';
 export { groupTasks, viewTasks } from './tasks/describe';

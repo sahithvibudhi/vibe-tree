@@ -267,11 +267,7 @@ function AppContent() {
       <GlobalTerminalSettings />
       <GlobalSettings />
 
-      <OnboardingDialog
-        open={showOnboarding}
-        onComplete={completeOnboarding}
-        onOpenProject={handleOpenProjectDialog}
-      />
+      <OnboardingDialog open={showOnboarding} onComplete={completeOnboarding} />
 
       <Dialog open={projectToClose !== null} onOpenChange={(open) => !open && cancelCloseProject()}>
         <DialogContent>
