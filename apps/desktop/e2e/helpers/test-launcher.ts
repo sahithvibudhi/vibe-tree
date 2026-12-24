@@ -5,6 +5,8 @@ import fs from 'fs';
 export interface LaunchOptions {
   env?: Record<string, string>;
   cwd?: string;
+  /** Extra command line arguments */
+  args?: string[];
   disableQuitDialog?: boolean;
 }
 
@@ -26,7 +28,7 @@ export async function launchElectronApp(options: LaunchOptions = {}): Promise<El
   };
 
   return await electron.launch({
-    args: [mainPath],
+    args: [mainPath, ...(options.args ?? [])],
     env,
     cwd: options.cwd
   });

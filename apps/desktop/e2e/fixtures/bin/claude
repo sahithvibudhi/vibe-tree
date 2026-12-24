@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+// Stand-in for Claude Code that reports over the same hooks. A prompt with
+// "ask" in it asks for permission first.
+const prompt = process.argv.slice(2).join(' ');
+
+async function report(event) {
+  const response = await fetch(`${process.env.VIBETREE_REPORT_URL}/claude`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${process.env.VIBETREE_REPORT_TOKEN}`
+    },
+    body: JSON.stringify({ session_id: 'e2e', cwd: process.cwd(), ...event })
+  });
+  return response.text();
+}
+
+async function turn(text) {
+  await report({ hook_event_name: 'UserPromptSubmit', prompt: text });
+  if (/\bask\b/.test(text)) {
+    const answer = await report({
+      hook_event_name: 'PermissionRequest',
+      tool_name: 'Bash',
+      tool_input: { command: 'npm test' }
+    });
+    console.log(answer.includes('"allow"') ? 'tests allowed' : 'tests denied');
+  }
+  await report({ hook_event_name: 'Stop', last_assistant_message: `Finished: ${text}` });
+}
+
+async function main() {
+  await report({ hook_event_name: 'SessionStart' });
+  await turn(prompt);
+  process.stdin.setRawMode?.(true);
+  let typed = '';
+  process.stdin.on('data', (data) => {
+    typed += data;
+    if (typed.includes('\x03')) process.exit();
+    if (!typed.endsWith('\r')) return;
+    const text = typed.replace(/\x1b\[20[01]~/g, '').trim();
+    typed = '';
+    void turn(text);
+  });
+}
+
+void main();
