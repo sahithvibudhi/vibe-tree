@@ -10,7 +10,7 @@ import { Toaster } from './components/Toaster';
 import { ShortcutsHelp } from './components/ShortcutsHelp';
 import { PreviewPane } from './components/PreviewPane';
 import { rewriteForViewer } from './services/previewUrl';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@vibetree/ui';
+import { Tabs, TabStrip, TabsList, TabsTrigger, TabsContent } from '@vibetree/ui';
 import { useAppStore } from './store';
 import { useWebSocket } from './hooks/useWebSocket';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
@@ -293,26 +293,28 @@ function App() {
         className="flex-1 flex flex-col"
       >
         <div className="border-b flex items-center gap-1 h-9 px-2">
-          <TabsList className="h-full bg-transparent p-0 rounded-none gap-1">
-            {projects.map((project) => (
-              <TabsTrigger
-                key={project.id}
-                value={project.id}
-                className="relative my-1 h-7 rounded-md px-2.5 pr-7 text-xs font-medium text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:border data-[state=active]:shadow-sm"
-              >
-                {project.name}
-                <span
-                  className="absolute right-1 top-1/2 -translate-y-1/2 h-4 w-4 p-0.5 hover:bg-muted rounded cursor-pointer inline-flex items-center justify-center"
-                  onClick={(e) => handleCloseProject(e, project.id)}
+          <TabStrip active={activeProjectId}>
+            <TabsList className="h-full w-max bg-transparent p-0 rounded-none gap-1">
+              {projects.map((project) => (
+                <TabsTrigger
+                  key={project.id}
+                  value={project.id}
+                  className="relative my-1 h-7 rounded-md px-2.5 pr-7 text-xs font-medium text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:border data-[state=active]:shadow-sm"
                 >
-                  <X className="h-3 w-3" />
-                </span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
+                  {project.name}
+                  <span
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-4 w-4 p-0.5 hover:bg-muted rounded cursor-pointer inline-flex items-center justify-center"
+                    onClick={(e) => handleCloseProject(e, project.id)}
+                  >
+                    <X className="h-3 w-3" />
+                  </span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </TabStrip>
           <button
             onClick={() => setShowProjectSelector(true)}
-            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors inline-flex items-center justify-center"
+            className="h-7 w-7 flex-none p-0 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors inline-flex items-center justify-center"
             aria-label="Add project"
           >
             <Plus className="h-4 w-4" />
