@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-24
 
 ### Added
 - The desktop app asks once whether it may share anonymous usage: active minutes, terminals open, app version and system. Nothing is sent unless you agree. Turn it off in Settings, which sends one last "turned off" event, or with `VIBETREE_TELEMETRY=0` or `DO_NOT_TRACK=1`
@@ -14,6 +14,12 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - Terminal, notification and other settings moved from separate windows to the Settings page
+- The Mac installer window has a VibeTree background
+
+### Fixed
+- macOS no longer says that a downloaded VibeTree is damaged
+- The desktop app has its own icon instead of Electron's
+- Reviews and messages from agents show on their task when the project was opened through a symlink
 
 ## [0.3.0] - 2026-12-24
 
