@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { spawn } from 'child_process';
+import { execFileSync, spawn } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -30,9 +30,15 @@ function runHook(
 }
 
 /** Sends one message to the installed MCP server the way an agent does */
-async function callMcp(home: string, cwd: string, method: string, params: object = {}) {
+async function callMcp(
+  home: string,
+  cwd: string,
+  method: string,
+  params: object = {},
+  searchPath = process.env.PATH
+) {
   const script = path.join(home, '.vibetree', 'agent-hooks', 'mcp.sh');
-  const child = spawn('sh', [script, 'claude'], { cwd, env: { PATH: process.env.PATH } });
+  const child = spawn('sh', [script, 'claude'], { cwd, env: { PATH: searchPath } });
   let output = '';
   child.stdout.on('data', (data) => (output += data));
   child.stdin.end(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })}\n`);
@@ -257,6 +263,25 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
       server = { close: async () => {} } as VibeTreeServer;
     });
   });
+
+  it.runIf(process.platform === 'linux')(
+    'answers while closed with a sed that has no GNU extensions, as on macOS',
+    async () => {
+      await server.close();
+      server = { close: async () => {} } as VibeTreeServer;
+      const bin = path.join(home, 'bin');
+      fs.mkdirSync(bin);
+      const sed = execFileSync('which', ['sed'], { encoding: 'utf8' }).trim();
+      fs.writeFileSync(path.join(bin, 'sed'), `#!/bin/sh\nexec ${sed} --posix "$@"\n`, {
+        mode: 0o755
+      });
+
+      const params = { protocolVersion: '2025-06-18' };
+      const searchPath = `${bin}:${process.env.PATH}`;
+      const reply = await callMcp(home, repo, 'initialize', params, searchPath);
+      expect(reply).toMatchObject({ id: 1, result: params });
+    }
+  );
 
   it('lets hooks pass quietly once VibeTree is closed', async () => {
     await server.close();

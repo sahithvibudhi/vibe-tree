@@ -35,7 +35,7 @@ exit 0
 /**
  * A stdio MCP server that passes each message on to VibeTree. While VibeTree
  * is closed it answers by itself and offers no tools, so agents do not show a
- * failed server.
+ * failed server. The sed that ships with macOS knows alternation only with -E.
  */
 const MCP_SCRIPT = `#!/bin/sh
 ${LOCATE}
@@ -44,7 +44,7 @@ while IFS= read -r message; do
     [ -n "$reply" ] && printf '%s\\n' "$reply"
     continue
   fi
-  id="$(printf '%s' "$message" | sed -n 's/.*"id":\\("[^"]*"\\|[0-9][0-9]*\\).*/\\1/p')"
+  id="$(printf '%s' "$message" | sed -nE 's/.*"id":("[^"]*"|[0-9]+).*/\\1/p')"
   [ -n "$id" ] || continue
   case "$message" in
     *'"method":"initialize"'*)
