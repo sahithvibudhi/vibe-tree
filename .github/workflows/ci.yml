@@ -331,3 +331,35 @@ jobs:
           name: test-screenshots-linux
           path: apps/desktop/*.png
           retention-days: 7
+
+  package-desktop:
+    name: Packaged App Starts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8.14.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Package without installers
+        run: pnpm --filter @vibetree/desktop exec electron-builder --linux dir
+
+      - name: Start the packaged app
+        run: xvfb-run --auto-servernum pnpm --filter @vibetree/desktop smoke:packaged
+        timeout-minutes: 3
