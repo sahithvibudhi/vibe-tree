@@ -39,6 +39,7 @@ function AppContent() {
     setActiveProject,
     setSelectedWorktree
   } = useProjects();
+  const tabStripRef = useRef<HTMLDivElement>(null);
 
   // Menu accelerators land here; dialog and tab state live deeper in the
   // tree, so they are re-broadcast as DOM events the owning component hears
@@ -125,6 +126,12 @@ function AppContent() {
     window.electronAPI.theme.setTitleBar(theme);
   }, [theme]);
 
+  useEffect(() => {
+    tabStripRef.current
+      ?.querySelector('[role="tab"][data-state="active"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeProjectId, tasksOpen, projects.length]);
+
   const handleSelectProject = (path: string) => {
     addProject(path);
   };
@@ -185,7 +192,7 @@ function AppContent() {
               variant="ghost"
               aria-current={tasksOpen ? 'page' : undefined}
               onClick={showTasks}
-              className="gap-1.5 px-2.5 font-semibold aria-[current]:bg-accent"
+              className="flex-none gap-1.5 px-2.5 font-semibold aria-[current]:bg-accent"
               data-testid="tasks-button"
             >
               <ListChecks className="h-4 w-4" />
@@ -200,28 +207,35 @@ function AppContent() {
               )}
             </Button>
             <span aria-hidden="true" className="mx-1.5 h-4 w-px flex-none bg-input" />
-            <TabsList className="h-full bg-transparent p-0 rounded-none gap-1">
-              {projects.map((project) => (
-                <TabsTrigger
-                  key={project.id}
-                  value={project.id}
-                  className="group relative h-7 rounded-md px-2.5 pr-6 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-foreground"
-                >
-                  {project.name}
-                  <span
-                    className="absolute right-1 top-1/2 -translate-y-1/2 h-4 w-4 p-0.5 rounded cursor-pointer inline-flex items-center justify-center opacity-0 group-hover:opacity-100 group-data-[state=active]:opacity-60 hover:!opacity-100 hover:bg-muted transition-opacity"
-                    onClick={(e) => handleCloseProject(e, project.id)}
+            <div
+              ref={tabStripRef}
+              className="h-full min-w-0 overflow-x-auto overflow-y-hidden px-1 [scrollbar-width:none]"
+              onWheel={(e) => e.currentTarget.scrollBy({ left: e.deltaY })}
+            >
+              <TabsList className="h-full w-max bg-transparent p-0 rounded-none gap-1">
+                {projects.map((project) => (
+                  <TabsTrigger
+                    key={project.id}
+                    value={project.id}
+                    className="group relative h-7 rounded-md px-2.5 pr-6 text-sm font-medium text-muted-foreground hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-foreground"
                   >
-                    <X className="h-3 w-3" />
-                  </span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
+                    {project.name}
+                    <span
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-4 w-4 p-0.5 rounded cursor-pointer inline-flex items-center justify-center opacity-0 group-hover:opacity-100 group-data-[state=active]:opacity-60 hover:!opacity-100 hover:bg-muted transition-opacity"
+                      onClick={(e) => handleCloseProject(e, project.id)}
+                    >
+                      <X className="h-3 w-3" />
+                    </span>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
             <Button
               size="icon"
               variant="ghost"
               onClick={handleOpenProjectDialog}
-              className="h-6 w-6 text-muted-foreground"
+              aria-label="Add project"
+              className="h-6 w-6 flex-none text-muted-foreground"
             >
               <Plus className="h-3.5 w-3.5" />
             </Button>
