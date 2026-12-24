@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { ElectronApplication, Page, _electron as electron } from 'playwright';
 import { createTestGitRepo, cleanupTestGitRepo } from './helpers/test-git-repo';
+import { closeElectronApp } from './helpers/test-launcher';
+import type { ShellSessionManager } from '@vibetree/core';
 import path from 'path';
 import { execSync } from 'child_process';
 
@@ -28,16 +30,23 @@ async function navigateToWorktree(electronApp: ElectronApplication, page: Page, 
   // Click the open button which will trigger the mocked dialog
   await openButton.click();
 
-  // Wait for worktree list to appear
-  await page.waitForTimeout(3000);
+  await page.locator('button[data-worktree-branch="main"]').click();
+  await waitForTerminals(electronApp, page, 1);
+}
 
-  // Find and click the worktree button
-  const worktreeButton = page.locator('button[data-worktree-branch="main"]');
-  expect(await worktreeButton.count()).toBeGreaterThan(0);
-  await worktreeButton.click();
-
-  // Wait for the terminal to load
-  await page.waitForTimeout(3000);
+/** Waits until every visible terminal is backed by a running shell session */
+async function waitForTerminals(electronApp: ElectronApplication, page: Page, count: number) {
+  await expect(page.locator('.claude-terminal-root')).toHaveCount(count);
+  await expect
+    .poll(() =>
+      electronApp.evaluate(() => {
+        const { __vibetreeSessionManager: manager } = global as unknown as {
+          __vibetreeSessionManager: ShellSessionManager;
+        };
+        return manager.getAllSessions().length;
+      })
+    )
+    .toBe(count);
 }
 
 test.describe('Terminal Split Close Retry', () => {
@@ -75,9 +84,7 @@ test.describe('Terminal Split Close Retry', () => {
   }, 45000);
 
   test.afterEach(async () => {
-    if (electronApp) {
-      await electronApp.evaluate(() => process.exit(0));
-    }
+    await closeElectronApp(electronApp);
 
     // Clean up the dummy repository
     cleanupTestGitRepo(dummyRepoPath);
@@ -104,24 +111,14 @@ test.describe('Terminal Split Close Retry', () => {
     await expect(splitButton).toBeVisible();
     await splitButton.click();
 
-    // Wait for the new terminal to appear
-    await page.waitForTimeout(2000);
-
-    // Verify we now have 2 terminals
-    const splitTerminalCount = await page.locator('.claude-terminal-root').count();
-    expect(splitTerminalCount).toBe(2);
+    await waitForTerminals(electronApp, page, 2);
 
     // Close the first terminal
     const closeButton = page.locator('button[title="Close Terminal"]').first();
     await expect(closeButton).toBeVisible();
     await closeButton.click();
 
-    // Wait for close operation to complete
-    await page.waitForTimeout(3000);
-
-    // Verify we're back to 1 terminal
-    const afterCloseCount = await page.locator('.claude-terminal-root').count();
-    expect(afterCloseCount).toBe(1);
+    await waitForTerminals(electronApp, page, 1);
 
     // Verify the remaining terminal has the disabled close button
     const disabledCloseButton = page.locator('button[title="Cannot close last terminal"]').first();
@@ -140,36 +137,15 @@ test.describe('Terminal Split Close Retry', () => {
     // Create 3 terminals by splitting twice
     const splitButton = page.locator('button[title="Split Terminal Vertically"]').first();
     await splitButton.click();
-    await page.waitForTimeout(2000);
+    await waitForTerminals(electronApp, page, 2);
+    await splitButton.click();
+    await waitForTerminals(electronApp, page, 3);
 
-    const splitButton2 = page.locator('button[title="Split Terminal Vertically"]').first();
-    await splitButton2.click();
-    await page.waitForTimeout(2000);
-
-    // Verify we have 3 terminals
-    let terminalCount = await page.locator('.claude-terminal-root').count();
-    expect(terminalCount).toBe(3);
-
-    // Try to close all close buttons rapidly (simulating rapid user clicks)
+    // Close two different terminals without waiting for the first to finish
     const closeButtons = page.locator('button[title="Close Terminal"]');
-    const closeButtonCount = await closeButtons.count();
-
-    // Click all close buttons as fast as possible
-    for (let i = 0; i < closeButtonCount; i++) {
-      const button = closeButtons.nth(i);
-      if ((await button.isVisible()) && !(await button.isDisabled())) {
-        await button.click();
-        // Small delay to let the UI update
-        await page.waitForTimeout(100);
-      }
-    }
-
-    // Wait for cleanup to complete
-    await page.waitForTimeout(3000);
-
-    // Verify we're down to 1 terminal
-    terminalCount = await page.locator('.claude-terminal-root').count();
-    expect(terminalCount).toBe(1);
+    await closeButtons.nth(1).click();
+    await closeButtons.nth(0).click();
+    await waitForTerminals(electronApp, page, 1);
 
     // Verify the last terminal cannot be closed
     const disabledCloseButton = page.locator('button[title="Cannot close last terminal"]').first();
@@ -207,12 +183,7 @@ test.describe('Terminal Split Close Retry', () => {
     await expect(splitButton).toBeVisible();
     await splitButton.click();
 
-    // Wait for the new terminal to appear
-    await page.waitForTimeout(2000);
-
-    // Verify we have 2 terminals
-    let terminalCount = await page.locator('.claude-terminal-root').count();
-    expect(terminalCount).toBe(2);
+    await waitForTerminals(electronApp, page, 2);
 
     // Make session termination fail with a specific error. Terminal traffic
     // runs over WebSocket to the embedded server, so the failure is injected
@@ -236,8 +207,11 @@ test.describe('Terminal Split Close Retry', () => {
     await expect(closeButton).toBeVisible();
     await closeButton.click();
 
-    // Wait for error handling to complete
-    await page.waitForTimeout(3000);
+    // The terminal is removed from the UI despite the error
+    await expect(page.locator('.claude-terminal-root')).toHaveCount(1);
+    await expect
+      .poll(() => [...consoleMessages, ...mainConsoleMessages].join('\n'))
+      .toContain('Failed to terminate PTY process');
 
     // Restore the original terminate implementation
     await electronApp.evaluate(() => {
@@ -269,11 +243,6 @@ test.describe('Terminal Split Close Retry', () => {
 
     // Verify error was logged (even if stack trace format varies)
     console.log('Console messages captured:', allMessages);
-
-    // The terminal should still be removed from UI despite the error
-    await page.waitForTimeout(1000);
-    terminalCount = await page.locator('.claude-terminal-root').count();
-    expect(terminalCount).toBe(1);
 
     // Clean up event listeners
     page.off('console', consoleHandler);

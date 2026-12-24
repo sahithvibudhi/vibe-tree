@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { ElectronApplication, Page, _electron as electron } from 'playwright';
 import path from 'path';
 import { createTestGitRepo, cleanupTestGitRepo } from './helpers/test-git-repo';
+import { closeElectronApp } from './helpers/test-launcher';
 
 test.describe('Project Close PTY Cleanup', () => {
   let electronApp: ElectronApplication;
@@ -33,9 +34,7 @@ test.describe('Project Close PTY Cleanup', () => {
   }, 45000);
 
   test.afterEach(async () => {
-    if (electronApp) {
-      await electronApp.evaluate(() => process.exit(0));
-    }
+    await closeElectronApp(electronApp);
 
     cleanupTestGitRepo(dummyRepoPath);
   });

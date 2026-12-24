@@ -20,7 +20,8 @@ function createMockSpawn() {
     let dataCb: ((data: string) => void) | undefined;
     let exitCb: ((e: { exitCode: number }) => void) | undefined;
     const mock: MockPty = {
-      pid: 1000 + ptys.length,
+      // No process backs this PTY, so it must not carry a pid that could be real
+      pid: 0,
       cols: 80,
       rows: 30,
       process: 'mock-shell',
