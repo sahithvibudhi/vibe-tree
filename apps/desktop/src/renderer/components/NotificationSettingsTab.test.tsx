@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { playSound } from '../services/sounds';
 import { NotificationSettingsTab } from './NotificationSettingsTab';
 
 // Mock the toast hook
@@ -8,12 +9,15 @@ vi.mock('./ui/use-toast', () => ({
   useToast: () => ({ toast: mockToast })
 }));
 
+vi.mock('../services/sounds', () => ({ playSound: vi.fn() }));
+
 describe('NotificationSettingsTab', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Reset to default mocks
     (window.electronAPI.notification.getSettings as ReturnType<typeof vi.fn>).mockResolvedValue({
-      enabled: true
+      enabled: true,
+      sounds: false
     });
     (
       window.electronAPI.notification.getPermissionStatus as ReturnType<typeof vi.fn>
@@ -212,13 +216,14 @@ describe('NotificationSettingsTab', () => {
         expect(screen.getByText('Enable Notifications')).toBeInTheDocument();
       });
 
-      const checkbox = screen.getByRole('checkbox');
+      const checkbox = screen.getByRole('checkbox', { name: 'Enable Notifications' });
       expect(checkbox).toBeChecked();
     });
 
     it('should show checkbox unchecked when notifications are disabled', async () => {
       (window.electronAPI.notification.getSettings as ReturnType<typeof vi.fn>).mockResolvedValue({
-        enabled: false
+        enabled: false,
+        sounds: false
       });
 
       render(<NotificationSettingsTab isVisible={true} />);
@@ -227,7 +232,7 @@ describe('NotificationSettingsTab', () => {
         expect(screen.getByText('Enable Notifications')).toBeInTheDocument();
       });
 
-      const checkbox = screen.getByRole('checkbox');
+      const checkbox = screen.getByRole('checkbox', { name: 'Enable Notifications' });
       expect(checkbox).not.toBeChecked();
     });
 
@@ -238,7 +243,7 @@ describe('NotificationSettingsTab', () => {
         expect(screen.getByText('Enable Notifications')).toBeInTheDocument();
       });
 
-      const checkbox = screen.getByRole('checkbox');
+      const checkbox = screen.getByRole('checkbox', { name: 'Enable Notifications' });
       fireEvent.click(checkbox);
 
       expect(window.electronAPI.notification.updateSettings).toHaveBeenCalledWith({
@@ -253,13 +258,20 @@ describe('NotificationSettingsTab', () => {
         expect(screen.getByText('Enable Notifications')).toBeInTheDocument();
       });
 
-      const checkbox = screen.getByRole('checkbox');
+      const checkbox = screen.getByRole('checkbox', { name: 'Enable Notifications' });
       fireEvent.click(checkbox);
 
       await waitFor(() => {
         // getSettings is called on initial load and after update
         expect(window.electronAPI.notification.getSettings).toHaveBeenCalledTimes(2);
       });
+    });
+
+    it('plays a sample when task sounds are turned on', async () => {
+      render(<NotificationSettingsTab isVisible={true} />);
+      fireEvent.click(await screen.findByRole('checkbox', { name: /Task sounds/ }));
+      expect(playSound).toHaveBeenCalledWith('needs-you');
+      expect(window.electronAPI.notification.updateSettings).toHaveBeenCalledWith({ sounds: true });
     });
 
     it('should show toast on update error', async () => {
@@ -273,7 +285,7 @@ describe('NotificationSettingsTab', () => {
         expect(screen.getByText('Enable Notifications')).toBeInTheDocument();
       });
 
-      const checkbox = screen.getByRole('checkbox');
+      const checkbox = screen.getByRole('checkbox', { name: 'Enable Notifications' });
       fireEvent.click(checkbox);
 
       await waitFor(() => {

@@ -16,6 +16,8 @@ export type TerminalSettingsUpdate = Partial<TerminalSettings>;
 export interface NotificationSettings {
   /** Master toggle for all notifications */
   enabled: boolean;
+  /** Play a sound when a task starts, needs the user or is done */
+  sounds: boolean;
 }
 
 export type NotificationSettingsUpdate = Partial<NotificationSettings>;
