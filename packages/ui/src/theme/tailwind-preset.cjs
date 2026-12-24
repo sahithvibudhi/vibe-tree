@@ -35,6 +35,18 @@ module.exports = {
         lg: ['16px', '22px'],
         title: ['21px', { lineHeight: '26px', fontWeight: '600' }]
       },
+      boxShadow: {
+        key: `0 2px 0 ${color('primary-edge')}`
+      },
+      transitionTimingFunction: {
+        spring: 'cubic-bezier(0.3, 1.35, 0.5, 1)'
+      },
+      keyframes: {
+        'roll-in': { from: { transform: 'translateY(100%)' } }
+      },
+      animation: {
+        'roll-in': 'roll-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1)'
+      },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',

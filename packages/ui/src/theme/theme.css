@@ -24,6 +24,7 @@
   --popover-foreground: 147.3 20% 10.8%;
   --primary: 154 34.9% 16.9%;
   --primary-foreground: 0 0% 100%;
+  --primary-edge: 154 40% 7%;
   --secondary: 102.9 16.3% 91.6%;
   --secondary-foreground: 147.3 20% 10.8%;
   --muted: 102.9 16.3% 91.6%;
@@ -56,6 +57,7 @@
   --popover-foreground: 130 15% 92.2%;
   --primary: 130 15% 92.2%;
   --primary-foreground: 150 16.7% 7.1%;
+  --primary-edge: 140 9% 60%;
   --secondary: 150 15% 15.7%;
   --secondary-foreground: 130 15% 92.2%;
   --muted: 150 15% 15.7%;

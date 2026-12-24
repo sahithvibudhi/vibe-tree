@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { RollingNumber } from '@vibetree/ui';
 import { TitleBar } from './components/TitleBar';
 import { ProjectSelector } from './components/ProjectSelector';
 import { ProjectWorkspace } from './components/ProjectWorkspace';
@@ -192,7 +193,7 @@ function AppContent() {
                   className="min-w-[18px] rounded-full bg-attention/15 px-1.5 text-center text-xs leading-[17px] text-attention"
                   aria-label={`${needsYou} need you`}
                 >
-                  {needsYou}
+                  <RollingNumber>{needsYou}</RollingNumber>
                 </span>
               )}
             </Button>
