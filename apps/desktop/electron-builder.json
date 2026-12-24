@@ -12,16 +12,7 @@
     "hardenedRuntime": true,
     "gatekeeperAssess": false,
     "icon": "assets/icons/VibeTree.png",
-    "target": [
-      {
-        "target": "dmg",
-        "arch": ["x64", "arm64"]
-      },
-      {
-        "target": "zip",
-        "arch": ["x64", "arm64"]
-      }
-    ]
+    "target": ["dmg", "zip"]
   },
   "dmg": {
     "artifactName": "${productName}-${version}-${arch}.${ext}"
