@@ -8,8 +8,8 @@ import type { DiscoveredRepo } from '@vibetree/core';
 import { discoverServerRepos } from '../services/fsBrowse';
 
 interface ProjectSelectorProps {
-  onSelectProject: (path: string) => void;
-  onSelectProjects?: (paths: string[]) => void;
+  /** Opens the folders that are repositories, and reports the others */
+  onSelectProjects: (paths: string[]) => Promise<void>;
 }
 
 /**
@@ -17,7 +17,7 @@ interface ProjectSelectorProps {
  * brand and the open-project form on the left, recent projects as
  * name-first clickable rows on the right.
  */
-export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSelectorProps) {
+export function ProjectSelector({ onSelectProjects }: ProjectSelectorProps) {
   const { recentProjects, removeRecentProject } = useAppStore();
   const [projectPath, setProjectPath] = useState('');
   const [error, setError] = useState('');
@@ -53,13 +53,8 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
     setError('');
     setIsLoading(true);
 
-    try {
-      onSelectProject(projectPath.trim());
-    } catch (err) {
-      setError('Failed to add project. Please check the path.');
-    } finally {
-      setIsLoading(false);
-    }
+    await onSelectProjects([projectPath.trim()]);
+    setIsLoading(false);
   };
 
   const toggleChecked = (path: string) => {
@@ -70,11 +65,7 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
 
   const openChecked = () => {
     if (checkedPaths.length === 0) return;
-    if (onSelectProjects) {
-      onSelectProjects(checkedPaths);
-    } else {
-      checkedPaths.forEach((path) => onSelectProject(path));
-    }
+    void onSelectProjects(checkedPaths);
     setCheckedPaths([]);
   };
 
@@ -173,7 +164,7 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
                       aria-label={`Select ${projectName(path)}`}
                     />
                     <button
-                      onClick={() => onSelectProject(path)}
+                      onClick={() => void onSelectProjects([path])}
                       className="flex-1 min-w-0 text-left"
                       title={`Open ${path}`}
                     >
@@ -219,7 +210,7 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
                       .map((repo) => (
                         <button
                           key={repo.path}
-                          onClick={() => onSelectProject(repo.path)}
+                          onClick={() => void onSelectProjects([repo.path])}
                           className="w-full flex items-center gap-3 px-3 h-12 hover:bg-accent/50 transition-colors text-left"
                           title={`Open ${repo.path}`}
                         >
@@ -244,7 +235,7 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
         onClose={() => setShowBrowser(false)}
         onSelect={(path) => {
           setShowBrowser(false);
-          onSelectProject(path);
+          void onSelectProjects([path]);
         }}
       />
 
