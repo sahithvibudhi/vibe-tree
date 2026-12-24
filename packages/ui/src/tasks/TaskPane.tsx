@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import type { TaskStatus } from '@vibetree/core';
+import { CopyButton } from '../controls/CopyButton';
+import { HoldButton } from '../controls/HoldButton';
+import { RollingNumber } from '../controls/RollingNumber';
+import { Spinner } from '../controls/Spinner';
 import { formatTokens, type TaskView } from './describe';
 import { HandoffCard } from './HandoffCard';
 import { RequestCard } from './RequestCard';
@@ -38,7 +42,12 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
             <div className="min-w-0 flex-1">
               <h1 className="select-text break-words text-title">{task.title}</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                {task.branch ? `${task.branch} in ${projectName}` : projectName}
+                {task.branch && (
+                  <>
+                    <CopyButton text={task.branch} /> in{' '}
+                  </>
+                )}
+                {projectName}
               </p>
             </div>
             {canStart && (
@@ -48,18 +57,18 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
                 onClick={() => void run(() => actions.start(task.id))}
                 className={primaryButton}
               >
+                {busy && <Spinner />}
                 {status === 'failed' ? 'Try again' : 'Start task'}
               </button>
             )}
             {(canStart || status === 'done') && (
-              <button
-                type="button"
+              <HoldButton
                 disabled={busy}
-                onClick={() => void run(() => actions.remove(task.id))}
+                onHold={() => void run(() => actions.remove(task.id))}
                 className={plainButton}
               >
-                Remove
-              </button>
+                Hold to remove
+              </HoldButton>
             )}
             {status !== 'later' && (
               <button
@@ -97,7 +106,11 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
                 {STATUS_LINE[status](agentName)}
                 {usage && (
                   <span className="ml-2 text-xs font-normal text-muted-foreground">
-                    {formatTokens(usage.input + usage.output + usage.cacheRead + usage.cacheWrite)}
+                    <RollingNumber>
+                      {formatTokens(
+                        usage.input + usage.output + usage.cacheRead + usage.cacheWrite
+                      )}
+                    </RollingNumber>
                   </span>
                 )}
               </p>

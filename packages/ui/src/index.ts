@@ -5,6 +5,7 @@ export type { TerminalProps, TerminalConfig } from './components/Terminal';
 export { BranchLine } from './components/BranchLine';
 export type { BranchLineProps } from './components/BranchLine';
 
+export { RollingNumber } from './controls/RollingNumber';
 export { SegmentedControl } from './controls/SegmentedControl';
 export type { SegmentedControlProps, SegmentedOption } from './controls/SegmentedControl';
 
