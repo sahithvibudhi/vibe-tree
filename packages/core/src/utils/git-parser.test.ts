@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { parseWorktrees, parseGitStatus, extractBranchName, isMainBranch } from './git-parser';
+import {
+  parseWorktrees,
+  parseGitStatus,
+  formatGitError,
+  extractBranchName,
+  isMainBranch
+} from './git-parser';
 
 describe('parseWorktrees', () => {
   it('should parse worktrees with branches', () => {
@@ -161,5 +167,24 @@ describe('parseGitStatus leading-space preservation', () => {
     expect(result[0]).toMatchObject({ path: 'cart.js', staged: false, modified: true });
     expect(result[1]).toMatchObject({ path: 'index.html', staged: false, modified: true });
     expect(result[2]).toMatchObject({ path: 'notes.md', staged: false, modified: false });
+  });
+});
+
+describe('formatGitError', () => {
+  it('keeps the reason and drops progress and hints', () => {
+    const stderr = [
+      "Preparing worktree (new branch 'bad name~')",
+      "fatal: 'bad name~' is not a valid branch name",
+      'hint: See `man git check-ref-format`',
+      ''
+    ].join('\n');
+    expect(formatGitError(stderr)).toBe("'bad name~' is not a valid branch name");
+  });
+
+  it('keeps every line of a multi-line error', () => {
+    const stderr = 'error: these files would be overwritten:\n\ta.txt\n\tb.txt\nAborting\n';
+    expect(formatGitError(stderr)).toBe(
+      'these files would be overwritten:\n\ta.txt\n\tb.txt\nAborting'
+    );
   });
 });

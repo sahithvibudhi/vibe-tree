@@ -63,6 +63,18 @@ export function parseGitStatus(output: string): GitStatus[] {
 }
 
 /**
+ * Reduces git's stderr to the lines a person can act on, dropping progress
+ * output and advice about git's own configuration
+ */
+export function formatGitError(stderr: string): string {
+  return stderr
+    .split('\n')
+    .filter((line) => line.trim() && !/^(hint:|Preparing worktree )/.test(line))
+    .map((line) => line.replace(/^(fatal|error): /, ''))
+    .join('\n');
+}
+
+/**
  * Extracts branch name from refs format
  * @param ref - Git ref string (e.g., "refs/heads/main")
  * @returns Clean branch name (e.g., "main")

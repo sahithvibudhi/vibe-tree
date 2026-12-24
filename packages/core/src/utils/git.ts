@@ -7,7 +7,7 @@ import {
   WorktreeRemoveResult,
   ProjectValidationResult
 } from '../types';
-import { parseWorktrees, parseGitStatus } from './git-parser';
+import { formatGitError, parseWorktrees, parseGitStatus } from './git-parser';
 import { runWorktreeHookIfPresent } from './worktree-hooks';
 
 /**
@@ -53,16 +53,14 @@ function runGit(gitCommand: string, args: string[], cwd: string): Promise<string
       if (code === 0) {
         resolve(stdout);
       } else {
-        reject(new Error(stderr || `Git command failed: git ${args.join(' ')}`));
+        reject(new Error(formatGitError(stderr) || `Git command failed: git ${args.join(' ')}`));
       }
     });
   });
 }
 
 export async function executeGitCommand(args: string[], cwd: string): Promise<string> {
-  const candidates = resolvedGitCommand
-    ? [resolvedGitCommand]
-    : ['git', ...GIT_FALLBACK_PATHS];
+  const candidates = resolvedGitCommand ? [resolvedGitCommand] : ['git', ...GIT_FALLBACK_PATHS];
 
   let lastError: unknown;
   for (const candidate of candidates) {
@@ -137,13 +135,14 @@ export async function getGitDiffStaged(worktreePath: string, filePath?: string):
 /**
  * Create a new git worktree with a new branch
  * @param projectPath - Path to the main git repository
- * @param branchName - Name for the new branch
+ * @param requestedBranch - Name for the new branch; surrounding whitespace is ignored
  * @returns Result with new worktree path and branch name
  */
 export async function addWorktree(
   projectPath: string,
-  branchName: string
+  requestedBranch: string
 ): Promise<WorktreeAddResult> {
+  const branchName = requestedBranch.trim();
   const worktreePath = path.join(projectPath, '..', `${path.basename(projectPath)}-${branchName}`);
 
   await executeGitCommand(['worktree', 'add', '-b', branchName, worktreePath], projectPath);
