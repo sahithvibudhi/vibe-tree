@@ -268,6 +268,15 @@ describe('a task that needs the user', () => {
   });
 });
 
+describe('a task that is starting', () => {
+  it('offers its terminal once the agent has one', () => {
+    show({ tasks: [started('a', { sessionId: undefined })] });
+    fireEvent.click(screen.getByRole('button', { name: /^Task a/ }));
+    expect(screen.queryByRole('button', { name: 'Open terminal' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Message Claude Code' })).toBeNull();
+  });
+});
+
 describe('following up', () => {
   const finished = { tasks: [started('a')], states: states({ a: 'done' }) };
 
