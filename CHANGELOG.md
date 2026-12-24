@@ -6,6 +6,14 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - The desktop app asks once whether it may share anonymous usage: active minutes, terminals open, app version and system. Nothing is sent unless you agree. Turn it off in Settings, which sends one last "turned off" event, or with `VIBETREE_TELEMETRY=0` or `DO_NOT_TRACK=1`
+- A Settings page on every system, opened from the gear in the title bar or with Cmd/Ctrl+Comma
+- Settings shows which agents are connected, and connects, repairs or disconnects them
+- Settings shows whether GitHub is signed in, and signs you in from the app
+- Choose stacked or side-by-side diffs in Settings, with a live preview
+- Choose the default agent for new tasks, and a light, dark or system theme
+
+### Changed
+- Terminal, notification and other settings moved from separate windows to the Settings page
 
 ## [0.3.0] - 2026-12-24
 
