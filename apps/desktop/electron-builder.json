@@ -4,14 +4,19 @@
   "directories": {
     "output": "release"
   },
-  "files": ["dist/**/*", "package.json", "assets/icons/**/*"],
+  "files": [
+    "dist/**/*",
+    "package.json",
+    { "from": "../../assets/icons", "to": "assets/icons", "filter": ["VibeTree.png"] }
+  ],
   "publish": null,
   "npmRebuild": false,
   "mac": {
     "category": "public.app-category.developer-tools",
-    "hardenedRuntime": true,
+    "identity": "-",
+    "hardenedRuntime": false,
     "gatekeeperAssess": false,
-    "icon": "assets/icons/VibeTree.png",
+    "icon": "../../assets/icons/VibeTree.png",
     "target": ["dmg", "zip"]
   },
   "dmg": {
@@ -24,7 +29,7 @@
         "arch": ["x64"]
       }
     ],
-    "icon": "assets/icons/VibeTree.png"
+    "icon": "../../assets/icons/VibeTree.png"
   },
   "nsis": {
     "oneClick": false,
@@ -44,7 +49,7 @@
       }
     ],
     "category": "Development",
-    "icon": "assets/icons/VibeTree.png",
+    "icon": "../../assets/icons/linux",
     "maintainer": "VibeTree Contributors"
   },
   "appImage": {
