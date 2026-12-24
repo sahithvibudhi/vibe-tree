@@ -1,16 +1,17 @@
 import path from 'path';
 import type { AgentKind } from '@vibetree/core';
 import { AgentConnector } from './AgentConnector';
-import { HookConfig, type HookOptions } from './hook-config';
+import { HookConfig, type HookEvent } from './hook-config';
 import { ClaudeMcpConfig, CodexMcpConfig } from './mcp-config';
 import { openCodePlugin } from './opencode-plugin';
 import { OwnFile } from './OwnFile';
 import { piExtension } from './pi-extension';
 import { SKILL } from './skill';
+import { readAgentVersion } from './version';
 
 const DAY_SECONDS = 24 * 60 * 60;
 
-const CLAUDE_HOOKS: Record<string, HookOptions> = {
+const CLAUDE_HOOKS: Record<string, HookEvent> = {
   SessionStart: { timeout: 5 },
   UserPromptSubmit: { timeout: 5 },
   // Held open until the user answers here or in the terminal
@@ -18,12 +19,12 @@ const CLAUDE_HOOKS: Record<string, HookOptions> = {
   PostToolUse: { timeout: 5, async: true },
   PostToolUseFailure: { timeout: 5, async: true },
   Stop: { timeout: 5 },
-  StopFailure: { timeout: 5 },
-  Interrupt: { timeout: 1 },
+  StopFailure: { timeout: 5, since: '2.1.78' },
+  Interrupt: { timeout: 1, since: '2.1.335' },
   SessionEnd: { timeout: 1 }
 };
 
-const CODEX_HOOKS: Record<string, HookOptions> = {
+const CODEX_HOOKS: Record<string, HookEvent> = {
   SessionStart: { timeout: 5 },
   UserPromptSubmit: { timeout: 5 },
   PermissionRequest: {
@@ -39,7 +40,8 @@ const CODEX_HOOKS: Record<string, HookOptions> = {
 /** Where each agent keeps its user configuration, honoring its own override */
 export function createConnectors(
   homeDir: string,
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
+  readVersion = readAgentVersion
 ): Record<AgentKind, AgentConnector> {
   const claudeDir = env.CLAUDE_CONFIG_DIR || path.join(homeDir, '.claude');
   const claudeSettings = path.join(claudeDir, 'settings.json');
@@ -56,7 +58,7 @@ export function createConnectors(
 
   return {
     claude: new AgentConnector('claude', claudeSettings, [
-      new HookConfig('claude', homeDir, claudeSettings, CLAUDE_HOOKS),
+      new HookConfig('claude', homeDir, claudeSettings, CLAUDE_HOOKS, () => readVersion('claude')),
       new ClaudeMcpConfig(homeDir, claudeState, claudeSettings),
       skill(claudeDir)
     ]),

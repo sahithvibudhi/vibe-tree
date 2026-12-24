@@ -2,12 +2,18 @@ import { escapeShellPath, type AgentKind } from '@vibetree/core';
 import type { ConfigPart } from './AgentConnector';
 import { readJsonConfig, writeJsonConfig } from './config-file';
 import { reporterScript } from './reporter';
+import { isAtLeast } from './version';
 
 export interface HookOptions {
   /** In seconds */
   timeout?: number;
   async?: boolean;
   statusMessage?: string;
+}
+
+export interface HookEvent extends HookOptions {
+  /** First agent version that knows the event. Older ones warn about it at every start */
+  since?: string;
 }
 
 interface HookGroup {
@@ -23,21 +29,24 @@ export class HookConfig implements ConfigPart {
     private readonly agent: AgentKind,
     private readonly homeDir: string,
     private readonly configPath: string,
-    private readonly events: Record<string, HookOptions>
+    private readonly events: Record<string, HookEvent>,
+    private readonly agentVersion: () => Promise<string | null> = async () => null
   ) {}
 
   async isInstalled(): Promise<boolean> {
     const { hooks = {} } = await this.read();
-    return Object.keys(this.events).every((event) =>
-      hooks[event]?.some((group) => this.isOurs(group))
-    );
+    return Object.entries(this.events)
+      .filter(([, { since }]) => !since)
+      .every(([event]) => hooks[event]?.some((group) => this.isOurs(group)));
   }
 
   async install(): Promise<void> {
+    const version = await this.agentVersion();
     const settings = this.withoutOurHooks(await this.read());
 
     const hooks = { ...settings.hooks };
-    for (const [event, options] of Object.entries(this.events)) {
+    for (const [event, { since, ...options }] of Object.entries(this.events)) {
+      if (since && !(version && isAtLeast(version, since))) continue;
       hooks[event] = [
         ...(hooks[event] ?? []),
         { hooks: [{ type: 'command', command: this.command, ...options }] }
