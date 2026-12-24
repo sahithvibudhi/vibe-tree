@@ -34,6 +34,8 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
   const { busy, error, run } = useAction();
   const requests = session?.requests ?? [];
   const usage = session?.usage;
+  // Until the agent's terminal exists, opening it would start a second, empty one
+  const hasTerminal = task.worktreePath !== undefined && status !== 'starting';
   const canStart = status === 'later' || status === 'failed';
 
   return (
@@ -117,7 +119,7 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
                   </span>
                 )}
               </p>
-              {task.worktreePath && (
+              {hasTerminal && (
                 <button
                   type="button"
                   onClick={() => actions.openTerminal(task)}
@@ -147,7 +149,7 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
           )}
         </div>
       </div>
-      {task.worktreePath && !task.error && (
+      {hasTerminal && !task.error && (
         <MessageForm agentName={agentName} send={(message) => actions.send(task.id, message)} />
       )}
     </div>

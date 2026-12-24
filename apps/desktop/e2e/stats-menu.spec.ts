@@ -266,10 +266,13 @@ test.describe('Stats Menu', () => {
     // Click OK button to close dialog
     const okButton = statsDialog.locator('button', { hasText: 'OK' });
     await expect(okButton).toBeVisible();
-    await okButton.click();
-
-    // Wait for dialog to close
-    await page.waitForTimeout(500);
+    // The window can be gone before the click returns, so what counts is that it closed
+    await Promise.all([
+      statsDialog.waitForEvent('close'),
+      okButton.click().catch((error) => {
+        if (!statsDialog.isClosed()) throw error;
+      })
+    ]);
 
     // Verify dialog is closed
     const windowsFinal = electronApp.windows();
