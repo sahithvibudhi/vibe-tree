@@ -30,6 +30,8 @@ module.exports = {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))'
         },
+        attention: 'hsl(var(--attention))',
+        working: 'hsl(var(--working))',
         popover: {
           DEFAULT: 'hsl(var(--popover))',
           foreground: 'hsl(var(--popover-foreground))'
@@ -38,6 +40,9 @@ module.exports = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))'
         }
+      },
+      fontFamily: {
+        display: ['Instrument Serif', 'Georgia', 'serif']
       },
       borderRadius: {
         lg: 'var(--radius)',
