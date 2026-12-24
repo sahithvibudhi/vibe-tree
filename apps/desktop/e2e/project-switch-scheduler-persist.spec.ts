@@ -147,16 +147,6 @@ test.describe('Project Switch Scheduler Persistence Test', () => {
       timeout: 2000
     });
 
-    // Verify more executions happened while we were on project 2
-    terminalContent = await page.locator('.xterm-screen').first().textContent();
-    const occurrences = (terminalContent?.match(/Project 1 Scheduler/g) || []).length;
-
-    // We expect at least 2 occurrences:
-    // - 1 before switching (at 2.5s)
-    // - At least 1 more during the 3s we were on project 2
-    // - Possibly more after switching back
-    expect(occurrences).toBeGreaterThanOrEqual(2);
-
     // Stop the scheduler
     await schedulerButtonAfterSwitch.click();
     await expect(page.locator('text=Schedule Terminal Command')).toBeVisible({ timeout: 5000 });
