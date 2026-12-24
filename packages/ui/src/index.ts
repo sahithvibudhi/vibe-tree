@@ -24,6 +24,7 @@ export type { WelcomeProps } from './onboarding/Welcome';
 
 export { AgentConnections } from './settings/AgentConnections';
 export type { AgentConnectionsProps } from './settings/AgentConnections';
+export { DiffLayoutSettings } from './settings/DiffLayoutSettings';
 export { GitHubConnection } from './settings/GitHubConnection';
 export type { GitHubConnectionProps } from './settings/GitHubConnection';
 export { SettingGroup, SettingRow } from './settings/SettingRow';

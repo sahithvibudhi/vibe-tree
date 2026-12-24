@@ -8,7 +8,7 @@ interface SettingGroupProps {
 }
 
 export const SettingGroup: React.FC<SettingGroupProps> = ({ title, note, children }) => (
-  <section aria-label={title} className="mt-6">
+  <section aria-label={title} className="mt-6 max-w-3xl">
     <h3 className="mb-2 text-sm font-semibold">{title}</h3>
     <div className={`${card} divide-y`}>{children}</div>
     {note && <p className="mt-2 text-xs text-muted-foreground">{note}</p>}

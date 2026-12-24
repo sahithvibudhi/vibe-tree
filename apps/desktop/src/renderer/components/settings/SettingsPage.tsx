@@ -1,5 +1,5 @@
 import type { SettingsSection, Theme, ThemePreference } from '@vibetree/core';
-import { SettingsScreen, type SettingsPane } from '@vibetree/ui';
+import { DiffLayoutSettings, SettingsScreen, type SettingsPane } from '@vibetree/ui';
 import { AboutSettings } from './AboutSettings';
 import { ConnectionSettings } from './ConnectionSettings';
 import { GeneralSettings } from './GeneralSettings';
@@ -35,6 +35,12 @@ export function SettingsPage({
       title: 'Connections',
       description: 'What VibeTree can work with on this computer.',
       content: <ConnectionSettings theme={theme} />
+    },
+    {
+      id: 'changes',
+      title: 'Code changes',
+      description: "How edits look when you review an agent's work.",
+      content: <DiffLayoutSettings theme={theme} />
     },
     {
       id: 'terminal',

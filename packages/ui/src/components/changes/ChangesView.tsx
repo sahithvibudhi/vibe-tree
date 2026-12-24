@@ -6,14 +6,12 @@ import { Columns2, RefreshCw, Rows2, Send } from 'lucide-react';
 import { Select } from '../../controls/Select';
 import { iconButton } from '../../controls/styles';
 import { ChangedFileList, FileKind, LineCounts } from './ChangedFileList';
+import { isWide, resolveDiffLayout, useDiffLayoutPreference } from './diffLayout';
 import { FileDiff } from './FileDiff';
 import type { DiffLayout } from './FileDiff';
 import { useChangeSet, useFileDiff } from './useChangeSet';
 import type { ChangesSource } from './useChangeSet';
 import { useContainerWidth } from './useContainerWidth';
-
-const LAYOUT_KEY = 'vibetree:diff-layout';
-const SIDE_BY_SIDE_MIN_WIDTH = 800;
 
 const SCOPES: { value: DiffScope; label: string }[] = [
   { value: 'branch', label: 'All changes' },
@@ -26,11 +24,6 @@ const EMPTY_TEXT: Record<DiffScope, string> = {
   unstaged: 'No unstaged changes',
   staged: 'No staged changes'
 };
-
-function storedLayout(): DiffLayout | null {
-  const value = localStorage.getItem(LAYOUT_KEY);
-  return value === 'unified' || value === 'split' ? value : null;
-}
 
 export interface ChangesViewProps {
   /** Must keep its identity between renders; a new source reloads everything. */
@@ -52,7 +45,7 @@ export function ChangesView({
 }: ChangesViewProps) {
   const [scope, setScope] = useState<DiffScope>('branch');
   const [selectedPath, setSelectedPath] = useState<string>();
-  const [chosenLayout, setChosenLayout] = useState(storedLayout);
+  const [layoutPreference, setLayoutPreference] = useDiffLayoutPreference();
   const [lineNoteOpen, setLineNoteOpen] = useState(false);
   const [fileNote, setFileNote] = useState('');
   const [containerRef, width] = useContainerWidth<HTMLDivElement>();
@@ -62,15 +55,10 @@ export function ChangesView({
   const selected = files.find((file) => file.path === selectedPath) ?? files[0];
   const diff = useFileDiff(source, scope, selected, revision, lineNoteOpen);
 
-  const wide = width >= SIDE_BY_SIDE_MIN_WIDTH;
-  const layout = chosenLayout ?? (wide ? 'split' : 'unified');
+  const wide = isWide(width);
+  const layout = resolveDiffLayout(layoutPreference, width);
   const otherLayout: DiffLayout = layout === 'split' ? 'unified' : 'split';
   const layoutLabel = `Switch to ${otherLayout} view`;
-
-  const toggleLayout = () => {
-    localStorage.setItem(LAYOUT_KEY, otherLayout);
-    setChosenLayout(otherLayout);
-  };
 
   const sendFileNote = async () => {
     if (!onSendNote || !selected || !fileNote.trim()) return;
@@ -126,7 +114,7 @@ export function ChangesView({
       </Select>
       <button
         type="button"
-        onClick={toggleLayout}
+        onClick={() => setLayoutPreference(otherLayout)}
         className={iconButton}
         title={layoutLabel}
         aria-label={layoutLabel}
