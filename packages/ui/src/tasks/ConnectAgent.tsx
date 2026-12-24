@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { KnownAgent } from '@vibetree/core';
 import { shortenHome } from './describe';
-import { plainButton } from './styles';
+import { plainButton } from '../controls/styles';
 import type { TasksActions, TasksData } from './types';
 import { useAction } from './useAction';
 

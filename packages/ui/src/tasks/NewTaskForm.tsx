@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { parseTaskTitles, type AgentKind, type Task } from '@vibetree/core';
 import { ConnectAgent } from './ConnectAgent';
-import { Select } from './Select';
-import { card, plainButton, primaryButton } from './styles';
+import { Select } from '../controls/Select';
+import { card, plainButton, primaryButton } from '../controls/styles';
 import type { TasksActions, TasksData } from './types';
 import { useAction } from './useAction';
 

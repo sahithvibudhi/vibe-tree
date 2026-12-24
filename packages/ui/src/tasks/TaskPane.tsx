@@ -3,7 +3,7 @@ import type { TaskStatus } from '@vibetree/core';
 import { formatTokens, type TaskView } from './describe';
 import { HandoffCard } from './HandoffCard';
 import { RequestCard } from './RequestCard';
-import { field, plainButton, primaryButton } from './styles';
+import { field, plainButton, primaryButton } from '../controls/styles';
 import type { TasksActions } from './types';
 import { useAction } from './useAction';
 

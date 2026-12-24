@@ -1,9 +1,17 @@
 import React from 'react';
-import { field } from './styles';
+import { field, quietField } from './styles';
 
-export const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = (props) => (
+interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+  /** Without a border, for toolbars */
+  quiet?: boolean;
+}
+
+export const Select: React.FC<SelectProps> = ({ quiet, ...props }) => (
   <span className="relative inline-flex min-w-0">
-    <select {...props} className={`${field} h-7 max-w-44 appearance-none truncate pl-2.5 pr-7`} />
+    <select
+      {...props}
+      className={`${quiet ? quietField : field} h-7 max-w-44 appearance-none truncate pl-2.5 pr-7`}
+    />
     <svg
       aria-hidden="true"
       width={10}

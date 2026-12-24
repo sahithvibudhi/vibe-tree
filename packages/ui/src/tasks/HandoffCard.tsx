@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { Handoff } from '@vibetree/core';
-import { card, plainButton, primaryButton } from './styles';
+import { card, plainButton, primaryButton } from '../controls/styles';
 import type { TasksActions } from './types';
 
 interface HandoffCardProps extends Pick<TasksActions, 'dismissHandoff' | 'openUrl'> {
