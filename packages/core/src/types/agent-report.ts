@@ -63,6 +63,8 @@ export interface AgentSession {
   startedAt: number;
   updatedAt: number;
   lastPrompt?: string;
+  /** What the agent says it is working on */
+  headline?: string;
   lastMessage?: string;
   usage?: TokenUsage;
   requests: AgentRequest[];

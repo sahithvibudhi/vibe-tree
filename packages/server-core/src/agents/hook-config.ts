@@ -1,7 +1,7 @@
-import { escapeShellPath, type AgentConnection, type AgentKind } from '@vibetree/core';
-import { readConfigFile, writeConfigFile } from './config-file';
-import type { AgentConnector } from './connector';
-import { installReporter, reporterScript } from './reporter';
+import { escapeShellPath, type AgentKind } from '@vibetree/core';
+import type { ConfigPart } from './AgentConnector';
+import { readJsonConfig, writeJsonConfig } from './config-file';
+import { reporterScript } from './reporter';
 
 export interface HookOptions {
   /** In seconds */
@@ -18,7 +18,7 @@ interface HookGroup {
 type Settings = Record<string, unknown> & { hooks?: Record<string, HookGroup[]> };
 
 /** Adds VibeTree's hooks to an agent's JSON settings, and takes them out again */
-export class HookConnection implements AgentConnector {
+export class HookConfig implements ConfigPart {
   constructor(
     private readonly agent: AgentKind,
     private readonly homeDir: string,
@@ -26,20 +26,15 @@ export class HookConnection implements AgentConnector {
     private readonly events: Record<string, HookOptions>
   ) {}
 
-  async status(): Promise<AgentConnection> {
+  async isInstalled(): Promise<boolean> {
     const { hooks = {} } = await this.read();
-    return {
-      agent: this.agent,
-      connected: Object.keys(this.events).every((event) =>
-        hooks[event]?.some((group) => this.isOurs(group))
-      ),
-      configPath: this.configPath
-    };
+    return Object.keys(this.events).every((event) =>
+      hooks[event]?.some((group) => this.isOurs(group))
+    );
   }
 
-  async connect(): Promise<AgentConnection> {
+  async install(): Promise<void> {
     const settings = this.withoutOurHooks(await this.read());
-    await installReporter(this.homeDir);
 
     const hooks = { ...settings.hooks };
     for (const [event, options] of Object.entries(this.events)) {
@@ -48,19 +43,12 @@ export class HookConnection implements AgentConnector {
         { hooks: [{ type: 'command', command: this.command, ...options }] }
       ];
     }
-    await this.write({ ...settings, hooks });
-    return this.status();
+    await writeJsonConfig(this.configPath, { ...settings, hooks });
   }
 
-  async disconnect(): Promise<AgentConnection> {
+  async remove(): Promise<void> {
     const settings = await this.read();
-    if (settings.hooks) await this.write(this.withoutOurHooks(settings));
-    return this.status();
-  }
-
-  async refresh(): Promise<void> {
-    const groups = Object.values((await this.read()).hooks ?? {}).flat();
-    if (groups.some((group) => this.isOurs(group))) await this.connect();
+    if (settings.hooks) await writeJsonConfig(this.configPath, this.withoutOurHooks(settings));
   }
 
   private get command(): string {
@@ -79,17 +67,7 @@ export class HookConnection implements AgentConnector {
     return remaining.length > 0 ? { ...rest, hooks: Object.fromEntries(remaining) } : rest;
   }
 
-  private async read(): Promise<Settings> {
-    const content = await readConfigFile(this.configPath);
-    if (content === null) return {};
-    try {
-      return JSON.parse(content) as Settings;
-    } catch {
-      throw new Error(`${this.configPath} is not valid JSON, so VibeTree left it unchanged`);
-    }
-  }
-
-  private write(settings: Settings): Promise<void> {
-    return writeConfigFile(this.configPath, `${JSON.stringify(settings, null, 2)}\n`);
+  private read(): Promise<Settings> {
+    return readJsonConfig(this.configPath);
   }
 }

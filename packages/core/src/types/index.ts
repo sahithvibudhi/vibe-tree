@@ -80,3 +80,4 @@ export interface ProjectValidationResult {
   valid: boolean;
   error?: string;
 }
+export * from './handoff';

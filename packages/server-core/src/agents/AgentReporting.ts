@@ -1,15 +1,19 @@
-import express, { type Express } from 'express';
+import express, { type Express, type Request } from 'express';
 import type { AgentConnection, AgentKind } from '@vibetree/core';
+import path from 'path';
+import type { AgentConnector } from './AgentConnector';
 import { AgentSessionStore } from './AgentSessionStore';
 import { claudeAdapter } from './claude';
 import { codexAdapter } from './codex';
-import type { AgentConnector } from './connector';
 import { createConnectors } from './connectors';
 import type { AgentAdapter, AgentEvent } from './events';
+import { HANDOFF_INSTRUCTIONS, handoffTools } from './handoff-tools';
+import { HandoffStore } from './HandoffStore';
+import { handleMcpMessage } from './mcp';
 import { pluginAdapter } from './plugin-adapter';
 import { findWorktreeRoot } from './worktree-root';
 import { ReportTokens } from './report-token';
-import { publishEndpoint, withdrawEndpoint } from './reporter';
+import { installScripts, publishEndpoint, reporterDir, withdrawEndpoint } from './reporter';
 
 const REPORT_PATH = '/api/agent-reports';
 
@@ -23,12 +27,14 @@ const ADAPTERS: Record<AgentKind, AgentAdapter> = {
 /** Receives reports from coding agents and manages which agents send them */
 export class AgentReporting {
   readonly sessions = new AgentSessionStore();
+  readonly handoffs: HandoffStore;
   private readonly tokens = new ReportTokens();
   private readonly connections: Partial<Record<AgentKind, AgentConnector>>;
   private url: string | null = null;
 
   /** @param homeDir Where agent settings live. Omit to leave the user's files alone */
   constructor(private readonly homeDir?: string) {
+    this.handoffs = new HandoffStore(homeDir && path.join(homeDir, '.vibetree', 'handoffs.json'));
     this.connections = homeDir ? createConnectors(homeDir) : {};
   }
 
@@ -38,12 +44,14 @@ export class AgentReporting {
     this.url = `http://${reachable}:${port}${REPORT_PATH}`;
     if (this.homeDir) {
       await publishEndpoint(this.homeDir, this.url, this.tokens.create());
+      await installScripts(this.homeDir);
       await this.refreshConnections();
     }
   }
 
   async stop(): Promise<void> {
     this.sessions.dispose();
+    this.handoffs.dispose();
     if (this.url && this.homeDir) {
       await withdrawEndpoint(this.homeDir, this.url, this.tokens.create());
     }
@@ -69,10 +77,38 @@ export class AgentReporting {
 
   /** Mount before the API's own authentication: agents present a report token */
   mount(app: Express): void {
+    app.post(`${REPORT_PATH}/mcp/:agent`, express.json({ limit: '5mb' }), async (req, res) => {
+      const source = this.authenticate(req);
+      if (!source) return res.status(401).json({ error: 'Invalid report token' });
+      const agent = req.params.agent as AgentKind;
+      if (!Object.hasOwn(ADAPTERS, agent)) {
+        return res.status(404).json({ error: `Unknown agent: ${agent}` });
+      }
+
+      // Node reads headers as latin1, but the path was sent as UTF-8
+      const cwd = Buffer.from(req.get('X-VibeTree-Cwd') ?? '', 'latin1').toString('utf8');
+      const worktreePath = (await findWorktreeRoot(cwd)) ?? cwd;
+      const tools = handoffTools({
+        add: (handoff) => this.handoffs.add(handoff, { agent, worktreePath }),
+        setHeadline: (headline) => {
+          const session = this.sessions.findLatest(
+            (candidate) =>
+              candidate.agent === agent &&
+              (source.terminalId
+                ? candidate.terminalId === source.terminalId
+                : candidate.worktreePath === worktreePath)
+          );
+          if (session) this.sessions.setHeadline(session.id, headline);
+        }
+      });
+      const reply = await handleMcpMessage(req.body, tools, HANDOFF_INSTRUCTIONS);
+      if (reply) res.json(reply);
+      else res.status(202).end();
+    });
+
     // Tool input can hold whole files
     app.post(`${REPORT_PATH}/:agent`, express.json({ limit: '50mb' }), async (req, res) => {
-      const token = req.headers.authorization?.replace(/^Bearer /, '');
-      const source = this.tokens.verify(token);
+      const source = this.authenticate(req);
       if (!source) return res.status(401).json({ error: 'Invalid report token' });
 
       const agent = req.params.agent as AgentKind;
@@ -110,6 +146,10 @@ export class AgentReporting {
       if (answer) res.json(adapter.formatAnswer(answer, event.call));
       else res.status(204).end();
     });
+  }
+
+  private authenticate(req: Request): { terminalId?: string } | null {
+    return this.tokens.verify(req.headers.authorization?.replace(/^Bearer /, ''));
   }
 
   private async refreshConnections(): Promise<void> {

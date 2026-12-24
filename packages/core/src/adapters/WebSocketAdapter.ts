@@ -5,6 +5,7 @@ import type {
   AgentKind,
   AgentSession,
   AgentStates,
+  Handoff,
   Worktree,
   GitStatus,
   ShellStartResult,
@@ -212,6 +213,19 @@ export class WebSocketAdapter extends BaseAdapter {
   /** Resolves with success: false when the request was already answered elsewhere */
   async answerAgentRequest(requestId: string, answer: AgentAnswer): Promise<{ success: boolean }> {
     return this.sendMessage('agent:answer', { requestId, answer });
+  }
+
+  async listHandoffs(): Promise<Handoff[]> {
+    return this.sendMessage('agent:list-handoffs', {});
+  }
+
+  onHandoffsChanged(callback: (handoffs: Handoff[]) => void): () => void {
+    return this.addEventListener('agent:handoffs-changed', callback);
+  }
+
+  /** Resolves with success: false when it was already dismissed */
+  async dismissHandoff(id: string): Promise<{ success: boolean }> {
+    return this.sendMessage('agent:dismiss-handoff', { id });
   }
 
   async listAgentConnections(): Promise<AgentConnection[]> {

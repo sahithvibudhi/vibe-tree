@@ -159,11 +159,15 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
       }
     }
 
-    const stopAgentUpdates = agentReporting.sessions.onChange((sessions) => {
+    const broadcast = (type: string) => (payload: unknown) => {
       if (authenticated && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: 'agent:sessions-changed', payload: sessions }));
+        ws.send(JSON.stringify({ type, payload }));
       }
-    });
+    };
+    const stopAgentUpdates = agentReporting.sessions.onChange(broadcast('agent:sessions-changed'));
+    const stopHandoffUpdates = agentReporting.handoffs.onChange(
+      broadcast('agent:handoffs-changed')
+    );
 
     function attachSessionForwarding(sessionId: string) {
       attachedSessions.add(sessionId);
@@ -301,6 +305,26 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
             respond('agent:answer:response', {
               success: agentReporting.sessions.answer(requestId, answer)
             });
+            break;
+          }
+
+          case 'agent:list-handoffs': {
+            try {
+              respond('agent:list-handoffs:response', await agentReporting.handoffs.list());
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'agent:dismiss-handoff': {
+            try {
+              respond('agent:dismiss-handoff:response', {
+                success: await agentReporting.handoffs.dismiss(message.payload.id)
+              });
+            } catch (error) {
+              respondError(error);
+            }
             break;
           }
 
@@ -471,6 +495,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
         deviceId
       });
       stopAgentUpdates();
+      stopHandoffUpdates();
       // Detach this connection's listeners but keep sessions alive so a
       // page reload or network blip does not kill running terminals.
       // Idle sessions are reaped separately by the session manager.

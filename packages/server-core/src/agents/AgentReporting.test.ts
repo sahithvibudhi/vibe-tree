@@ -4,7 +4,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { WebSocket } from 'ws';
-import type { AgentKind, AgentSession, IPty } from '@vibetree/core';
+import type { AgentKind, AgentSession, Handoff, IPty } from '@vibetree/core';
 import { loadConfigFromEnv } from '../config';
 import { createVibeTreeServer, type VibeTreeServer } from '../server';
 
@@ -26,6 +26,17 @@ function runHook(
     child.on('close', () => resolve(output));
     child.stdin.end(JSON.stringify(payload));
   });
+}
+
+/** Sends one message to the installed MCP server the way an agent does */
+async function callMcp(home: string, cwd: string, method: string, params: object = {}) {
+  const script = path.join(home, '.vibetree', 'agent-hooks', 'mcp.sh');
+  const child = spawn('sh', [script, 'claude'], { cwd, env: { PATH: process.env.PATH } });
+  let output = '';
+  child.stdout.on('data', (data) => (output += data));
+  child.stdin.end(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })}\n`);
+  await new Promise((resolve) => child.on('close', resolve));
+  return JSON.parse(output);
 }
 
 describe.skipIf(process.platform === 'win32')('agent reporting', () => {
@@ -58,7 +69,7 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
   });
 
   beforeEach(async () => {
-    home = fs.mkdtempSync(path.join(os.tmpdir(), 'vibetree-home-'));
+    home = fs.mkdtempSync(path.join(os.tmpdir(), 'vibetree-hömé-'));
     repo = path.join(home, 'repo');
     fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
     vi.stubEnv('CLAUDE_CONFIG_DIR', '');
@@ -187,6 +198,63 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
       headers: { Authorization: `Bearer ${VIBETREE_REPORT_TOKEN}` }
     });
     expect(shells.status).toBe(401);
+  });
+
+  describe('handoffs', () => {
+    const callTool = (name: string, input: object) =>
+      callMcp(home, repo, 'tools/call', { name, arguments: input }).then(({ result }) => result);
+
+    it('offers its tools and says when to use them', async () => {
+      const { result } = await callMcp(home, repo, 'initialize', { protocolVersion: '2025-06-18' });
+      expect(result).toMatchObject({ protocolVersion: '2025-06-18', capabilities: { tools: {} } });
+      expect(result.instructions).toContain('request_review');
+
+      const { tools } = (await callMcp(home, repo, 'tools/list')).result;
+      expect(tools.map(({ name }: { name: string }) => name)).toEqual([
+        'report_status',
+        'request_review',
+        'draft_message'
+      ]);
+    });
+
+    it('lists what an agent hands over until it is dismissed', async () => {
+      const review = { title: 'Fix café login', url: 'https://example.com/pr/1' };
+      expect((await callTool('request_review', review)).isError).toBe(false);
+      await callTool('draft_message', { to: 'Dana', body: 'Merged' });
+
+      const handoffs = await request<Handoff[]>('agent:list-handoffs');
+      expect(handoffs).toMatchObject([
+        { kind: 'review', agent: 'claude', worktreePath: repo, ...review },
+        { kind: 'message', to: 'Dana', body: 'Merged' }
+      ]);
+      const dismissed = await request('agent:dismiss-handoff', { id: handoffs[0].id });
+      expect(dismissed).toEqual({ success: true });
+      expect(await request('agent:list-handoffs')).toHaveLength(1);
+    });
+
+    it('shows a headline on the session in the same worktree', async () => {
+      await runHook(home, hook('UserPromptSubmit', { prompt: 'fix it' }));
+      await callTool('report_status', { headline: 'Writing tests' });
+      expect(await request('agent:list-sessions')).toMatchObject([{ headline: 'Writing tests' }]);
+    });
+
+    it.each([
+      ['request_review', {}, '"title" is required'],
+      ['request_review', { title: 'x', url: 'javascript:alert(1)' }, '"url" must start with']
+    ])('tells the agent what is wrong with %s %o', async (name, input, message) => {
+      const result = await callTool(name, input);
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain(message);
+      expect(await request('agent:list-handoffs')).toEqual([]);
+    });
+
+    it('answers agents while VibeTree is closed, offering nothing', async () => {
+      await server.close();
+      const { result } = await callMcp(home, repo, 'initialize', { protocolVersion: '2025-06-18' });
+      expect(result).toMatchObject({ protocolVersion: '2025-06-18', capabilities: {} });
+      expect((await callMcp(home, repo, 'tools/list')).error.message).toContain('not running');
+      server = { close: async () => {} } as VibeTreeServer;
+    });
   });
 
   it('lets hooks pass quietly once VibeTree is closed', async () => {
