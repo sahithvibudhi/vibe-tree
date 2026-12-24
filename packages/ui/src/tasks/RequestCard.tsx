@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { AgentAnswer, AgentQuestion, AgentRequest } from '@vibetree/core';
 import { card, plainButton, primaryButton } from '../controls/styles';
+import { EditPreview } from './EditPreview';
 import type { TasksActions } from './types';
 import { useAction } from './useAction';
 
@@ -55,13 +56,17 @@ export const RequestCard: React.FC<RequestCardProps> = ({
       ) : (
         <>
           <h2 className="text-[15px] font-semibold leading-6">
-            {agentName} asks to use {request.tool}
+            {agentName} {request.edit ? 'asks to change a file' : `asks to use ${request.tool}`}
           </h2>
-          <pre
-            className={`${card} mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words px-3.5 py-2.5 font-mono text-xs leading-relaxed`}
-          >
-            {request.summary}
-          </pre>
+          {request.edit ? (
+            <EditPreview file={request.summary} edit={request.edit} />
+          ) : (
+            <pre
+              className={`${card} mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words px-3.5 py-2.5 font-mono text-xs leading-relaxed`}
+            >
+              {request.summary}
+            </pre>
+          )}
         </>
       )}
       <div className="mt-3 flex flex-wrap gap-2">

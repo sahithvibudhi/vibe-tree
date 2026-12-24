@@ -202,6 +202,22 @@ describe('a task that needs the user', () => {
     ]);
   });
 
+  it('shows the change an agent asks to make', () => {
+    show(
+      blockedBy({
+        ...approval,
+        tool: 'Edit',
+        summary: 'src/cart.ts',
+        edit: { before: 'return price;', after: 'return price * quantity;' }
+      })
+    );
+    click(/^Task a/);
+    const request = within(screen.getByRole('region', { name: 'Approval' }));
+    expect(request.getByText('src/cart.ts')).toBeInTheDocument();
+    expect(request.getByText('return price;')).toBeInTheDocument();
+    expect(request.getByText('return price * quantity;')).toBeInTheDocument();
+  });
+
   it('hands an approval back to the terminal', async () => {
     const { answer, openTerminal } = show(blockedBy(approval));
     click(/^Task a/);
