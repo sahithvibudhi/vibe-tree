@@ -24,6 +24,9 @@ export type { TaskProject, TasksActions, TasksData } from './tasks/types';
 
 export { terminalThemes } from './theme/terminalThemes';
 
+export { TabStrip } from './components/TabStrip';
+export type { TabStripProps } from './components/TabStrip';
+
 // Export tabs component
 export { Tabs, TabsList, TabsTrigger, TabsContent } from './components/Tabs';
 export type {

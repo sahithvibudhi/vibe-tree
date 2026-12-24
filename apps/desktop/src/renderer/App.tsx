@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Theme } from '@vibetree/core';
-import { RollingNumber } from '@vibetree/ui';
+import { RollingNumber, TabStrip } from '@vibetree/ui';
 import { TitleBar } from './components/TitleBar';
 import { ProjectWorkspace } from './components/ProjectWorkspace';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs';
@@ -39,7 +39,6 @@ function AppContent() {
     setActiveProject,
     setSelectedWorktree
   } = useProjects();
-  const tabStripRef = useRef<HTMLDivElement>(null);
 
   // Menu accelerators land here; dialog and tab state live deeper in the
   // tree, so they are re-broadcast as DOM events the owning component hears
@@ -120,12 +119,6 @@ function AppContent() {
     window.electronAPI.theme.setTitleBar(theme);
   }, [theme]);
 
-  useEffect(() => {
-    tabStripRef.current
-      ?.querySelector('[role="tab"][data-state="active"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [activeProjectId, tasksOpen, projects.length]);
-
   const handleOpenProjectDialog = async () => {
     const path = await window.electronAPI.dialog.selectDirectory();
     if (path) await tryOpenProject(path);
@@ -200,11 +193,7 @@ function AppContent() {
               )}
             </Button>
             <span aria-hidden="true" className="mx-1.5 h-4 w-px flex-none bg-input" />
-            <div
-              ref={tabStripRef}
-              className="h-full min-w-0 overflow-x-auto overflow-y-hidden px-1 [scrollbar-width:none]"
-              onWheel={(e) => e.currentTarget.scrollBy({ left: e.deltaY })}
-            >
+            <TabStrip active={tasksOpen ? null : activeProjectId}>
               <TabsList className="h-full w-max bg-transparent p-0 rounded-none gap-1">
                 {projects.map((project) => (
                   <TabsTrigger
@@ -222,7 +211,7 @@ function AppContent() {
                   </TabsTrigger>
                 ))}
               </TabsList>
-            </div>
+            </TabStrip>
             <Button
               size="icon"
               variant="ghost"

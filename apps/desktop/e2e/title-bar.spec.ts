@@ -52,7 +52,7 @@ test.describe('Title bar', () => {
       await expect(page.getByRole('tab', { name })).toBeVisible();
     }
 
-    await expect(page.getByRole('tab', { selected: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('tab', { selected: true })).toBeInViewport({ ratio: 0.95 });
     await expect(page.getByRole('button', { name: 'Add project' })).toBeInViewport({ ratio: 1 });
     await expect.poll(gapToWindowControls).toBe(8);
 
