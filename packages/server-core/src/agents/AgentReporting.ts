@@ -6,15 +6,18 @@ import { codexAdapter } from './codex';
 import type { AgentConnector } from './connector';
 import { createConnectors } from './connectors';
 import type { AgentAdapter, AgentEvent } from './events';
+import { pluginAdapter } from './plugin-adapter';
 import { findWorktreeRoot } from './worktree-root';
 import { ReportTokens } from './report-token';
 import { publishEndpoint, withdrawEndpoint } from './reporter';
 
 const REPORT_PATH = '/api/agent-reports';
 
-const ADAPTERS: Partial<Record<AgentKind, AgentAdapter>> = {
+const ADAPTERS: Record<AgentKind, AgentAdapter> = {
   claude: claudeAdapter,
-  codex: codexAdapter
+  codex: codexAdapter,
+  opencode: pluginAdapter,
+  pi: pluginAdapter
 };
 
 /** Receives reports from coding agents and manages which agents send them */

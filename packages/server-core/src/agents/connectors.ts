@@ -2,6 +2,9 @@ import path from 'path';
 import type { AgentKind } from '@vibetree/core';
 import type { AgentConnector } from './connector';
 import { HookConnection, type HookOptions } from './HookConnection';
+import { openCodePlugin } from './opencode-plugin';
+import { piExtension } from './pi-extension';
+import { PluginConnection } from './PluginConnection';
 
 const DAY_SECONDS = 24 * 60 * 60;
 
@@ -35,9 +38,11 @@ const CODEX_HOOKS: Record<string, HookOptions> = {
 export function createConnectors(
   homeDir: string,
   env: NodeJS.ProcessEnv = process.env
-): Partial<Record<AgentKind, AgentConnector>> {
+): Record<AgentKind, AgentConnector> {
   const claudeDir = env.CLAUDE_CONFIG_DIR || path.join(homeDir, '.claude');
   const codexDir = env.CODEX_HOME || path.join(homeDir, '.codex');
+  const openCodeDir = path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'opencode');
+  const piDir = env.PI_CODING_AGENT_DIR || path.join(homeDir, '.pi', 'agent');
   return {
     claude: new HookConnection(
       'claude',
@@ -45,6 +50,16 @@ export function createConnectors(
       path.join(claudeDir, 'settings.json'),
       CLAUDE_HOOKS
     ),
-    codex: new HookConnection('codex', homeDir, path.join(codexDir, 'hooks.json'), CODEX_HOOKS)
+    codex: new HookConnection('codex', homeDir, path.join(codexDir, 'hooks.json'), CODEX_HOOKS),
+    opencode: new PluginConnection(
+      'opencode',
+      path.join(openCodeDir, 'plugins', 'vibetree.js'),
+      openCodePlugin(homeDir)
+    ),
+    pi: new PluginConnection(
+      'pi',
+      path.join(piDir, 'extensions', 'vibetree.js'),
+      piExtension(homeDir)
+    )
   };
 }
