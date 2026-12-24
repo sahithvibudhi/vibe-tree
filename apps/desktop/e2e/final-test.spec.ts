@@ -42,7 +42,7 @@ test.describe('VibeTree Desktop App', () => {
     await expect(page.locator('h2', { hasText: 'Open a project' })).toBeVisible();
 
     // Verify the description text is present
-    await expect(page.locator('text=Choose a git repository to start')).toBeVisible();
+    await expect(page.locator('text=Choose a git repository')).toBeVisible();
 
     // Verify the "Open Project Folder" button is present and enabled
     const openButton = page.locator('button', { hasText: 'Open Project Folder' });

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { Theme } from '@vibetree/core';
 import { RollingNumber } from '@vibetree/ui';
 import { TitleBar } from './components/TitleBar';
-import { ProjectSelector } from './components/ProjectSelector';
 import { ProjectWorkspace } from './components/ProjectWorkspace';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs';
 import { Button } from './components/ui/button';
@@ -13,7 +12,7 @@ import { TasksTab } from './components/TasksTab';
 import { ListChecks, Plus, X } from 'lucide-react';
 import { GlobalTerminalSettings } from './components/GlobalTerminalSettings';
 import { GlobalSettings } from './components/GlobalSettings';
-import { OnboardingDialog } from './components/OnboardingDialog';
+import { WelcomePage } from './components/WelcomePage';
 import {
   Dialog,
   DialogContent,
@@ -26,15 +25,16 @@ import {
 function AppContent() {
   const [theme, setTheme] = useState<Theme>('light');
   const [projectToClose, setProjectToClose] = useState<{ id: string; name: string } | null>(null);
-  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [firstRun, setFirstRun] = useState<boolean>();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const { data: taskData, needsYou } = useTasks();
   const {
     projects,
+    restored,
     activeProjectId,
     tasksOpen,
     showTasks,
-    addProject,
+    tryOpenProject,
     removeProject,
     setActiveProject,
     setSelectedWorktree
@@ -76,18 +76,12 @@ function AppContent() {
   useEffect(() => {
     window.electronAPI.appSettings
       .get()
-      .then((settings) => {
-        if (!settings.hasSeenOnboarding) {
-          setShowOnboarding(true);
-        }
-      })
-      .catch(() => {
-        // Settings unavailable (e.g. in tests): skip onboarding
-      });
+      .then((settings) => setFirstRun(!settings.hasSeenOnboarding))
+      .catch(() => setFirstRun(false));
   }, []);
 
-  const completeOnboarding = () => {
-    setShowOnboarding(false);
+  const finishFirstRun = () => {
+    setFirstRun(false);
     window.electronAPI.appSettings.update({ hasSeenOnboarding: true }).catch(() => {});
   };
 
@@ -132,15 +126,9 @@ function AppContent() {
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [activeProjectId, tasksOpen, projects.length]);
 
-  const handleSelectProject = (path: string) => {
-    addProject(path);
-  };
-
   const handleOpenProjectDialog = async () => {
     const path = await window.electronAPI.dialog.selectDirectory();
-    if (path) {
-      addProject(path);
-    }
+    if (path) await tryOpenProject(path);
   };
 
   const handleCloseProject = (e: React.MouseEvent, projectId: string) => {
@@ -168,12 +156,17 @@ function AppContent() {
     localStorage.setItem('theme', newTheme);
   };
 
+  const ready = restored && firstRun !== undefined;
+  const showWelcome = !ready || firstRun || (projects.length === 0 && taskData.tasks.length === 0);
+
   return (
     <div className="h-screen flex flex-col bg-background">
-      {projects.length === 0 && taskData.tasks.length === 0 ? (
+      {showWelcome ? (
         <>
           <TitleBar theme={theme} onThemeToggle={toggleTheme} />
-          <ProjectSelector onSelectProject={handleSelectProject} />
+          <div className="min-h-0 flex-1">
+            {ready && <WelcomePage firstRun={firstRun} onDone={finishFirstRun} />}
+          </div>
         </>
       ) : (
         <Tabs
@@ -266,8 +259,6 @@ function AppContent() {
       <Toaster />
       <GlobalTerminalSettings />
       <GlobalSettings />
-
-      <OnboardingDialog open={showOnboarding} onComplete={completeOnboarding} />
 
       <Dialog open={projectToClose !== null} onOpenChange={(open) => !open && cancelCloseProject()}>
         <DialogContent>
