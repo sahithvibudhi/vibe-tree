@@ -29,13 +29,14 @@ describe('TaskStore', () => {
     expect(new TaskStore(file).list()).toEqual([{ ...kept, doneAt: 5 }]);
   });
 
-  it('saves a start that never got its worktree for later', () => {
+  it('saves a start that never got its terminal for later', () => {
     const store = new TaskStore(file);
     store.update(store.add(LOGIN).id, { startedAt: 5 });
-    const running = store.add(LOGIN);
-    store.update(running.id, { startedAt: 5, worktreePath: '/w' });
+    store.update(store.add(LOGIN).id, { startedAt: 5, worktreePath: '/w' });
+    store.update(store.add(LOGIN).id, { startedAt: 5, worktreePath: '/w', sessionId: 's' });
 
-    expect(new TaskStore(file).list().map((task) => task.startedAt)).toEqual([undefined, 5]);
+    const starts = new TaskStore(file).list().map((task) => task.startedAt);
+    expect(starts).toEqual([undefined, undefined, 5]);
   });
 
   it('sets an unreadable file aside instead of overwriting it', () => {

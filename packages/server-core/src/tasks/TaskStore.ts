@@ -55,9 +55,9 @@ export class TaskStore {
     if (!this.file || !fs.existsSync(this.file)) return [];
     try {
       const { tasks } = JSON.parse(fs.readFileSync(this.file, 'utf8')) as { tasks: Task[] };
-      // A start cut short by a quit never got its worktree
+      // A start cut short by a quit never got its terminal
       return tasks.map((task) =>
-        task.startedAt && !task.worktreePath ? { ...task, startedAt: undefined } : task
+        task.startedAt && !task.sessionId ? { ...task, startedAt: undefined } : task
       );
     } catch (error) {
       const backup = `${this.file}.unreadable`;
