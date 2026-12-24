@@ -20,7 +20,8 @@ function createMockSpawn() {
     let dataCb: ((data: string) => void) | undefined;
     let exitCb: ((e: { exitCode: number }) => void) | undefined;
     const mock: MockPty = {
-      pid: 1000 + ptys.length,
+      // No process backs this PTY, so it must not carry a pid that could be real
+      pid: 0,
       cols: 80,
       rows: 30,
       process: 'mock-shell',
@@ -265,7 +266,12 @@ describe('websocket auth', () => {
   it('rejects unauthenticated messages when auth is required in production', async () => {
     const mock = createMockSpawn();
     server = createVibeTreeServer({
-      config: testConfig({ authRequired: true, nodeEnv: 'production', username: 'u', password: 'p' }),
+      config: testConfig({
+        authRequired: true,
+        nodeEnv: 'production',
+        username: 'u',
+        password: 'p'
+      }),
       spawn: mock.spawn
     });
     ({ port } = await server.listen());
@@ -283,7 +289,12 @@ describe('websocket auth', () => {
   it('accepts a valid session token', async () => {
     const mock = createMockSpawn();
     server = createVibeTreeServer({
-      config: testConfig({ authRequired: true, nodeEnv: 'production', username: 'u', password: 'p' }),
+      config: testConfig({
+        authRequired: true,
+        nodeEnv: 'production',
+        username: 'u',
+        password: 'p'
+      }),
       spawn: mock.spawn
     });
     ({ port } = await server.listen());

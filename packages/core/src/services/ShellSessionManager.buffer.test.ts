@@ -1,55 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ShellSessionManager } from './ShellSessionManager';
-import type { IPty } from '../utils/shell';
-
-interface MockIPty extends IPty {
-  killed: boolean;
-  onDataCallback?: (data: string) => void;
-  onExitCallback?: (code: number) => void;
-}
-
-function createMockPty(): MockIPty {
-  const mockPty: MockIPty = {
-    killed: false,
-    pid: Math.floor(Math.random() * 10000),
-    cols: 80,
-    rows: 30,
-    process: 'bash',
-    handleFlowControl: false,
-    onData: (callback: (data: string) => void) => {
-      mockPty.onDataCallback = callback;
-      return {
-        dispose: () => {
-          mockPty.onDataCallback = undefined;
-        }
-      };
-    },
-    onExit: (callback: (code: { exitCode: number; signal?: number }) => void) => {
-      mockPty.onExitCallback = (code: number) => callback({ exitCode: code });
-      return {
-        dispose: () => {
-          mockPty.onExitCallback = undefined;
-        }
-      };
-    },
-    write: () => {},
-    resize: () => {},
-    kill: () => {
-      mockPty.killed = true;
-      if (mockPty.onExitCallback) {
-        mockPty.onExitCallback(0);
-      }
-    },
-    clear: () => {},
-    pause: () => {},
-    resume: () => {}
-  };
-  return mockPty;
-}
+import { createMockPty, type MockPty } from '../test-utils/mock-pty';
 
 describe('ShellSessionManager output buffering and replay', () => {
   let manager: ShellSessionManager;
-  let mockPty: MockIPty;
+  let mockPty: MockPty;
 
   beforeEach(async () => {
     manager = ShellSessionManager.getInstance();

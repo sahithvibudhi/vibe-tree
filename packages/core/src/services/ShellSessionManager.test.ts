@@ -1,66 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ShellSessionManager } from './ShellSessionManager';
-import type { IPty } from '../utils/shell';
-
-// Mock IPty interface
-interface MockIPty extends IPty {
-  killed: boolean;
-  exitCode?: number;
-  onDataCallback?: (data: string) => void;
-  onExitCallback?: (code: number) => void;
-}
-
-// Helper to create a mock PTY process
-function createMockPty(): MockIPty {
-  const mockPty: MockIPty = {
-    killed: false,
-    pid: Math.floor(Math.random() * 10000),
-    cols: 80,
-    rows: 30,
-    process: 'bash',
-    handleFlowControl: false,
-    onData: (callback: (data: string) => void) => {
-      mockPty.onDataCallback = callback;
-      return {
-        dispose: () => {
-          mockPty.onDataCallback = undefined;
-        }
-      };
-    },
-    onExit: (callback: (code: { exitCode: number; signal?: number }) => void) => {
-      mockPty.onExitCallback = (code: number) => callback({ exitCode: code });
-      return {
-        dispose: () => {
-          mockPty.onExitCallback = undefined;
-        }
-      };
-    },
-    write: (data: string) => {
-      // Simulate writing data
-    },
-    resize: (cols: number, rows: number) => {
-      mockPty.cols = cols;
-      mockPty.rows = rows;
-    },
-    kill: (signal?: string) => {
-      mockPty.killed = true;
-      // Simulate exit callback
-      if (mockPty.onExitCallback) {
-        mockPty.onExitCallback(0);
-      }
-    },
-    clear: () => {
-      // Mock clear
-    },
-    pause: () => {
-      // Mock pause
-    },
-    resume: () => {
-      // Mock resume
-    }
-  };
-  return mockPty;
-}
+import { createMockPty } from '../test-utils/mock-pty';
 
 describe('ShellSessionManager', () => {
   let manager: ShellSessionManager;

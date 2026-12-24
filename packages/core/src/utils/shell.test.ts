@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { getPtyOptions, getDefaultShell, killPtyGraceful, killPtyForce } from './shell';
+import { getPtyOptions, getDefaultShell, killPtyGraceful, killPtyForce, type IPty } from './shell';
 import * as pty from 'node-pty';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -200,6 +200,56 @@ describe('shell utils', () => {
       delete process.env.SHELL;
 
       expect(getDefaultShell()).toBe('/bin/bash');
+    });
+  });
+
+  describe('killPtyForce signal target', () => {
+    const originalPlatform = process.platform;
+
+    function ptyWithPid(pid: number) {
+      let onExit: ((event: { exitCode: number }) => void) | undefined;
+      const kill = vi.fn(() => onExit?.({ exitCode: 0 }));
+      const ptyProcess = {
+        pid,
+        kill,
+        onExit: (callback: (event: { exitCode: number }) => void) => {
+          onExit = callback;
+          return { dispose: () => (onExit = undefined) };
+        }
+      } as unknown as IPty;
+      return { ptyProcess, kill, exit: () => onExit?.({ exitCode: 0 }) };
+    }
+
+    beforeEach(() => {
+      Object.defineProperty(process, 'platform', { value: 'darwin' });
+    });
+
+    afterEach(() => {
+      Object.defineProperty(process, 'platform', { value: originalPlatform });
+      vi.restoreAllMocks();
+    });
+
+    it.each([0, 1])('never signals a process group for pid %i', async (pid) => {
+      const processKill = vi.spyOn(process, 'kill').mockReturnValue(true);
+      const { ptyProcess, kill } = ptyWithPid(pid);
+
+      await killPtyForce(ptyProcess);
+
+      expect(processKill).not.toHaveBeenCalled();
+      expect(kill).toHaveBeenCalledWith('SIGKILL');
+    });
+
+    it('signals the process group of a spawned shell', async () => {
+      const { ptyProcess, kill, exit } = ptyWithPid(4321);
+      const processKill = vi.spyOn(process, 'kill').mockImplementation(() => {
+        exit();
+        return true;
+      });
+
+      await killPtyForce(ptyProcess);
+
+      expect(processKill).toHaveBeenCalledWith(-4321, 'SIGKILL');
+      expect(kill).not.toHaveBeenCalled();
     });
   });
 
