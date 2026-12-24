@@ -1,4 +1,5 @@
 import { spawn } from 'child_process';
+import * as fs from 'fs/promises';
 import * as path from 'path';
 import {
   Worktree,
@@ -231,20 +232,6 @@ export async function removeWorktree(
 }
 
 /**
- * Check if a path is a git repository
- * @param path - Path to check
- * @returns True if path is a git repository
- */
-export async function isGitRepository(path: string): Promise<boolean> {
-  try {
-    await executeGitCommand(['rev-parse', '--git-dir'], path);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * Get the current branch name
  * @param worktreePath - Path to the git worktree
  * @returns Current branch name
@@ -254,52 +241,22 @@ export async function getCurrentBranch(worktreePath: string): Promise<string> {
   return output.trim();
 }
 
-/**
- * Validate multiple project paths
- * @param projectPaths - Array of project paths to validate
- * @returns Array of validation results
- */
-export async function validateProjects(projectPaths: string[]): Promise<ProjectValidationResult[]> {
-  const results = await Promise.allSettled(
-    projectPaths.map(async (projectPath) => {
-      try {
-        // Check if directory exists by trying to access it
-        const isGitRepo = await isGitRepository(projectPath);
-        if (!isGitRepo) {
-          return {
-            path: projectPath,
-            valid: false,
-            error: 'Not a git repository'
-          } as ProjectValidationResult;
-        }
+async function validateProject(projectPath: string): Promise<ProjectValidationResult> {
+  const invalid = (error: string) => ({ path: projectPath, valid: false, error });
 
-        // Get repository name from path
-        const name = path.basename(projectPath);
+  const stats = await fs.stat(projectPath).catch(() => null);
+  if (!stats?.isDirectory()) return invalid('Folder not found');
 
-        return {
-          path: projectPath,
-          name,
-          valid: true
-        } as ProjectValidationResult;
-      } catch (error) {
-        return {
-          path: projectPath,
-          valid: false,
-          error: `Directory not accessible: ${(error as Error).message}`
-        } as ProjectValidationResult;
-      }
-    })
-  );
+  try {
+    await executeGitCommand(['rev-parse', '--git-dir'], projectPath);
+    return { path: projectPath, name: path.basename(projectPath), valid: true };
+  } catch (error) {
+    const { message } = error as Error;
+    return invalid(/not a git repository/i.test(message) ? 'Not a git repository' : message);
+  }
+}
 
-  return results.map((result, index) => {
-    if (result.status === 'fulfilled') {
-      return result.value;
-    } else {
-      return {
-        path: projectPaths[index],
-        valid: false,
-        error: `Validation failed: ${result.reason}`
-      };
-    }
-  });
+/** Checks that folders exist and are git repositories, in the order given */
+export function validateProjects(projectPaths: string[]): Promise<ProjectValidationResult[]> {
+  return Promise.all(projectPaths.map(validateProject));
 }

@@ -1,14 +1,23 @@
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import type { Project, Worktree } from '@vibetree/core';
+import { baseName } from '@vibetree/ui';
+import { toast } from '../components/ui/use-toast';
 import { backend } from '../services/backend';
 
 interface ProjectContextType {
   projects: Project[];
+  /** False until the projects from the last launch are open again */
+  restored: boolean;
   activeProjectId: string | null;
   /** Whether Tasks is in front instead of a project */
   tasksOpen: boolean;
   showTasks: () => void;
+  /** Opens a folder known to be a repository, and returns its project id */
   addProject: (path: string) => string;
+  /** Checks a folder and opens it, or throws the reason it cannot be opened */
+  openProject: (path: string) => Promise<void>;
+  /** Opens a folder, and shows a message if it cannot be opened */
+  tryOpenProject: (path: string) => Promise<void>;
   removeProject: (id: string) => void;
   setActiveProject: (id: string) => void;
   updateProjectWorktrees: (id: string, worktrees: Worktree[]) => void;
@@ -31,10 +40,23 @@ interface ProjectProviderProps {
   children: ReactNode;
 }
 
+const createProject = (path: string): Project => ({
+  id: encodeURIComponent(path),
+  path,
+  name: baseName(path),
+  worktrees: [],
+  selectedWorktree: null
+});
+
+function mergeProjects(open: Project[], added: Project[]): Project[] {
+  return [...open, ...added.filter(({ path }) => !open.some((project) => project.path === path))];
+}
+
 export function ProjectProvider({ children }: ProjectProviderProps) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [tasksInFront, setTasksInFront] = useState(true);
+  const [restored, setRestored] = useState(false);
 
   const setActiveProject = useCallback((id: string) => {
     setActiveProjectId(id);
@@ -45,54 +67,70 @@ export function ProjectProvider({ children }: ProjectProviderProps) {
 
   const addProject = useCallback(
     (path: string): string => {
-      // Check if project already exists
-      const existing = projects.find((p) => p.path === path);
-      if (existing) {
-        setActiveProject(existing.id);
-        // Update recent projects when reopening existing project
-        window.electronAPI.recentProjects.add(path);
-        return existing.id;
-      }
-
-      const id = `project-${Date.now()}`;
-      const name = path.split('/').pop() || 'Unnamed Project';
-
-      const newProject: Project = {
-        id,
-        path,
-        name,
-        worktrees: [],
-        selectedWorktree: null
-      };
-
-      setProjects((prev) => [...prev, newProject]);
-      setActiveProject(id);
-
-      // Add to recent projects when opening new project
+      const project = createProject(path);
+      setProjects((prev) => mergeProjects(prev, [project]));
+      setActiveProject(project.id);
       window.electronAPI.recentProjects.add(path);
-
-      return id;
+      return project.id;
     },
-    [projects, setActiveProject]
+    [setActiveProject]
+  );
+
+  const openProject = useCallback(
+    async (path: string) => {
+      const [result] = await backend.projects.validate([path]);
+      if (!result.valid) throw new Error(`Could not open ${baseName(path)}: ${result.error}`);
+      addProject(path);
+    },
+    [addProject]
+  );
+
+  const tryOpenProject = useCallback(
+    (path: string) =>
+      openProject(path).catch((error) => {
+        toast({
+          title: error instanceof Error ? error.message : String(error),
+          variant: 'destructive'
+        });
+      }),
+    [openProject]
   );
 
   useEffect(() => {
-    // Listen for menu-triggered project opening
-    const unsubscribeOpen = window.electronAPI.recentProjects.onOpenProject((path: string) => {
-      addProject(path);
-    });
+    const restore = async () => {
+      const { openProjects, frontProject } = await window.electronAPI.appSettings.get();
+      if (openProjects.length === 0) return;
+      const found = (await backend.projects.validate(openProjects))
+        .filter(({ valid }) => valid)
+        .map(({ path }) => createProject(path));
+      const front = found.find(({ path }) => path === frontProject);
 
-    const unsubscribeOpenRecent = window.electronAPI.recentProjects.onOpenRecentProject(
-      (path: string) => {
-        addProject(path);
-      }
-    );
-
-    return () => {
-      unsubscribeOpen();
-      unsubscribeOpenRecent();
+      // A project opened in the meantime stays in front
+      setProjects((prev) => mergeProjects(found, prev));
+      setActiveProjectId((current) => current ?? (front ?? found[0])?.id ?? null);
+      if (front) setTasksInFront(false);
     };
-  }, [addProject]);
+    restore()
+      .catch((error) => console.error('Could not reopen projects:', error))
+      .finally(() => setRestored(true));
+  }, []);
+
+  const openPaths = JSON.stringify(projects.map(({ path }) => path));
+  const frontProject =
+    (!tasksInFront && projects.find(({ id }) => id === activeProjectId)?.path) || null;
+
+  useEffect(() => {
+    if (!restored) return;
+    window.electronAPI.appSettings
+      .update({ openProjects: JSON.parse(openPaths), frontProject })
+      .catch((error) => console.error('Could not remember open projects:', error));
+  }, [restored, openPaths, frontProject]);
+
+  useEffect(() => {
+    const { onOpenProject, onOpenRecentProject } = window.electronAPI.recentProjects;
+    const unsubscribes = [onOpenProject(tryOpenProject), onOpenRecentProject(tryOpenProject)];
+    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+  }, [tryOpenProject]);
 
   // Handle notification click - switch to correct project and worktree
   useEffect(() => {
@@ -173,10 +211,13 @@ export function ProjectProvider({ children }: ProjectProviderProps) {
 
   const value: ProjectContextType = {
     projects,
+    restored,
     activeProjectId,
     tasksOpen: tasksInFront || projects.length === 0,
     showTasks,
     addProject,
+    openProject,
+    tryOpenProject,
     removeProject,
     setActiveProject,
     updateProjectWorktrees,

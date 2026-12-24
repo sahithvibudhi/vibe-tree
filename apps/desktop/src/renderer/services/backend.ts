@@ -8,6 +8,7 @@ import type {
   Handoff,
   KnownAgent,
   NewTask,
+  ProjectValidationResult,
   Task,
   TaskUpdate,
   ShellStartResult,
@@ -155,6 +156,10 @@ export const backend = {
       (await getAdapter()).listAgentConnections(),
     setConnected: async (agent: AgentKind, connected: boolean): Promise<AgentConnection> =>
       (await getAdapter()).setAgentConnected(agent, connected)
+  },
+  projects: {
+    validate: async (paths: string[]): Promise<ProjectValidationResult[]> =>
+      (await getAdapter()).validateProjects(paths)
   },
   git: {
     listWorktrees: async (projectPath: string): Promise<Worktree[]> => {

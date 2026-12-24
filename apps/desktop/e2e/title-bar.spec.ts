@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { ElectronApplication, Page } from 'playwright';
+import { execFileSync } from 'child_process';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import { closeElectronApp, launchElectronApp } from './helpers/test-launcher';
 
 const PROJECTS = ['acme-web', 'billing-service', 'mobile-app', 'design-system', 'infrastructure'];
@@ -7,14 +11,18 @@ const PROJECTS = ['acme-web', 'billing-service', 'mobile-app', 'design-system', 
 test.describe('Title bar', () => {
   let app: ElectronApplication;
   let page: Page;
+  let code: string;
 
   test.beforeEach(async () => {
+    code = fs.mkdtempSync(path.join(os.tmpdir(), 'vibetree-title-bar-'));
+    for (const name of PROJECTS) execFileSync('git', ['init', '-q', path.join(code, name)]);
     app = await launchElectronApp();
     page = await app.firstWindow();
   });
 
   test.afterEach(async () => {
     await closeElectronApp(app);
+    fs.rmSync(code, { recursive: true, force: true });
   });
 
   const gapToWindowControls = () =>
@@ -35,9 +43,12 @@ test.describe('Title bar', () => {
       BrowserWindow.getAllWindows()[0].setContentSize(800, 600)
     );
     for (const name of PROJECTS) {
-      await app.evaluate(({ BrowserWindow }, folder) => {
-        BrowserWindow.getAllWindows()[0].webContents.send('project:open', folder);
-      }, `/code/${name}`);
+      await app.evaluate(
+        ({ BrowserWindow }, folder) => {
+          BrowserWindow.getAllWindows()[0].webContents.send('project:open', folder);
+        },
+        path.join(code, name)
+      );
       await expect(page.getByRole('tab', { name })).toBeVisible();
     }
 

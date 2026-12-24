@@ -10,6 +10,7 @@ import type {
   NewTask,
   Task,
   TaskUpdate,
+  ProjectValidationResult,
   Worktree,
   GitStatus,
   ShellStartResult,
@@ -271,6 +272,10 @@ export class WebSocketAdapter extends BaseAdapter {
 
   async listAgents(): Promise<KnownAgent[]> {
     return this.sendMessage('agent:list', {});
+  }
+
+  async validateProjects(projectPaths: string[]): Promise<ProjectValidationResult[]> {
+    return this.sendMessage('project:validate', { projectPaths });
   }
 
   async listWorktrees(projectPath: string): Promise<Worktree[]> {

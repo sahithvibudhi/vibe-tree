@@ -17,7 +17,8 @@ import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useAgentStates } from './hooks/useAgentStates';
 import { AgentStateLabel } from './components/AgentStateBadge';
 import { Sun, Moon, Plus, X, Keyboard, Volume2, VolumeX } from 'lucide-react';
-import { autoLoadProjects } from './services/projectValidation';
+import type { ProjectValidationResult } from '@vibetree/core';
+import { autoLoadProjects, validateProjectPaths } from './services/projectValidation';
 import { isSoundEnabled, setSoundEnabled } from './services/sound';
 
 function App() {
@@ -25,7 +26,6 @@ function App() {
   const {
     projects,
     activeProjectId,
-    addProject,
     addProjects,
     removeProject,
     setActiveProject,
@@ -66,6 +66,12 @@ function App() {
     connect();
   }, []);
 
+  const reportInvalid = (results: ProjectValidationResult[]) => {
+    for (const { path, valid, error } of results) {
+      if (!valid) addToast(`Could not open ${path}: ${error}`, 'error');
+    }
+  };
+
   // Auto-load projects when connection is established
   useEffect(() => {
     if (connected && !autoLoadAttempted && projects.length === 0) {
@@ -99,15 +105,7 @@ function App() {
             }
 
             // Invalid configured paths are a setup problem the user can fix
-            const invalidResults = autoLoadResponse.validationResults.filter(
-              (result) => !result.valid
-            );
-            for (const result of invalidResults) {
-              addToast(
-                `Could not load ${result.path}: ${result.error ?? 'not a git repository'}`,
-                'error'
-              );
-            }
+            reportInvalid(autoLoadResponse.validationResults);
           }
         } catch (error) {
           console.error('Auto-load failed:', error);
@@ -148,14 +146,12 @@ function App() {
     localStorage.setItem('theme', newTheme);
   };
 
-  const handleSelectProject = (path: string) => {
-    addProject(path);
-    setShowProjectSelector(false);
-  };
-
-  const handleSelectProjects = (paths: string[]) => {
-    const ids = addProjects(paths);
-    if (ids.length > 0) setActiveProject(ids[0]);
+  const handleSelectProjects = async (paths: string[]) => {
+    const results = await validateProjectPaths(paths);
+    reportInvalid(results);
+    const ids = addProjects(results.filter(({ valid }) => valid).map(({ path }) => path));
+    if (ids.length === 0) return;
+    setActiveProject(ids[0]);
     setShowProjectSelector(false);
   };
 
@@ -225,10 +221,7 @@ function App() {
         <OnboardingHint />
 
         {/* Project Selector */}
-        <ProjectSelector
-          onSelectProject={handleSelectProject}
-          onSelectProjects={handleSelectProjects}
-        />
+        <ProjectSelector onSelectProjects={handleSelectProjects} />
       </div>
     );
   }
