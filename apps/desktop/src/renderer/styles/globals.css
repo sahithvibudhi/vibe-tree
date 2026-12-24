@@ -2,12 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: 'Instrument Serif';
-  src: url('../fonts/InstrumentSerif-Regular.ttf') format('truetype');
-  font-display: block;
-}
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -29,8 +23,6 @@
     --border: 0 0% 90%;
     --input: 0 0% 90%;
     --ring: 0 0% 0%;
-    --attention: 17 88% 40%;
-    --working: 159 83% 26%;
     --radius: 0.5rem;
   }
 
@@ -56,8 +48,6 @@
     --border: 0 0% 18%;
     --input: 0 0% 18%;
     --ring: 0 0% 83%;
-    --attention: 18 100% 70%;
-    --working: 158 64% 52%;
   }
 }
 

@@ -6,7 +6,6 @@ import { schedulerHistoryManager } from './scheduler-history';
 import { notificationSettingsManager } from './notification-settings';
 import { notificationManager } from './notification-manager';
 import { createMenu } from './menu';
-import { detectAgents } from './agent-detector';
 import fs from 'fs';
 import { execSync } from 'child_process';
 import * as os from 'os';
@@ -24,8 +23,6 @@ export function registerIpcHandlers(mainWindow: BrowserWindow | null) {
       nativeTheme.shouldUseDarkColors ? 'dark' : 'light'
     );
   });
-
-  ipcMain.handle('agents:detect', () => detectAgents());
 
   // Dialog handling
   ipcMain.handle('dialog:select-directory', async () => {

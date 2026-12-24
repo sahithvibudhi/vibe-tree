@@ -1,6 +1,5 @@
 import { WebSocketAdapter } from '@vibetree/core';
 import type {
-  AgentStates,
   ShellStartResult,
   ShellWriteResult,
   ShellResizeResult,
@@ -104,12 +103,6 @@ export const backend = {
       const adapter = await getAdapter();
       return adapter.getWorktreeSessions();
     },
-    getAgentStates: async (): Promise<AgentStates> => {
-      const adapter = await getAdapter();
-      return adapter.getAgentStates();
-    },
-    onAgentStatesChanged: (callback: (states: AgentStates) => void): Unsubscribe =>
-      subscribe((adapter) => adapter.onAgentStatesChanged(callback)),
     onOutput: (processId: string, callback: (data: string) => void): Unsubscribe =>
       subscribe((adapter) => adapter.onShellOutput(processId, callback)),
     onExit: (processId: string, callback: (code: number) => void): Unsubscribe =>

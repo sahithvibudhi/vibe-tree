@@ -8,7 +8,6 @@ interface TitleBarProps {
   theme: 'light' | 'dark';
   onThemeToggle: () => void;
   onToggleSidebar?: () => void;
-  nav?: ReactNode;
   children?: ReactNode;
 }
 
@@ -21,7 +20,7 @@ const noDrag = { WebkitAppRegion: 'no-drag' } as React.CSSProperties;
  * padding clears the inset traffic lights; on Windows/Linux the right
  * padding clears the titleBarOverlay window controls.
  */
-export function TitleBar({ theme, onThemeToggle, onToggleSidebar, nav, children }: TitleBarProps) {
+export function TitleBar({ theme, onThemeToggle, onToggleSidebar, children }: TitleBarProps) {
   return (
     <div
       className={`h-10 border-b border-border/60 flex items-center gap-1.5 flex-shrink-0 select-none ${
@@ -34,12 +33,6 @@ export function TitleBar({ theme, onThemeToggle, onToggleSidebar, nav, children 
           inside the window it is a screen-reader-only heading so the page
           keeps a top-level h1 (the e2e suite also reads it) */}
       <h1 className="sr-only">VibeTree</h1>
-
-      {nav && (
-        <div className="h-full" style={noDrag}>
-          {nav}
-        </div>
-      )}
 
       {onToggleSidebar && (
         <Button

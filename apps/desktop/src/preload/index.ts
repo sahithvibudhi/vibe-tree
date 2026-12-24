@@ -21,9 +21,6 @@ const api = {
     open: (ideName: string, worktreePath: string) =>
       ipcRenderer.invoke('ide:open', ideName, worktreePath)
   },
-  agents: {
-    detect: () => ipcRenderer.invoke('agents:detect')
-  },
   theme: {
     get: () => ipcRenderer.invoke('theme:get'),
     onChange: (callback: (theme: 'light' | 'dark') => void) => {

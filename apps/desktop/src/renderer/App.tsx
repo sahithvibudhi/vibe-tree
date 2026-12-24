@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { TitleBar } from './components/TitleBar';
-import { ScreenNav, type Screen } from './components/ScreenNav';
-import { HomeScreen } from './components/HomeScreen';
-import { BoardScreen } from './components/BoardScreen';
 import { ProjectSelector } from './components/ProjectSelector';
 import { ProjectWorkspace } from './components/ProjectWorkspace';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs';
@@ -23,7 +20,6 @@ import {
 } from './components/ui/dialog';
 
 function AppContent() {
-  const [screen, setScreen] = useState<Screen>('worktrees');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [projectToClose, setProjectToClose] = useState<{ id: string; name: string } | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -43,26 +39,18 @@ function AppContent() {
   menuStateRef.current = { projects, activeProjectId, setSelectedWorktree };
 
   useEffect(() => {
-    const showWorktrees = () => setScreen('worktrees');
-    const { menu, recentProjects, claudeNotification } = window.electronAPI;
+    const menu = window.electronAPI.menu;
     const unsubscribes = [
-      recentProjects.onOpenProject(showWorktrees),
-      recentProjects.onOpenRecentProject(showWorktrees),
-      claudeNotification.onClicked(showWorktrees),
       menu.onNewWorktree?.(() => {
-        showWorktrees();
         window.dispatchEvent(new CustomEvent('vibetree:new-worktree'));
       }),
       menu.onToggleView?.(() => {
-        showWorktrees();
         window.dispatchEvent(new CustomEvent('vibetree:toggle-view'));
       }),
       menu.onToggleSidebar?.(() => {
-        showWorktrees();
         setSidebarCollapsed((collapsed) => !collapsed);
       }),
       menu.onSelectWorktreeDelta?.((delta) => {
-        showWorktrees();
         const { projects, activeProjectId, setSelectedWorktree } = menuStateRef.current;
         const project = projects.find((p) => p.id === activeProjectId);
         if (!project || project.worktrees.length === 0) return;
@@ -165,73 +153,56 @@ function AppContent() {
     localStorage.setItem('theme', newTheme);
   };
 
-  const openWorktree = (projectId: string, worktreePath: string) => {
-    setActiveProject(projectId);
-    setSelectedWorktree(projectId, worktreePath);
-    setScreen('worktrees');
-  };
-
-  const onWorktrees = screen === 'worktrees';
-  const screenNav = <ScreenNav screen={screen} onScreenChange={setScreen} />;
-
   return (
     <div className="h-screen flex flex-col bg-background">
       {projects.length === 0 ? (
         <>
-          <TitleBar theme={theme} onThemeToggle={toggleTheme} nav={screenNav} />
-          {onWorktrees && <ProjectSelector onSelectProject={handleSelectProject} />}
+          <TitleBar theme={theme} onThemeToggle={toggleTheme} />
+          <ProjectSelector onSelectProject={handleSelectProject} />
         </>
       ) : (
         <Tabs
           value={activeProjectId || ''}
           onValueChange={setActiveProject}
-          className={`flex flex-col overflow-hidden ${onWorktrees ? 'flex-1' : 'flex-none'}`}
+          className="flex-1 flex flex-col overflow-hidden"
         >
           <TitleBar
             theme={theme}
             onThemeToggle={toggleTheme}
-            nav={screenNav}
-            onToggleSidebar={
-              onWorktrees ? () => setSidebarCollapsed((collapsed) => !collapsed) : undefined
-            }
+            onToggleSidebar={() => setSidebarCollapsed((collapsed) => !collapsed)}
           >
-            {onWorktrees && (
-              <>
-                <TabsList className="h-full bg-transparent p-0 rounded-none gap-1">
-                  {projects.map((project) => (
-                    <TabsTrigger
-                      key={project.id}
-                      value={project.id}
-                      className="group relative h-6 rounded-md px-2.5 pr-6 text-xs font-medium text-muted-foreground hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-foreground"
-                    >
-                      {project.name}
-                      <span
-                        className="absolute right-1 top-1/2 -translate-y-1/2 h-4 w-4 p-0.5 rounded cursor-pointer inline-flex items-center justify-center opacity-0 group-hover:opacity-100 group-data-[state=active]:opacity-60 hover:!opacity-100 hover:bg-muted transition-opacity"
-                        onClick={(e) => handleCloseProject(e, project.id)}
-                      >
-                        <X className="h-3 w-3" />
-                      </span>
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={handleOpenProjectDialog}
-                  className="h-6 w-6 text-muted-foreground"
+            <TabsList className="h-full bg-transparent p-0 rounded-none gap-1">
+              {projects.map((project) => (
+                <TabsTrigger
+                  key={project.id}
+                  value={project.id}
+                  className="group relative h-6 rounded-md px-2.5 pr-6 text-xs font-medium text-muted-foreground hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-foreground"
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                </Button>
-              </>
-            )}
+                  {project.name}
+                  <span
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-4 w-4 p-0.5 rounded cursor-pointer inline-flex items-center justify-center opacity-0 group-hover:opacity-100 group-data-[state=active]:opacity-60 hover:!opacity-100 hover:bg-muted transition-opacity"
+                    onClick={(e) => handleCloseProject(e, project.id)}
+                  >
+                    <X className="h-3 w-3" />
+                  </span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={handleOpenProjectDialog}
+              className="h-6 w-6 text-muted-foreground"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </Button>
           </TitleBar>
 
           {projects.map((project) => (
             <TabsContent
               key={project.id}
               value={project.id}
-              // Hidden, not unmounted, so terminals keep running on other screens
-              className={`flex-1 m-0 h-0 overflow-hidden ${onWorktrees ? '' : 'hidden'}`}
+              className="flex-1 m-0 h-0 overflow-hidden"
             >
               <ProjectWorkspace
                 projectId={project.id}
@@ -241,20 +212,6 @@ function AppContent() {
             </TabsContent>
           ))}
         </Tabs>
-      )}
-
-      {screen === 'home' && (
-        <div className="flex-1 min-h-0">
-          <HomeScreen onOpenWorktrees={() => setScreen('worktrees')} />
-        </div>
-      )}
-      {screen === 'board' && (
-        <div className="flex-1 min-h-0">
-          <BoardScreen
-            onOpenWorktree={openWorktree}
-            onOpenWorktrees={() => setScreen('worktrees')}
-          />
-        </div>
       )}
 
       <Toaster />
