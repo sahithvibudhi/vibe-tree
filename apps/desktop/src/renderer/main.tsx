@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { pauseMotionInBackground } from '@vibetree/ui';
 import App from './App';
 import './styles/globals.css';
 
@@ -17,6 +18,7 @@ if (!rootElement) {
   console.error('Root element not found!');
 } else {
   console.log('Rendering app...');
+  pauseMotionInBackground();
   ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
       <App />

@@ -27,6 +27,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ['Instrument Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        display: ['Gabarito', 'Instrument Sans', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'Menlo', 'monospace']
       },
       fontSize: {

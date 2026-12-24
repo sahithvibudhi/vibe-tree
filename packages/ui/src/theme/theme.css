@@ -1,8 +1,17 @@
+@import './motion.css';
+
 @font-face {
   font-family: 'Instrument Sans';
   src: url('./fonts/InstrumentSans.woff2') format('woff2');
   font-weight: 400 700;
   font-stretch: 75% 100%;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Gabarito';
+  src: url('./fonts/Gabarito.woff2') format('woff2');
+  font-weight: 400 900;
   font-display: block;
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Coconut, PalmShade } from '@vibetree/ui';
 import { Button } from './ui/button';
 import { FolderOpen, Clock } from 'lucide-react';
 import type { RecentProject } from '@vibetree/core';
@@ -25,10 +26,12 @@ export function ProjectSelector({ onSelectProject }: ProjectSelectorProps) {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center">
-      <div className="text-center space-y-6 max-w-md px-6">
+    <div className="relative flex-1 flex items-center justify-center">
+      <PalmShade />
+      <div className="relative text-center space-y-6 max-w-md px-6">
+        <Coconut mood="idle" size={120} className="mx-auto" />
         <div className="space-y-2">
-          <h2 className="text-title">Open a project</h2>
+          <h2 className="font-display text-[26px] font-semibold leading-8">Open a project</h2>
           <p className="text-muted-foreground">
             Choose a git repository to start. VibeTree gives every task its own worktree with a
             persistent terminal, so you can run Claude Code, Codex, Aider, or any CLI in parallel.

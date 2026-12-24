@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import type { TaskStatus } from '@vibetree/core';
+import { Coconut } from '../character/Coconut';
+import { moodOf } from '../character/mood';
 import { CopyButton } from '../controls/CopyButton';
 import { HoldButton } from '../controls/HoldButton';
 import { RollingNumber } from '../controls/RollingNumber';
@@ -39,6 +41,7 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
       <div className="min-h-0 flex-1 overflow-y-auto px-8 py-6">
         <div className="max-w-[760px]">
           <header className="mb-6 flex items-start gap-3">
+            <Coconut mood={moodOf(status)} size={72} className="-mt-2 mr-1.5" />
             <div className="min-w-0 flex-1">
               <h1 className="select-text break-words text-title">{task.title}</h1>
               <p className="mt-1 text-sm text-muted-foreground">

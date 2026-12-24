@@ -53,14 +53,14 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
   };
 
   return (
-    <div className="max-w-[660px]">
+    <div className="relative max-w-[660px]">
       <form
         onSubmit={(event) => {
           event.preventDefault();
           submit(true);
         }}
       >
-        <label htmlFor="new-task" className="mb-3 block text-title">
+        <label htmlFor="new-task" className="mb-2 block text-sm font-semibold">
           What should get done?
         </label>
         <div className={`${card} border-input focus-within:ring-2 focus-within:ring-ring`}>

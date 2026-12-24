@@ -5,6 +5,11 @@ export type { TerminalProps, TerminalConfig } from './components/Terminal';
 export { BranchLine } from './components/BranchLine';
 export type { BranchLineProps } from './components/BranchLine';
 
+export { Coconut } from './character/Coconut';
+export { PalmShade } from './character/PalmShade';
+export { pauseMotionInBackground } from './character/pauseMotion';
+export type { Mood } from './character/mood';
+
 export { RollingNumber } from './controls/RollingNumber';
 export { SegmentedControl } from './controls/SegmentedControl';
 export type { SegmentedControlProps, SegmentedOption } from './controls/SegmentedControl';
