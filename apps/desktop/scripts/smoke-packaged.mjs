@@ -13,15 +13,14 @@ const TIMEOUT_MS = 60_000;
 const READY = /\[EmbeddedServer\] Listening on/;
 const FAILED = /Uncaught Exception|Cannot find module/;
 
+// The Intel Mac app can be started on Apple Silicon through Rosetta
+const arch = process.argv[2] ?? process.arch;
 const releaseDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'release');
 
 const CANDIDATES = {
   linux: ['linux-unpacked/vibetree-desktop'],
   win32: ['win-unpacked/VibeTree.exe'],
-  darwin: [
-    `mac-${process.arch}/VibeTree.app/Contents/MacOS/VibeTree`,
-    'mac/VibeTree.app/Contents/MacOS/VibeTree'
-  ]
+  darwin: [`${arch === 'x64' ? 'mac' : `mac-${arch}`}/VibeTree.app/Contents/MacOS/VibeTree`]
 };
 
 const executable = (CANDIDATES[process.platform] ?? [])
@@ -29,7 +28,7 @@ const executable = (CANDIDATES[process.platform] ?? [])
   .find(existsSync);
 
 if (!executable) {
-  console.error(`No packaged app for ${process.platform}/${process.arch} in ${releaseDir}`);
+  console.error(`No packaged app for ${process.platform}/${arch} in ${releaseDir}`);
   process.exit(1);
 }
 

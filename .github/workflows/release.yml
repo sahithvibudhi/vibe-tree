@@ -32,18 +32,22 @@ jobs:
         # node-pty cannot compile there
         # ubuntu-22.04 because node-pty links against the build machine's
         # glibc, so building on a newer image drops support for older distros
-        # Two Macs because node-pty is compiled for the build machine's CPU, so
-        # an Intel app packaged on Apple Silicon cannot load it
-        os: [macos-latest, macos-15-intel, ubuntu-22.04, windows-2022]
+        # Each Mac app has its own job because node-pty is compiled for one CPU.
+        # The Intel app is cross-compiled and started under Rosetta: Intel
+        # runners are scarce enough that GitHub cancels jobs waiting for one
         include:
           - os: macos-latest
             platform: mac
-          - os: macos-15-intel
+            arch: arm64
+          - os: macos-latest
             platform: mac-intel
+            arch: x64
           - os: ubuntu-22.04
             platform: linux
+            arch: x64
           - os: windows-2022
             platform: win
+            arch: x64
 
     runs-on: ${{ matrix.os }}
 
@@ -90,12 +94,16 @@ jobs:
       # Runs where electron and @electron/rebuild are installed; a bare npx
       # at the repo root cannot find electron's version under pnpm
       - name: Rebuild native dependencies
-        run: pnpm --filter @vibetree/desktop exec electron-rebuild
+        run: pnpm --filter @vibetree/desktop exec electron-rebuild --force --arch ${{ matrix.arch }}
         shell: bash
 
       - name: Build executables
-        run: pnpm package:desktop
+        run: pnpm --filter @vibetree/desktop exec electron-builder --${{ matrix.arch }}
         timeout-minutes: 20
+
+      - name: Install Rosetta
+        if: matrix.platform == 'mac-intel'
+        run: softwareupdate --install-rosetta --agree-to-license
 
       # Nothing is uploaded unless the packaged app starts on its own platform
       - name: Check the packaged app starts (Linux)
@@ -105,7 +113,7 @@ jobs:
 
       - name: Check the packaged app starts
         if: matrix.platform != 'linux'
-        run: pnpm --filter @vibetree/desktop smoke:packaged
+        run: pnpm --filter @vibetree/desktop smoke:packaged ${{ matrix.arch }}
         timeout-minutes: 3
 
       # Output lands in apps/desktop/release since the monorepo move; an
