@@ -27,11 +27,20 @@ interface AgentRequestBase {
   createdAt: number;
 }
 
+/** Text an agent wants to change in a file. A new or overwritten file has no `before` */
+export interface ProposedEdit {
+  before: string;
+  after: string;
+  /** Set when it applies to every match in the file */
+  everywhere?: boolean;
+}
+
 export interface AgentApprovalRequest extends AgentRequestBase {
   kind: 'approval';
   tool: string;
   /** The command, file or plan the agent wants approved */
   summary: string;
+  edit?: ProposedEdit;
 }
 
 export interface AgentQuestionRequest extends AgentRequestBase {

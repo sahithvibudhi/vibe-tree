@@ -1,4 +1,5 @@
-import type { AgentAnswer, AgentQuestion } from '@vibetree/core';
+import path from 'path';
+import type { AgentAnswer, AgentQuestion, ProposedEdit } from '@vibetree/core';
 import type { AgentEvent, ToolCall } from './events';
 import { isObject, text } from './json';
 
@@ -9,6 +10,8 @@ type PermissionDecision =
 const QUESTION_TOOL = 'AskUserQuestion';
 /** Input fields that say what a tool call does, most telling first */
 const SUMMARY_FIELDS = ['command', 'plan', 'file_path', 'url', 'query'];
+/** Requests are sent again with every update, so a longer edit is left to the terminal */
+const MAX_EDIT_LENGTH = 50_000;
 
 export function summarize(input: unknown): string {
   if (!isObject(input)) return '';
@@ -17,6 +20,36 @@ export function summarize(input: unknown): string {
     if (value) return value;
   }
   return JSON.stringify(input);
+}
+
+/** Files in the agent's folder read better without the folder. Others keep their full path */
+function shortenPath(file: string, cwd: string): string {
+  const relative = path.relative(cwd, file);
+  return relative.startsWith('..') || path.isAbsolute(relative) ? file : relative;
+}
+
+function parseEdit(tool: string, input: unknown): ProposedEdit | undefined {
+  if (!isObject(input)) return undefined;
+  const [before, after] =
+    tool === 'Edit'
+      ? [input.old_string, input.new_string]
+      : tool === 'Write'
+        ? ['', input.content]
+        : [];
+  if (typeof before !== 'string' || typeof after !== 'string') return undefined;
+  if (before.length + after.length > MAX_EDIT_LENGTH) return undefined;
+  return { before, after, ...(input.replace_all === true && { everywhere: true }) };
+}
+
+function parseApproval({ tool, input }: ToolCall, cwd: string) {
+  const file = isObject(input) ? text(input.file_path) : undefined;
+  const edit = parseEdit(tool, input);
+  return {
+    kind: 'approval' as const,
+    tool,
+    summary: edit && file ? shortenPath(file, cwd) : summarize(input),
+    ...(edit && { edit })
+  };
 }
 
 export function parseQuestions(input: unknown): AgentQuestion[] {
@@ -57,7 +90,7 @@ export function parseHook(payload: unknown): AgentEvent | null {
         request:
           call.tool === QUESTION_TOOL
             ? { kind: 'question', questions: parseQuestions(call.input) }
-            : { kind: 'approval', tool: call.tool, summary: summarize(call.input) }
+            : parseApproval(call, cwd)
       };
     case 'PostToolUse':
     case 'PostToolUseFailure':

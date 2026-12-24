@@ -47,7 +47,8 @@ describe('claudeAdapter.parse', () => {
 
   it.each([
     ['Bash', { command: 'rm -rf dist', description: 'Clean' }, 'rm -rf dist'],
-    ['Write', { file_path: '/repo/a.ts', content: 'x' }, '/repo/a.ts'],
+    ['Write', { file_path: '/repo/src/a.ts', content: 'x' }, 'src/a.ts'],
+    ['Write', { file_path: '/repo-2/a.ts', content: 'x' }, '/repo-2/a.ts'],
     ['ExitPlanMode', { plan: '1. Do it' }, '1. Do it'],
     ['mcp__db__run', { id: 7 }, '{"id":7}']
   ])('summarizes a %s approval', (tool, input, summary) => {
@@ -58,6 +59,29 @@ describe('claudeAdapter.parse', () => {
       tool_input: input
     });
     expect(event).toMatchObject({ type: 'request', request: { kind: 'approval', tool, summary } });
+  });
+
+  it.each([
+    ['Edit', { old_string: 'a', new_string: '' }, { before: 'a', after: '' }],
+    [
+      'Edit',
+      { old_string: 'a', new_string: 'b', replace_all: true },
+      { before: 'a', after: 'b', everywhere: true }
+    ],
+    ['Write', { content: 'new file' }, { before: '', after: 'new file' }],
+    ['Write', { content: 'x'.repeat(50_001) }, undefined],
+    ['Bash', { command: 'ls' }, undefined]
+  ])('reads what a %s would change', (tool, input, edit) => {
+    const event = claudeAdapter.parse({
+      ...base,
+      hook_event_name: 'PermissionRequest',
+      tool_name: tool,
+      tool_input: { file_path: '/repo/a.ts', ...input }
+    });
+    expect(event?.type === 'request' && event.request).toHaveProperty('kind', 'approval');
+    expect(event?.type === 'request' && 'edit' in event.request && event.request.edit).toEqual(
+      edit ?? false
+    );
   });
 
   it('turns AskUserQuestion into a question with its options', () => {
