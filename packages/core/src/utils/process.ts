@@ -38,3 +38,17 @@ export async function getForegroundProcessForPid(shellPid: number): Promise<Fore
     return { pid: null, command: null };
   }
 }
+
+/**
+ * Whether a shell has handed its terminal to a command. Unlike a child process
+ * check, this ignores helpers the shell keeps in the background.
+ */
+export async function isShellBusy(shellPid: number): Promise<boolean> {
+  try {
+    const { stdout } = await execAsync(`ps -o pgid=,tpgid= -p ${shellPid}`, { encoding: 'utf-8' });
+    const [group, foreground] = stdout.trim().split(/\s+/).map(Number);
+    return foreground > 0 && foreground !== group;
+  } catch {
+    return false;
+  }
+}
