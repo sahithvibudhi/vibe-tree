@@ -45,6 +45,7 @@ it('turns sharing off from Settings', async () => {
   await show(<GeneralSettingsTab />, { available: true, consent: 'granted' });
   const toggle = screen.getByRole('checkbox', { name: /Share anonymous usage/ });
   expect(toggle).toBeChecked();
+  expect(screen.getByText(/Turning this off tells us once/)).toBeInTheDocument();
   fireEvent.click(toggle);
   expect(telemetry.setConsent).toHaveBeenCalledWith(false);
 });

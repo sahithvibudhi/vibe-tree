@@ -19,6 +19,11 @@ export function GeneralSettingsTab() {
               ? 'Time in VibeTree, terminals open, app version and system. Never your code or prompts'
               : 'Turned off by this build or by an environment variable'}
           </span>
+          {sharing && (
+            <span className="block text-xs text-muted-foreground">
+              Turning this off tells us once that you did, then nothing more is sent
+            </span>
+          )}
         </span>
         <input
           type="checkbox"
