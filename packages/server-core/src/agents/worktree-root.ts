@@ -12,3 +12,12 @@ export async function findWorktreeRoot(directory: string): Promise<string | null
     if (current === path.dirname(current)) return null;
   }
 }
+
+export async function isSameFolder(a: string, b: string): Promise<boolean> {
+  if (a === b) return true;
+  try {
+    return (await fs.realpath(a)) === (await fs.realpath(b));
+  } catch {
+    return false;
+  }
+}

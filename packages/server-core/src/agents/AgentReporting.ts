@@ -11,7 +11,7 @@ import { HANDOFF_INSTRUCTIONS, handoffTools } from './handoff-tools';
 import { HandoffStore } from './HandoffStore';
 import { handleMcpMessage } from './mcp';
 import { pluginAdapter } from './plugin-adapter';
-import { findWorktreeRoot } from './worktree-root';
+import { findWorktreeRoot, isSameFolder } from './worktree-root';
 import { ReportTokens } from './report-token';
 import {
   checkScripts,
@@ -36,6 +36,7 @@ export class AgentReporting {
   readonly handoffs: HandoffStore;
   private readonly tokens = new ReportTokens();
   private readonly connections: Partial<Record<AgentKind, AgentConnector>>;
+  private readonly terminalWorktrees = new Map<string, string>();
   private url: string | null = null;
   private refreshed: Promise<void> = Promise.resolve();
 
@@ -73,6 +74,15 @@ export class AgentReporting {
           VIBETREE_REPORT_TOKEN: this.tokens.create(terminalId)
         }
       : {};
+
+  addTerminal(terminalId: string, worktreePath: string): void {
+    this.terminalWorktrees.set(terminalId, worktreePath);
+  }
+
+  removeTerminal(terminalId: string): void {
+    this.terminalWorktrees.delete(terminalId);
+    this.sessions.removeTerminal(terminalId);
+  }
 
   /** An agent counts as connected when it is set up and its scripts reach this server */
   async listConnections(): Promise<AgentConnection[]> {
@@ -112,7 +122,7 @@ export class AgentReporting {
 
       // Node reads headers as latin1, but the path was sent as UTF-8
       const cwd = Buffer.from(req.get('X-VibeTree-Cwd') ?? '', 'latin1').toString('utf8');
-      const worktreePath = (await findWorktreeRoot(cwd)) ?? cwd;
+      const worktreePath = await this.resolveWorktree(cwd, source.terminalId);
       const tools = handoffTools({
         add: (handoff) => this.handoffs.add(handoff, { agent, worktreePath }),
         setHeadline: (headline) => {
@@ -146,7 +156,7 @@ export class AgentReporting {
       const origin = {
         agent,
         terminalId: source.terminalId,
-        worktreePath: await this.resolveWorktree(event)
+        worktreePath: await this.worktreeOf(event, source.terminalId)
       };
 
       if (event.type !== 'request') {
@@ -191,10 +201,23 @@ export class AgentReporting {
     }
   }
 
-  private async resolveWorktree({ sessionId, cwd }: AgentEvent): Promise<string> {
+  private async worktreeOf(
+    { sessionId, cwd }: AgentEvent,
+    terminalId: string | undefined
+  ): Promise<string> {
     const known = this.sessions.list().find(({ id }) => id === sessionId);
     if (known?.cwd === cwd) return known.worktreePath;
-    return (await findWorktreeRoot(cwd)) ?? cwd;
+    return this.resolveWorktree(cwd, terminalId);
+  }
+
+  /**
+   * Agents report real paths. A project opened through a symlink is known by
+   * that path everywhere else, so prefer the one its terminal was opened with.
+   */
+  private async resolveWorktree(cwd: string, terminalId: string | undefined): Promise<string> {
+    const root = (await findWorktreeRoot(cwd)) ?? cwd;
+    const opened = terminalId && this.terminalWorktrees.get(terminalId);
+    return opened && (await isSameFolder(opened, root)) ? opened : root;
   }
 
   private async updateUsage(adapter: AgentAdapter, event: AgentEvent): Promise<void> {

@@ -37,10 +37,10 @@ async function callMcp(
   cwd: string,
   method: string,
   params: object = {},
-  searchPath = process.env.PATH
+  env: Record<string, string> = {}
 ) {
   const script = path.join(home, '.vibetree', 'agent-hooks', 'mcp.sh');
-  const child = spawn('sh', [script, 'claude'], { cwd, env: { PATH: searchPath } });
+  const child = spawn('sh', [script, 'claude'], { cwd, env: { PATH: process.env.PATH, ...env } });
   let output = '';
   child.stdout.on('data', (data) => (output += data));
   child.stdin.end(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })}\n`);
@@ -78,7 +78,8 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
   });
 
   beforeEach(async () => {
-    home = fs.mkdtempSync(path.join(os.tmpdir(), 'vibetree-hömé-'));
+    // Agents report real paths, and the temporary folder is a symlink on macOS
+    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vibetree-hömé-')));
     repo = path.join(home, 'repo');
     fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
     vi.stubEnv('CLAUDE_CONFIG_DIR', '');
@@ -139,6 +140,25 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
     expect(await request('shell:get-agent-states')).toMatchObject({
       [processId]: { state: 'done' }
     });
+  });
+
+  it('reports under the path the user opened, though agents see through symlinks', async () => {
+    const opened = path.join(home, 'opened');
+    fs.symlinkSync(repo, opened);
+    await request('shell:start', { worktreePath: opened });
+    const { VIBETREE_REPORT_URL, VIBETREE_REPORT_TOKEN } = terminalEnv;
+    const env = { VIBETREE_REPORT_URL, VIBETREE_REPORT_TOKEN };
+
+    await runHook(home, hook('Stop'), env);
+    const review = { name: 'request_review', arguments: { title: 'Ready' } };
+    await callMcp(home, repo, 'tools/call', review, env);
+    expect(await request('agent:list-sessions')).toMatchObject([{ worktreePath: opened }]);
+    expect(await request('agent:list-handoffs')).toMatchObject([{ worktreePath: opened }]);
+
+    const other = path.join(home, 'other');
+    fs.mkdirSync(path.join(other, '.git'), { recursive: true });
+    await runHook(home, hook('Stop', { cwd: other }), env);
+    expect(await request('agent:list-sessions')).toMatchObject([{ worktreePath: other }]);
   });
 
   it('returns an answer to the waiting hook', async () => {
@@ -279,8 +299,8 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
       });
 
       const params = { protocolVersion: '2025-06-18' };
-      const searchPath = `${bin}:${process.env.PATH}`;
-      const reply = await callMcp(home, repo, 'initialize', params, searchPath);
+      const env = { PATH: `${bin}:${process.env.PATH}` };
+      const reply = await callMcp(home, repo, 'initialize', params, env);
       expect(reply).toMatchObject({ id: 1, result: params });
     }
   );
