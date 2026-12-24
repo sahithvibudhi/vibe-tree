@@ -117,6 +117,22 @@ jobs:
         if: startsWith(matrix.platform, 'mac')
         run: apps/desktop/scripts/check-mac-download.sh apps/desktop/release/*.dmg
 
+      # Only a person can tell whether the window looks right, so this never
+      # stops a build
+      - name: Take a picture of the installer window (macOS)
+        if: matrix.platform == 'mac'
+        continue-on-error: true
+        run: apps/desktop/scripts/screenshot-dmg.sh apps/desktop/release/*.dmg installer-window.png
+        timeout-minutes: 2
+
+      - name: Upload the picture of the installer window
+        if: matrix.platform == 'mac'
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-window
+          if-no-files-found: warn
+          path: installer-window.png
+
       # Output lands in apps/desktop/release since the monorepo move; an
       # empty upload must fail loudly instead of shipping an assetless
       # release

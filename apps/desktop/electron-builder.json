@@ -20,6 +20,14 @@
     "target": ["dmg", "zip"]
   },
   "dmg": {
+    "title": "${productName} ${version}",
+    "background": "installer/background.png",
+    "iconSize": 112,
+    "iconTextSize": 13,
+    "contents": [
+      { "x": 165, "y": 196, "type": "file" },
+      { "x": 495, "y": 196, "type": "link", "path": "/Applications" }
+    ],
     "artifactName": "${productName}-${version}-${arch}.${ext}"
   },
   "win": {
