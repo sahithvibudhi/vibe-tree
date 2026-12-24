@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file.
 - Answer approvals and questions from a task instead of the terminal, once the agent is connected
 - Claude Code, Codex, OpenCode and Pi can report their status and token usage to VibeTree
 - Connected agents can hand over pull requests and messages for you to review
+- The Changes screen shows everything since a branch left its base, including commits and new files, and follows edits as they happen
+- Unified and split diffs
+- Send the agent a note from a line of the diff (web app only)
+- A coconut that shows how your tasks are going
+- A day card with the tasks you finished, which you can copy as an image
+- Optional sounds when a task starts, needs you or is done, off by default
 
 ### Changed
 - New look for the desktop and web apps, in light and dark, with new fonts and a branch graph in the worktree list
@@ -17,6 +23,9 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - The packaged desktop app no longer crashes on launch because of missing dependencies
 - Quitting twice while terminals are closing no longer crashes the app
+- Pressing Enter restarts a terminal whose shell has exited
+- Spaces around a new branch name are ignored
+- Git errors show only the reason
 - The Linux app is built on Ubuntu 22.04, so it runs on older distributions
 
 ### Security
