@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  # setup-node shares one pnpm store cache between Ubuntu versions. Without
+  # this, node-pty compiled on a newer image is restored on an older one and
+  # fails to load because its glibc is too new
+  npm_config_side_effects_cache: 'false'
+
 jobs:
   lint-and-typecheck:
     name: Lint & Type Check
