@@ -5,6 +5,9 @@ import { backend } from '../services/backend';
 interface ProjectContextType {
   projects: Project[];
   activeProjectId: string | null;
+  /** Whether Tasks is in front instead of a project */
+  tasksOpen: boolean;
+  showTasks: () => void;
   addProject: (path: string) => string;
   removeProject: (id: string) => void;
   setActiveProject: (id: string) => void;
@@ -31,13 +34,21 @@ interface ProjectProviderProps {
 export function ProjectProvider({ children }: ProjectProviderProps) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [tasksInFront, setTasksInFront] = useState(true);
+
+  const setActiveProject = useCallback((id: string) => {
+    setActiveProjectId(id);
+    setTasksInFront(false);
+  }, []);
+
+  const showTasks = useCallback(() => setTasksInFront(true), []);
 
   const addProject = useCallback(
     (path: string): string => {
       // Check if project already exists
       const existing = projects.find((p) => p.path === path);
       if (existing) {
-        setActiveProjectId(existing.id);
+        setActiveProject(existing.id);
         // Update recent projects when reopening existing project
         window.electronAPI.recentProjects.add(path);
         return existing.id;
@@ -55,14 +66,14 @@ export function ProjectProvider({ children }: ProjectProviderProps) {
       };
 
       setProjects((prev) => [...prev, newProject]);
-      setActiveProjectId(id);
+      setActiveProject(id);
 
       // Add to recent projects when opening new project
       window.electronAPI.recentProjects.add(path);
 
       return id;
     },
-    [projects]
+    [projects, setActiveProject]
   );
 
   useEffect(() => {
@@ -94,7 +105,7 @@ export function ProjectProvider({ children }: ProjectProviderProps) {
 
         if (project) {
           // Switch to the project
-          setActiveProjectId(project.id);
+          setActiveProject(project.id);
           // Switch to the worktree
           setProjects((prev) =>
             prev.map((p) => (p.id === project.id ? { ...p, selectedWorktree: worktreePath } : p))
@@ -104,7 +115,7 @@ export function ProjectProvider({ children }: ProjectProviderProps) {
     );
 
     return unsubscribe;
-  }, [projects]);
+  }, [projects, setActiveProject]);
 
   const removeProject = (id: string) => {
     // Find the project being removed
@@ -142,19 +153,15 @@ export function ProjectProvider({ children }: ProjectProviderProps) {
     }
   };
 
-  const setActiveProject = (id: string) => {
-    setActiveProjectId(id);
-  };
-
-  const updateProjectWorktrees = (id: string, worktrees: Worktree[]) => {
+  const updateProjectWorktrees = useCallback((id: string, worktrees: Worktree[]) => {
     setProjects((prev) => prev.map((p) => (p.id === id ? { ...p, worktrees } : p)));
-  };
+  }, []);
 
-  const setSelectedWorktree = (projectId: string, worktreePath: string | null) => {
+  const setSelectedWorktree = useCallback((projectId: string, worktreePath: string | null) => {
     setProjects((prev) =>
       prev.map((p) => (p.id === projectId ? { ...p, selectedWorktree: worktreePath } : p))
     );
-  };
+  }, []);
 
   const getProject = (id: string): Project | undefined => {
     return projects.find((p) => p.id === id);
@@ -167,6 +174,8 @@ export function ProjectProvider({ children }: ProjectProviderProps) {
   const value: ProjectContextType = {
     projects,
     activeProjectId,
+    tasksOpen: tasksInFront || projects.length === 0,
+    showTasks,
     addProject,
     removeProject,
     setActiveProject,

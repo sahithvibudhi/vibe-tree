@@ -10,8 +10,9 @@ import {
 } from './ui/dialog';
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
-import { Check, GitBranch, Plus, RefreshCw, Trash2, Clock } from 'lucide-react';
-import type { Worktree } from '@vibetree/core';
+import { Check, Plus, RefreshCw, Trash2, Clock } from 'lucide-react';
+import { BranchLine } from '@vibetree/ui';
+import { sortWorktrees, worktreeLabel, type Worktree } from '@vibetree/core';
 import { useToast } from './ui/use-toast';
 import { isProtectedBranch } from '../utils/worktree';
 import { DeletionReportingDialog } from './DeletionReportingDialog';
@@ -52,7 +53,7 @@ export function WorktreePanel({
   >([]);
   const [isDeletionComplete, setIsDeletionComplete] = useState(false);
   const [changeCounts, setChangeCounts] = useState<Record<string, number>>({});
-  const [panelWidth, setPanelWidth] = useState<number>(320); // Default 320px (w-80)
+  const [panelWidth, setPanelWidth] = useState<number>(240);
   const [isResizing, setIsResizing] = useState(false);
   const [worktreeSessionCounts, setWorktreeSessionCounts] = useState<Record<string, number>>({});
   const [worktreesWithSchedulers, setWorktreesWithSchedulers] = useState<Set<string>>(new Set());
@@ -383,16 +384,13 @@ export function WorktreePanel({
 
   return (
     <div
-      className="border-r border-border/60 bg-muted/30 flex flex-col h-full relative"
+      className="border-r bg-sidebar flex flex-col h-full relative"
       style={{ width: `${panelWidth}px` }}
     >
       {/* Single slim row aligned with the pane headers; the project path
           lives in the tooltip instead of a second line */}
-      <div className="h-10 pl-3 pr-1.5 border-b border-border/60 flex-shrink-0 flex items-center justify-between gap-2">
-        <h3
-          className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate"
-          title={projectPath}
-        >
+      <div className="h-10 pl-3 pr-1.5 flex-shrink-0 flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold truncate" title={projectPath}>
           Worktrees
         </h3>
         <div className="flex gap-0.5 text-muted-foreground">
@@ -419,92 +417,74 @@ export function WorktreePanel({
 
       <ScrollArea className="flex-1 h-0">
         <div className="p-2">
-          {[...worktrees]
-            .sort((a, b) => {
-              // Extract branch names, handling refs/heads/ prefix and detached HEAD
-              const getBranchName = (wt: Worktree) => {
-                if (!wt.branch) return wt.head.substring(0, 8); // detached HEAD
-                return wt.branch.replace('refs/heads/', '');
-              };
-
-              const branchA = getBranchName(a);
-              const branchB = getBranchName(b);
-
-              // Keep main or master first
-              if (branchA === 'main' || branchA === 'master') return -1;
-              if (branchB === 'main' || branchB === 'master') return 1;
-
-              // Sort alphabetically for the rest
-              return branchA.localeCompare(branchB);
-            })
-            .map((worktree) => {
-              const isSelected = selectedWorktree === worktree.path;
-              const canDelete =
-                worktrees.length > 1 && !!worktree.branch && !isProtectedBranch(worktree.branch);
-              const changeCount = changeCounts[worktree.path];
-              return (
-                <div key={worktree.path} className="relative group">
-                  <button
-                    onClick={() => onSelectWorktree(worktree.path)}
-                    className={`w-full text-left px-2 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
-                      isSelected
-                        ? 'bg-accent text-foreground'
-                        : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
-                    }`}
-                    data-worktree-branch={
-                      worktree.branch
-                        ? worktree.branch.replace('refs/heads/', '')
-                        : worktree.head.substring(0, 8)
+          {sortWorktrees(worktrees).map((worktree, index) => {
+            const isSelected = selectedWorktree === worktree.path;
+            const canDelete =
+              worktrees.length > 1 && !!worktree.branch && !isProtectedBranch(worktree.branch);
+            const changeCount = changeCounts[worktree.path];
+            return (
+              <div key={worktree.path} className="relative group">
+                <button
+                  onClick={() => onSelectWorktree(worktree.path)}
+                  className={`w-full h-8 text-left pl-9 pr-2 text-sm rounded-md flex items-center gap-2 ${
+                    isSelected ? 'bg-accent text-foreground' : 'hover:bg-accent/50'
+                  }`}
+                  data-worktree-branch={
+                    worktree.branch
+                      ? worktree.branch.replace('refs/heads/', '')
+                      : worktree.head.substring(0, 8)
+                  }
+                >
+                  <BranchLine
+                    index={index}
+                    count={worktrees.length}
+                    className={
+                      worktreeSessionCounts[worktree.path] > 0 ? 'text-working' : 'text-input'
                     }
+                  />
+                  <span className="truncate">{worktreeLabel(worktree)}</span>
+                  <span
+                    className={`ml-auto flex items-center gap-1.5 flex-shrink-0 transition-opacity ${
+                      canDelete ? 'group-hover:opacity-0' : ''
+                    }`}
                   >
-                    <GitBranch className="h-3.5 w-3.5 flex-shrink-0" />
-                    <span className="font-mono text-[13px] font-medium truncate">
-                      {worktree.branch
-                        ? worktree.branch.replace('refs/heads/', '')
-                        : `detached (${worktree.head.substring(0, 8)})`}
-                    </span>
-                    <span
-                      className={`ml-auto flex items-center gap-1.5 flex-shrink-0 transition-opacity ${
-                        canDelete ? 'group-hover:opacity-0' : ''
-                      }`}
-                    >
-                      {worktreesWithSchedulers.has(worktree.path) && (
-                        <Clock className="h-3 w-3 opacity-60" aria-label="Scheduler active" />
-                      )}
-                      {worktreeSessionCounts[worktree.path] > 0 && (
+                    {worktreesWithSchedulers.has(worktree.path) && (
+                      <Clock className="h-3 w-3 opacity-60" aria-label="Scheduler active" />
+                    )}
+                    {worktreeSessionCounts[worktree.path] > 0 && (
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-working"
+                        data-testid="live-session-dot"
+                        aria-label="Live session"
+                      />
+                    )}
+                    {changeCount !== undefined &&
+                      (changeCount > 0 ? (
                         <span
-                          className="w-1.5 h-1.5 rounded-full bg-green-500"
-                          data-testid="live-session-dot"
-                          aria-label="Live session"
-                        />
-                      )}
-                      {changeCount !== undefined &&
-                        (changeCount > 0 ? (
-                          <span
-                            className="min-w-5 h-4 px-1 inline-flex items-center justify-center rounded-full border text-[10px] font-medium tabular-nums"
-                            title={`${changeCount} changed file${changeCount === 1 ? '' : 's'}`}
-                          >
-                            {changeCount}
-                          </span>
-                        ) : (
-                          <Check className="h-3 w-3 opacity-40" aria-label="Clean worktree" />
-                        ))}
-                    </span>
-                  </button>
-                  {canDelete && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-red-500"
-                      onClick={(e) => handleDeleteWorktree(worktree, e)}
-                      data-testid="delete-worktree-button"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  )}
-                </div>
-              );
-            })}
+                          className="min-w-5 h-4 px-1 inline-flex items-center justify-center rounded-full border text-[10px] font-medium tabular-nums"
+                          title={`${changeCount} changed file${changeCount === 1 ? '' : 's'}`}
+                        >
+                          {changeCount}
+                        </span>
+                      ) : (
+                        <Check className="h-3 w-3 opacity-40" aria-label="Clean worktree" />
+                      ))}
+                  </span>
+                </button>
+                {canDelete && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+                    onClick={(e) => handleDeleteWorktree(worktree, e)}
+                    data-testid="delete-worktree-button"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </div>
+            );
+          })}
         </div>
       </ScrollArea>
 
@@ -572,11 +552,7 @@ export function WorktreePanel({
             >
               Cancel
             </Button>
-            <Button
-              variant="default"
-              className="bg-red-600 hover:bg-red-700"
-              onClick={confirmDeleteWorktree}
-            >
+            <Button variant="destructive" onClick={confirmDeleteWorktree}>
               Delete Permanently
             </Button>
           </DialogFooter>
@@ -600,8 +576,8 @@ export function WorktreePanel({
 
       {/* Resize handle */}
       <div
-        className={`absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-blue-500 ${
-          isResizing ? 'bg-blue-500' : 'bg-transparent'
+        className={`absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-ring ${
+          isResizing ? 'bg-ring' : 'bg-transparent'
         } transition-colors`}
         onMouseDown={handleResizeMouseDown}
         title="Drag to resize"

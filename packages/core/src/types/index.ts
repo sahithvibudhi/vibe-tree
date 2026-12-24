@@ -1,6 +1,8 @@
 export * from './agent';
+export * from './agent-report';
 export * from './filesystem';
 export * from './settings';
+export * from './task';
 
 export interface Worktree {
   path: string;
@@ -79,3 +81,4 @@ export interface ProjectValidationResult {
   valid: boolean;
   error?: string;
 }
+export * from './handoff';

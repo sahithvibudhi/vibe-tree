@@ -23,7 +23,13 @@ interface GitDiffViewProps {
   onClose: () => void;
 }
 
-export function GitDiffView({ worktreePath, theme = 'light', maximized, onToggleMaximize, onClose }: GitDiffViewProps) {
+export function GitDiffView({
+  worktreePath,
+  theme = 'light',
+  maximized,
+  onToggleMaximize,
+  onClose
+}: GitDiffViewProps) {
   const [files, setFiles] = useState<GitFile[]>([]);
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [diffText, setDiffText] = useState<string>('');
@@ -43,7 +49,7 @@ export function GitDiffView({ worktreePath, theme = 'light', maximized, onToggle
     const sessionId = terminalSessions.get(worktreePath);
     if (!note.trim() || !adapter || !selectedFile) return;
     if (!sessionId) {
-      addToast('Open this worktree\'s terminal first, then send the note', 'error');
+      addToast("Open this worktree's terminal first, then send the note", 'error');
       return;
     }
     try {
@@ -165,10 +171,7 @@ export function GitDiffView({ worktreePath, theme = 'light', maximized, onToggle
     <div className="flex-1 flex flex-col h-full">
       {/* Drawer header: identity, staged toggle, and pane controls */}
       <div className="h-9 px-3 border-b flex items-center justify-between gap-2 flex-shrink-0 bg-background">
-        <h3
-          className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate"
-          title={worktreePath}
-        >
+        <h3 className="text-xs font-semibold text-muted-foreground truncate" title={worktreePath}>
           Changes
           <span className="ml-1.5 font-normal">{filteredFiles.length}</span>
         </h3>
@@ -210,7 +213,11 @@ export function GitDiffView({ worktreePath, theme = 'light', maximized, onToggle
             aria-label={maximized ? 'Restore drawer' : 'Maximize changes'}
             data-testid="changes-maximize"
           >
-            {maximized ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            {maximized ? (
+              <Minimize2 className="h-3.5 w-3.5" />
+            ) : (
+              <Maximize2 className="h-3.5 w-3.5" />
+            )}
           </button>
           <button
             onClick={onClose}

@@ -1,9 +1,9 @@
 import type { AgentState } from '@vibetree/core';
 
 const STYLES: Record<AgentState, { dot: string; label: string }> = {
-  working: { dot: 'bg-foreground animate-pulse', label: 'Agent working' },
-  'needs-input': { dot: 'bg-yellow-500', label: 'Agent needs input' },
-  done: { dot: 'bg-green-500', label: 'Agent done' },
+  working: { dot: 'bg-working animate-pulse', label: 'Agent working' },
+  'needs-input': { dot: 'bg-attention', label: 'Agent needs input' },
+  done: { dot: 'bg-working', label: 'Agent done' },
   idle: { dot: 'bg-muted-foreground/50', label: 'Session idle' }
 };
 

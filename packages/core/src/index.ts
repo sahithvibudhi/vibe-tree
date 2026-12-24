@@ -21,6 +21,8 @@ export * from './utils/process';
 export * from './utils/worktree-hooks';
 export * from './utils/agent-activity';
 export * from './utils/agent-states';
+export * from './utils/worktree-list';
+export * from './utils/tasks';
 export * from './utils/project-config';
 
 // Version info

@@ -28,7 +28,7 @@ export function ProjectSelector({ onSelectProject }: ProjectSelectorProps) {
     <div className="flex-1 flex items-center justify-center">
       <div className="text-center space-y-6 max-w-md px-6">
         <div className="space-y-2">
-          <h2 className="text-3xl font-bold">Open a project</h2>
+          <h2 className="text-title">Open a project</h2>
           <p className="text-muted-foreground">
             Choose a git repository to start. VibeTree gives every task its own worktree with a
             persistent terminal, so you can run Claude Code, Codex, Aider, or any CLI in parallel.
@@ -41,9 +41,7 @@ export function ProjectSelector({ onSelectProject }: ProjectSelectorProps) {
 
         {recentProjects.length > 0 && (
           <div className="space-y-2 text-left">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide text-center">
-              Recent projects
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">Recent projects</p>
             <div className="space-y-1">
               {recentProjects.slice(0, 5).map((project) => (
                 <button

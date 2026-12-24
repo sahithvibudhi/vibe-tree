@@ -3,7 +3,16 @@ import { Terminal } from '@vibetree/ui';
 import { AgentActivityMonitor } from '@vibetree/core';
 import { useAppStore } from '../store';
 import { useWebSocket } from '../hooks/useWebSocket';
-import { ChevronLeft, Maximize2, Minimize2, Columns2, X, Play, Globe, GitCompareArrows } from 'lucide-react';
+import {
+  ChevronLeft,
+  Maximize2,
+  Minimize2,
+  Columns2,
+  X,
+  Play,
+  Globe,
+  GitCompareArrows
+} from 'lucide-react';
 import type { Terminal as XTerm } from '@xterm/xterm';
 import type { ViewTab } from './ViewSwitch';
 import { playDing } from '../services/sound';
@@ -534,7 +543,9 @@ export function TerminalView({ worktreePath, viewTab, onViewTabChange }: Termina
   if (!selectedWorktree) return null;
 
   return (
-    <div className={`flex flex-col w-full h-full ${isFullscreen ? 'fixed inset-0 z-50 bg-background' : ''}`}>
+    <div
+      className={`flex flex-col w-full h-full ${isFullscreen ? 'fixed inset-0 z-50 bg-background' : ''}`}
+    >
       {/* Single toolbar: view switch, worktree identity, terminal actions */}
       <div className="h-9 px-3 border-b flex items-center justify-between gap-2 flex-shrink-0 bg-background">
         <div className="flex items-center gap-2 min-w-0">
@@ -599,7 +610,7 @@ export function TerminalView({ worktreePath, viewTab, onViewTabChange }: Termina
               <Globe className="h-3.5 w-3.5" />
               {viewTab !== 'preview' && detectedPreviewUrls[selectedWorktree] && (
                 <span
-                  className="absolute top-0 right-0.5 w-1.5 h-1.5 rounded-full bg-green-500"
+                  className="absolute top-0 right-0.5 w-1.5 h-1.5 rounded-full bg-working"
                   data-testid="preview-url-detected"
                 />
               )}
@@ -632,7 +643,9 @@ export function TerminalView({ worktreePath, viewTab, onViewTabChange }: Termina
       </div>
 
       {/* Terminal Container */}
-      <div className={`flex-1 min-h-0 overflow-hidden flex ${isSplit ? 'flex-row' : ''} bg-background`}>
+      <div
+        className={`flex-1 min-h-0 overflow-hidden flex ${isSplit ? 'flex-row' : ''} bg-background`}
+      >
         <div className={`${isSplit ? 'w-1/2 border-r' : 'w-full'} h-full`}>
           {sessionId && (
             <Terminal

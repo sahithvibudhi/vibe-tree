@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron';
+import { app, ipcMain } from 'electron';
 import crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -46,6 +46,8 @@ class EmbeddedServer {
         staticToken: this.token
       },
       spawn: pty.spawn as unknown as (shell: string, args: string[], options: unknown) => IPty,
+      homeDir: os.homedir(),
+      dataDir: app.getPath('userData'),
       getShellSettings: () => ({
         setLocaleVariables: terminalSettingsManager.getSettings().setLocaleVariables
       }),

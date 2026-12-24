@@ -152,7 +152,7 @@ test.describe('Worktree Scheduler Indicator Test', () => {
     await expect(page.locator('text=Schedule Terminal Command')).not.toBeVisible({ timeout: 3000 });
 
     // Verify the scheduler button in terminal header shows it's running
-    await expect(schedulerButton).toHaveClass(/text-blue-500/, { timeout: 2000 });
+    await expect(schedulerButton).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 });
 
     // NOW CHECK: The worktree button should have a clock icon
 
@@ -188,8 +188,7 @@ test.describe('Worktree Scheduler Indicator Test', () => {
     await expect(clockIconAfterStop).toHaveCount(0, { timeout: 5000 });
 
     // Verify scheduler button no longer shows running state
-    const buttonClass = await schedulerButton.getAttribute('class');
-    expect(buttonClass).not.toContain('text-blue-500');
+    await expect(schedulerButton).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('should handle scheduler indicator with multiple worktrees', async () => {

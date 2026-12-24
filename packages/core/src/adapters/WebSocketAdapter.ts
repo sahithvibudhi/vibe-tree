@@ -1,6 +1,15 @@
 import { BaseAdapter } from './CommunicationAdapter';
 import type {
+  AgentAnswer,
+  AgentConnection,
+  AgentKind,
+  AgentSession,
   AgentStates,
+  Handoff,
+  KnownAgent,
+  NewTask,
+  Task,
+  TaskUpdate,
   Worktree,
   GitStatus,
   ShellStartResult,
@@ -195,6 +204,72 @@ export class WebSocketAdapter extends BaseAdapter {
 
   onAgentStatesChanged(callback: (states: AgentStates) => void): () => void {
     return this.addEventListener('shell:agent-states-changed', callback);
+  }
+
+  async listAgentSessions(): Promise<AgentSession[]> {
+    return this.sendMessage('agent:list-sessions', {});
+  }
+
+  onAgentSessionsChanged(callback: (sessions: AgentSession[]) => void): () => void {
+    return this.addEventListener('agent:sessions-changed', callback);
+  }
+
+  /** Resolves with success: false when the request was already answered elsewhere */
+  async answerAgentRequest(requestId: string, answer: AgentAnswer): Promise<{ success: boolean }> {
+    return this.sendMessage('agent:answer', { requestId, answer });
+  }
+
+  async listHandoffs(): Promise<Handoff[]> {
+    return this.sendMessage('agent:list-handoffs', {});
+  }
+
+  onHandoffsChanged(callback: (handoffs: Handoff[]) => void): () => void {
+    return this.addEventListener('agent:handoffs-changed', callback);
+  }
+
+  /** Resolves with success: false when it was already dismissed */
+  async dismissHandoff(id: string): Promise<{ success: boolean }> {
+    return this.sendMessage('agent:dismiss-handoff', { id });
+  }
+
+  async listAgentConnections(): Promise<AgentConnection[]> {
+    return this.sendMessage('agent:list-connections', {});
+  }
+
+  async setAgentConnected(agent: AgentKind, connected: boolean): Promise<AgentConnection> {
+    return this.sendMessage('agent:set-connected', { agent, connected });
+  }
+
+  async listTasks(): Promise<Task[]> {
+    return this.sendMessage('task:list', {});
+  }
+
+  onTasksChanged(callback: (tasks: Task[]) => void): () => void {
+    return this.addEventListener('task:changed', callback);
+  }
+
+  async createTask(task: NewTask): Promise<Task> {
+    return this.sendMessage('task:create', task);
+  }
+
+  async startTask(id: string): Promise<Task> {
+    return this.sendMessage('task:start', { id });
+  }
+
+  async sendToTask(id: string, message: string): Promise<Task> {
+    return this.sendMessage('task:send', { id, message });
+  }
+
+  async updateTask(id: string, changes: TaskUpdate): Promise<Task> {
+    return this.sendMessage('task:update', { id, changes });
+  }
+
+  async removeTask(id: string): Promise<{ success: boolean }> {
+    return this.sendMessage('task:remove', { id });
+  }
+
+  async listAgents(): Promise<KnownAgent[]> {
+    return this.sendMessage('agent:list', {});
   }
 
   async listWorktrees(projectPath: string): Promise<Worktree[]> {

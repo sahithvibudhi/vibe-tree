@@ -1,0 +1,82 @@
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('./fonts/InstrumentSans.woff2') format('woff2');
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/JetBrainsMono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: block;
+}
+
+:root {
+  --background: 90 25% 98.4%;
+  --foreground: 147.3 20% 10.8%;
+  --chrome: 102.9 14.3% 90.4%;
+  --sidebar: 96 17.2% 94.3%;
+  --card: 0 0% 100%;
+  --card-foreground: 147.3 20% 10.8%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 147.3 20% 10.8%;
+  --primary: 154 34.9% 16.9%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 102.9 16.3% 91.6%;
+  --secondary-foreground: 147.3 20% 10.8%;
+  --muted: 102.9 16.3% 91.6%;
+  --muted-foreground: 133.8 7% 36.3%;
+  --accent: 109.1 15.9% 86.5%;
+  --accent-foreground: 147.3 20% 10.8%;
+  --destructive: 3.2 71.3% 41%;
+  --destructive-foreground: 0 0% 100%;
+  --attention: 22.5 90.9% 34.5%;
+  --working: 152.7 62.5% 26.5%;
+  --border: 112.5 11.4% 86.3%;
+  --input: 115 10.2% 76.9%;
+  --ring: 152.7 62.5% 26.5%;
+  --radius: 0.5rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: 150 16.7% 7.1%;
+  --foreground: 130 15% 92.2%;
+  --chrome: 156 16.1% 12.2%;
+  --sidebar: 150 16.7% 9.4%;
+  --card: 146.7 15.3% 11.6%;
+  --card-foreground: 130 15% 92.2%;
+  --popover: 146.7 15.3% 11.6%;
+  --popover-foreground: 130 15% 92.2%;
+  --primary: 130 15% 92.2%;
+  --primary-foreground: 150 16.7% 7.1%;
+  --secondary: 150 15% 15.7%;
+  --secondary-foreground: 130 15% 92.2%;
+  --muted: 150 15% 15.7%;
+  --muted-foreground: 145.7 7.4% 63.1%;
+  --accent: 150 15.6% 17.6%;
+  --accent-foreground: 130 15% 92.2%;
+  --destructive: 9.1 100% 72.9%;
+  --destructive-foreground: 150 16.7% 7.1%;
+  --attention: 24.9 100% 72.5%;
+  --working: 148.5 55.7% 63.7%;
+  --border: 150 13.3% 17.6%;
+  --input: 146.2 12.1% 25.9%;
+  --ring: 148.5 55.7% 63.7%;
+  color-scheme: dark;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family:
+    'Instrument Sans',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+}

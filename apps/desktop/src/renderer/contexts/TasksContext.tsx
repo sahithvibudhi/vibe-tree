@@ -1,0 +1,117 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import type {
+  AgentConnection,
+  AgentSession,
+  AgentStates,
+  Handoff,
+  KnownAgent,
+  RecentProject,
+  Task
+} from '@vibetree/core';
+import { viewTasks, type TaskProject, type TasksActions, type TasksData } from '@vibetree/ui';
+import { useLive } from '../hooks/useLive';
+import { backend } from '../services/backend';
+import { useProjects } from './ProjectContext';
+
+interface TasksContextType {
+  data: TasksData;
+  actions: Omit<TasksActions, 'openTerminal'>;
+  /** Tasks waiting for the user */
+  needsYou: number;
+}
+
+const TasksContext = createContext<TasksContextType | null>(null);
+
+export function useTasks(): TasksContextType {
+  const context = useContext(TasksContext);
+  if (!context) throw new Error('useTasks must be used within TasksProvider');
+  return context;
+}
+
+const NO_TASKS: Task[] = [];
+const NO_STATES: AgentStates = {};
+const NO_SESSIONS: AgentSession[] = [];
+const NO_HANDOFFS: Handoff[] = [];
+
+const TASKS = { load: backend.tasks.list, subscribe: backend.tasks.onChanged };
+const STATES = { load: backend.agents.getStates, subscribe: backend.agents.onStatesChanged };
+const SESSIONS = {
+  load: backend.agents.listSessions,
+  subscribe: backend.agents.onSessionsChanged
+};
+const HANDOFFS = {
+  load: backend.agents.listHandoffs,
+  subscribe: backend.agents.onHandoffsChanged
+};
+
+export function TasksProvider({ children }: { children: ReactNode }) {
+  const { projects: openProjects } = useProjects();
+  const tasks = useLive(TASKS, NO_TASKS);
+  const states = useLive(STATES, NO_STATES);
+  const sessions = useLive(SESSIONS, NO_SESSIONS);
+  const handoffs = useLive(HANDOFFS, NO_HANDOFFS);
+  const [agents, setAgents] = useState<KnownAgent[]>([]);
+  const [connections, setConnections] = useState<AgentConnection[]>([]);
+  const [recentProjects, setRecentProjects] = useState<RecentProject[]>([]);
+
+  const loadConnections = useCallback(
+    async () => setConnections(await backend.agents.listConnections()),
+    []
+  );
+
+  useEffect(() => {
+    const report = (error: unknown) => console.error('Could not load agents:', error);
+    backend.agents.list().then(setAgents).catch(report);
+    loadConnections().catch(report);
+  }, [loadConnections]);
+
+  useEffect(() => {
+    window.electronAPI.recentProjects
+      .get()
+      .then(setRecentProjects)
+      .catch(() => setRecentProjects([]));
+  }, [openProjects.length]);
+
+  const projects = useMemo<TaskProject[]>(() => {
+    const byPath = new Map(
+      [...openProjects, ...recentProjects].map(({ path, name }) => [path, { path, name }])
+    );
+    return [...byPath.values()];
+  }, [openProjects, recentProjects]);
+
+  const data = useMemo<TasksData>(
+    () => ({ tasks, projects, agents, connections, states, sessions, handoffs }),
+    [tasks, projects, agents, connections, states, sessions, handoffs]
+  );
+
+  const actions = useMemo<TasksContextType['actions']>(
+    () => ({
+      create: async (newTasks) => {
+        const created: Task[] = [];
+        for (const task of newTasks) created.push(await backend.tasks.create(task));
+        return created;
+      },
+      start: backend.tasks.start,
+      send: backend.tasks.send,
+      update: backend.tasks.update,
+      remove: backend.tasks.remove,
+      answer: backend.agents.answer,
+      dismissHandoff: backend.agents.dismissHandoff,
+      connectAgent: async (agent) => {
+        await backend.agents.setConnected(agent, true);
+        await loadConnections();
+      },
+      openUrl: (url) => void window.electronAPI.shell.openExternal(url)
+    }),
+    [loadConnections]
+  );
+
+  const needsYou = useMemo(
+    () => viewTasks(data).filter(({ group }) => group === 'needs-you').length,
+    [data]
+  );
+
+  const value = useMemo(() => ({ data, actions, needsYou }), [data, actions, needsYou]);
+  return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;
+}

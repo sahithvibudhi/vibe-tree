@@ -1,0 +1,78 @@
+import type { AgentState } from './agent';
+
+/** Agents VibeTree knows how to receive reports from */
+export type AgentKind = 'claude' | 'codex' | 'opencode' | 'pi';
+
+export interface TokenUsage {
+  input: number;
+  output: number;
+  cacheRead: number;
+  cacheWrite: number;
+}
+
+export interface AgentQuestionOption {
+  label: string;
+  description?: string;
+}
+
+export interface AgentQuestion {
+  question: string;
+  header?: string;
+  multiSelect: boolean;
+  options: AgentQuestionOption[];
+}
+
+interface AgentRequestBase {
+  id: string;
+  createdAt: number;
+}
+
+export interface AgentApprovalRequest extends AgentRequestBase {
+  kind: 'approval';
+  tool: string;
+  /** The command, file or plan the agent wants approved */
+  summary: string;
+}
+
+export interface AgentQuestionRequest extends AgentRequestBase {
+  kind: 'question';
+  questions: AgentQuestion[];
+}
+
+/** Something an agent is blocked on until the user responds */
+export type AgentRequest = AgentApprovalRequest | AgentQuestionRequest;
+
+export type AgentAnswer =
+  | { behavior: 'allow' }
+  | { behavior: 'deny'; message?: string }
+  /** Keyed by question text. Join the labels with ", " for a multi-select question */
+  | { behavior: 'answer'; answers: Record<string, string> }
+  /** Closes the request here and leaves it to the agent's own prompt */
+  | { behavior: 'ask-in-terminal' };
+
+export interface AgentSession {
+  id: string;
+  agent: AgentKind;
+  /** Set when the agent runs in a VibeTree terminal */
+  terminalId?: string;
+  cwd: string;
+  /** Root of the worktree that contains cwd, or cwd itself outside a repository */
+  worktreePath: string;
+  state: AgentState;
+  /** Timestamps are epoch milliseconds */
+  startedAt: number;
+  updatedAt: number;
+  lastPrompt?: string;
+  /** What the agent says it is working on */
+  headline?: string;
+  lastMessage?: string;
+  usage?: TokenUsage;
+  requests: AgentRequest[];
+}
+
+export interface AgentConnection {
+  agent: AgentKind;
+  connected: boolean;
+  /** File that connecting the agent changes */
+  configPath: string;
+}

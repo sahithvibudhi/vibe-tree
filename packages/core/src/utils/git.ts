@@ -132,6 +132,11 @@ export async function getGitDiffStaged(worktreePath: string, filePath?: string):
   return executeGitCommand(args, worktreePath);
 }
 
+/** Worktrees sit next to the project, named after it and their branch */
+export function worktreePathFor(projectPath: string, branchName: string): string {
+  return path.join(projectPath, '..', `${path.basename(projectPath)}-${branchName}`);
+}
+
 /**
  * Create a new git worktree with a new branch
  * @param projectPath - Path to the main git repository
@@ -143,7 +148,7 @@ export async function addWorktree(
   requestedBranch: string
 ): Promise<WorktreeAddResult> {
   const branchName = requestedBranch.trim();
-  const worktreePath = path.join(projectPath, '..', `${path.basename(projectPath)}-${branchName}`);
+  const worktreePath = worktreePathFor(projectPath, branchName);
 
   await executeGitCommand(['worktree', 'add', '-b', branchName, worktreePath], projectPath);
 
