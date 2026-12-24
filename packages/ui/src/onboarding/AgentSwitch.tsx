@@ -1,4 +1,5 @@
 import React from 'react';
+import { SwitchTrack } from '../controls/Switch';
 import { row } from './styles';
 
 interface AgentSwitchProps {
@@ -16,13 +17,6 @@ export const AgentSwitch: React.FC<AgentSwitchProps> = ({ name, detail, on, onTo
         <span className="block truncate font-mono text-[11px] text-muted-foreground">{detail}</span>
       )}
     </span>
-    <span
-      aria-hidden="true"
-      className={`h-5 w-[34px] flex-none rounded-full p-0.5 transition-colors ${on ? 'bg-working' : 'bg-input'}`}
-    >
-      <span
-        className={`block h-4 w-4 rounded-full bg-card transition-transform duration-200 ease-spring motion-reduce:transition-none ${on ? 'translate-x-3.5' : ''}`}
-      />
-    </span>
+    <SwitchTrack on={on} />
   </button>
 );
