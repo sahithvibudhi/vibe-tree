@@ -56,4 +56,16 @@ describe('AgentStateTracker', () => {
     tracker.handleOutput('missing', 'send');
     expect(tracker.getStates()).toEqual({});
   });
+
+  it('prefers what the agent reports until it stops reporting', () => {
+    const { tracker, stateOf } = trackerWithSession();
+    tracker.setReported(new Map([['s1', 'working']]));
+    tracker.handleOutput('s1', 'Do you want to proceed?\n');
+    expect(stateOf()).toBe('working');
+
+    tracker.setReported(new Map());
+    expect(stateOf()).toBe('idle');
+    tracker.handleInput('s1', 'go\r');
+    expect(stateOf()).toBe('working');
+  });
 });

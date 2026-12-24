@@ -10,6 +10,7 @@ import {
 } from '@vibetree/core';
 import { ShellManager } from '../services/ShellManager';
 import { AgentStateTracker } from '../services/AgentStateTracker';
+import { AgentReporting } from '../agents/AgentReporting';
 import { AuthService } from '../auth/AuthService';
 import type { ServerConfig } from '../config';
 
@@ -24,6 +25,7 @@ interface Services {
   config: ServerConfig;
   hooks?: SessionHooks;
   agentStateTracker: AgentStateTracker;
+  agentReporting: AgentReporting;
 }
 
 interface WSMessage {
@@ -33,7 +35,7 @@ interface WSMessage {
 }
 
 export function setupWebSocketHandlers(wss: WebSocketServer, services: Services) {
-  const { shellManager, authService, config, hooks, agentStateTracker } = services;
+  const { shellManager, authService, config, hooks, agentStateTracker, agentReporting } = services;
 
   function broadcastSessionsChanged() {
     const message = JSON.stringify({
@@ -64,6 +66,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
     shellManager.addExitListener(sessionId, 'server:lifecycle', () => {
       hooks?.onSessionExited?.(sessionId);
       agentStateTracker.unregister(sessionId);
+      agentReporting.sessions.removeTerminal(sessionId);
       broadcastSessionsChanged();
     });
   }
@@ -155,6 +158,12 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
         }
       }
     }
+
+    const stopAgentUpdates = agentReporting.sessions.onChange((sessions) => {
+      if (authenticated && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'agent:sessions-changed', payload: sessions }));
+      }
+    });
 
     function attachSessionForwarding(sessionId: string) {
       attachedSessions.add(sessionId);
@@ -279,6 +288,41 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
 
           case 'shell:get-agent-states': {
             respond('shell:get-agent-states:response', agentStateTracker.getStates());
+            break;
+          }
+
+          case 'agent:list-sessions': {
+            respond('agent:list-sessions:response', agentReporting.sessions.list());
+            break;
+          }
+
+          case 'agent:answer': {
+            const { requestId, answer } = message.payload;
+            respond('agent:answer:response', {
+              success: agentReporting.sessions.answer(requestId, answer)
+            });
+            break;
+          }
+
+          case 'agent:list-connections': {
+            try {
+              respond('agent:list-connections:response', await agentReporting.listConnections());
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'agent:set-connected': {
+            try {
+              const { agent, connected } = message.payload;
+              respond(
+                'agent:set-connected:response',
+                await agentReporting.setConnected(agent, connected)
+              );
+            } catch (error) {
+              respondError(error);
+            }
             break;
           }
 
@@ -426,6 +470,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
         authenticated,
         deviceId
       });
+      stopAgentUpdates();
       // Detach this connection's listeners but keep sessions alive so a
       // page reload or network blip does not kill running terminals.
       // Idle sessions are reaped separately by the session manager.

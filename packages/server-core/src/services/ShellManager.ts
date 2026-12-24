@@ -17,7 +17,8 @@ export class ShellManager {
 
   constructor(
     private spawn: PtySpawn,
-    private getShellSettings?: () => ShellSettings
+    private getShellSettings?: () => ShellSettings,
+    private getSessionEnv?: (sessionId: string) => Record<string, string>
   ) {}
 
   async startShell(
@@ -35,7 +36,8 @@ export class ShellManager {
       this.spawn,
       forceNew,
       terminalId,
-      settings.setLocaleVariables ?? true
+      settings.setLocaleVariables ?? true,
+      this.getSessionEnv
     );
   }
 
