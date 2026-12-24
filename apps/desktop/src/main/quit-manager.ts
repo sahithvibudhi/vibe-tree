@@ -8,6 +8,7 @@ export interface QuitManagerOptions {
 
 export class QuitManager {
   private isQuitting = false;
+  private readyToQuit = false;
   public options: QuitManagerOptions;
 
   constructor(options: QuitManagerOptions = {}) {
@@ -23,21 +24,11 @@ export class QuitManager {
   initialize(mainWindow: BrowserWindow | null) {
     // Handle window close event
     if (mainWindow) {
-      mainWindow.on('close', (event) => {
-        if (!this.isQuitting && this.options.enableDialog) {
-          event.preventDefault();
-          this.showQuitConfirmation(mainWindow);
-        }
-      });
+      mainWindow.on('close', (event) => this.holdQuit(event, mainWindow));
     }
 
     // Handle before-quit event
-    app.on('before-quit', (event) => {
-      if (!this.isQuitting && this.options.enableDialog) {
-        event.preventDefault();
-        this.showQuitConfirmation(mainWindow);
-      }
-    });
+    app.on('before-quit', (event) => this.holdQuit(event, mainWindow));
 
     // Handle window-all-closed event
     app.on('window-all-closed', () => {
@@ -49,6 +40,19 @@ export class QuitManager {
         }
       }
     });
+  }
+
+  /**
+   * Keeps the app open until onQuitConfirmed settles. Electron must not tear
+   * down while a terminal is alive: node-pty aborts the process when a shell
+   * exits after the runtime has started closing.
+   */
+  private holdQuit(event: { preventDefault: () => void }, mainWindow: BrowserWindow | null) {
+    if (this.readyToQuit) return;
+    event.preventDefault();
+    if (!this.isQuitting) {
+      this.showQuitConfirmation(mainWindow);
+    }
   }
 
   /**
@@ -88,10 +92,14 @@ export class QuitManager {
    * Confirm quit and exit the application
    */
   async confirmQuit() {
+    if (this.isQuitting) return;
     this.isQuitting = true;
-    if (this.options.onQuitConfirmed) {
-      await this.options.onQuitConfirmed();
+    try {
+      await this.options.onQuitConfirmed?.();
+    } catch (error) {
+      console.error('Cleanup before quitting failed:', error);
     }
+    this.readyToQuit = true;
     app.quit();
   }
 

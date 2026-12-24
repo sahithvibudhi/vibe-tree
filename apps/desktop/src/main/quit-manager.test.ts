@@ -119,6 +119,57 @@ describe('QuitManager', () => {
     });
   });
 
+  describe('quitting while cleanup is running', () => {
+    const quitEvent = () => ({ preventDefault: vi.fn() });
+
+    function initialize() {
+      const mockWindow = { on: vi.fn(), isDestroyed: vi.fn(() => false) };
+      quitManager.initialize(mockWindow as unknown as BrowserWindow);
+      const handler = (calls: unknown[][], name: string) =>
+        calls.find(([event]) => event === name)![1] as (
+          event: ReturnType<typeof quitEvent>
+        ) => void;
+      return {
+        beforeQuit: handler(vi.mocked(app.on).mock.calls, 'before-quit'),
+        closeWindow: handler(mockWindow.on.mock.calls, 'close')
+      };
+    }
+
+    it.each([true, false])('holds every quit until cleanup ends (dialog: %s)', async (dialogOn) => {
+      vi.mocked(dialog.showMessageBoxSync).mockReturnValue(1);
+      quitManager.setDialogEnabled(dialogOn);
+      let finishCleanup = () => {};
+      onQuitConfirmed.mockReturnValue(new Promise<void>((resolve) => (finishCleanup = resolve)));
+      const { beforeQuit, closeWindow } = initialize();
+
+      const during = [quitEvent(), quitEvent(), quitEvent()];
+      beforeQuit(during[0]);
+      beforeQuit(during[1]);
+      closeWindow(during[2]);
+
+      during.forEach((event) => expect(event.preventDefault).toHaveBeenCalled());
+      expect(onQuitConfirmed).toHaveBeenCalledTimes(1);
+      expect(dialog.showMessageBoxSync).toHaveBeenCalledTimes(dialogOn ? 1 : 0);
+      expect(app.quit).not.toHaveBeenCalled();
+
+      finishCleanup();
+      await vi.waitFor(() => expect(app.quit).toHaveBeenCalledTimes(1));
+
+      const after = quitEvent();
+      beforeQuit(after);
+      closeWindow(after);
+      expect(after.preventDefault).not.toHaveBeenCalled();
+    });
+
+    it('still quits when cleanup fails', async () => {
+      onQuitConfirmed.mockRejectedValue(new Error('server would not close'));
+
+      await quitManager.confirmQuit();
+
+      expect(app.quit).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('cancelQuit', () => {
     it('should set isQuitting to false and call onQuitCancelled', () => {
       quitManager.cancelQuit();
