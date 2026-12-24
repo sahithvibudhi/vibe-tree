@@ -11,6 +11,7 @@ import {
   type TaskGroup,
   type TaskStatus
 } from '@vibetree/core';
+import { firstMarkdownLine } from '../markdown/firstLine';
 import type { TaskProject, TasksData } from './types';
 
 export const GROUP_NAMES: Record<TaskGroup, string> = {
@@ -54,6 +55,7 @@ function requestSummary({ requests }: AgentSession): string | undefined {
   const [request] = requests;
   if (!request) return undefined;
   if (request.kind === 'question') return request.questions[0]?.question;
+  if (request.isPlan) return `Plan: ${firstMarkdownLine(request.summary) ?? ''}`;
   return `Asks to use ${request.tool}: ${firstLine(request.summary) ?? ''}`;
 }
 
@@ -75,10 +77,14 @@ function summarize(
     case 'needs-input':
       return (session && requestSummary(session)) ?? `${name} is waiting in its terminal`;
     case 'working':
-      return handoffSummary(handoffs) ?? firstLine(session?.headline) ?? `${name} is working`;
+      return (
+        handoffSummary(handoffs) ?? firstMarkdownLine(session?.headline) ?? `${name} is working`
+      );
     case 'finished':
       return (
-        handoffSummary(handoffs) ?? firstLine(session?.lastMessage) ?? `${name} finished its turn`
+        handoffSummary(handoffs) ??
+        firstMarkdownLine(session?.lastMessage) ??
+        `${name} finished its turn`
       );
     case 'paused':
       return handoffSummary(handoffs) ?? `${name} is not running`;

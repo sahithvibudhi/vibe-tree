@@ -24,7 +24,12 @@ await build({
     '@xterm/addon-web-links',
     'clsx',
     'lucide-react',
-    '@git-diff-view/react'
+    '@git-diff-view/react',
+    'mdast-util-from-markdown',
+    'mdast-util-to-string',
+    'react-markdown',
+    'remark-breaks',
+    'remark-gfm'
   ],
   sourcemap: true
 });
@@ -48,7 +53,12 @@ await build({
     '@xterm/addon-web-links',
     'clsx',
     'lucide-react',
-    '@git-diff-view/react'
+    '@git-diff-view/react',
+    'mdast-util-from-markdown',
+    'mdast-util-to-string',
+    'react-markdown',
+    'remark-breaks',
+    'remark-gfm'
   ],
   sourcemap: true
 });
