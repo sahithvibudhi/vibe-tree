@@ -1,3 +1,4 @@
+import type { Theme } from '@vibetree/core';
 import type {
   AppSettings,
   IDE,
@@ -25,8 +26,9 @@ export interface ElectronAPI {
     open: (ideName: string, worktreePath: string) => Promise<{ success: boolean; error?: string }>;
   };
   theme: {
-    get: () => Promise<'light' | 'dark'>;
-    onChange: (callback: (theme: 'light' | 'dark') => void) => () => void;
+    get: () => Promise<Theme>;
+    setTitleBar: (theme: Theme) => Promise<void>;
+    onChange: (callback: (theme: Theme) => void) => () => void;
   };
   dialog: {
     selectDirectory: () => Promise<string | undefined>;

@@ -6,6 +6,8 @@ import { schedulerHistoryManager } from './scheduler-history';
 import { notificationSettingsManager } from './notification-settings';
 import { notificationManager } from './notification-manager';
 import { createMenu } from './menu';
+import { setTitleBarTheme } from './title-bar';
+import type { Theme } from '@vibetree/core';
 import fs from 'fs';
 import { execSync } from 'child_process';
 import * as os from 'os';
@@ -15,6 +17,10 @@ export function registerIpcHandlers(mainWindow: BrowserWindow | null) {
   // Theme handling
   ipcMain.handle('theme:get', () => {
     return nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+  });
+
+  ipcMain.handle('theme:set-title-bar', (_, theme: Theme) => {
+    setTitleBarTheme(mainWindow, theme);
   });
 
   nativeTheme.on('updated', () => {

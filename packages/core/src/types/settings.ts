@@ -48,3 +48,5 @@ export interface SchedulerHistoryEntry {
   repeat: boolean;
   timestamp: number;
 }
+
+export type Theme = 'light' | 'dark';

@@ -10,6 +10,7 @@ import './ide-detector';
 import { registerIpcHandlers } from './ipc-handlers';
 import { createMenu } from './menu';
 import { quitManager } from './quit-manager';
+import { titleBarOptions } from './title-bar';
 
 // Menus, dock, and notifications should say VibeTree even in dev runs,
 // where the default name would be Electron. The macOS menu bar app name
@@ -28,18 +29,7 @@ function createWindow() {
     height: 800,
     minWidth: 800,
     minHeight: 600,
-    // One unified titlebar drawn by the renderer; native window controls
-    // overlay it on Windows/Linux, traffic lights inset into it on macOS
-    ...(process.platform === 'darwin'
-      ? { titleBarStyle: 'hiddenInset' as const }
-      : {
-          titleBarStyle: 'hidden' as const,
-          titleBarOverlay: {
-            color: nativeTheme.shouldUseDarkColors ? '#1a2420' : '#e5eae3',
-            symbolColor: nativeTheme.shouldUseDarkColors ? '#e8eee9' : '#16211b',
-            height: 41
-          }
-        }),
+    ...titleBarOptions(nativeTheme.shouldUseDarkColors ? 'dark' : 'light'),
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f1512' : '#fbfcfa',
     icon: path.join(__dirname, '../../assets/icons/VibeTree.png'),
     title: windowTitle,

@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
+import type { Theme } from '@vibetree/core';
 
 /**
  * Native-only bridge. Shell and git traffic goes over WebSocket to the
@@ -23,8 +24,9 @@ const api = {
   },
   theme: {
     get: () => ipcRenderer.invoke('theme:get'),
-    onChange: (callback: (theme: 'light' | 'dark') => void) => {
-      const listener = (_: unknown, theme: 'light' | 'dark') => callback(theme);
+    setTitleBar: (theme: Theme) => ipcRenderer.invoke('theme:set-title-bar', theme),
+    onChange: (callback: (theme: Theme) => void) => {
+      const listener = (_: unknown, theme: Theme) => callback(theme);
       ipcRenderer.on('theme:changed', listener);
       return () => ipcRenderer.removeListener('theme:changed', listener);
     }

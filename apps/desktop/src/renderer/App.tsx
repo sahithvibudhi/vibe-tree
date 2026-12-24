@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Theme } from '@vibetree/core';
 import { RollingNumber } from '@vibetree/ui';
 import { TitleBar } from './components/TitleBar';
 import { ProjectSelector } from './components/ProjectSelector';
@@ -23,7 +24,7 @@ import {
 } from './components/ui/dialog';
 
 function AppContent() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<Theme>('light');
   const [projectToClose, setProjectToClose] = useState<{ id: string; name: string } | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -91,7 +92,7 @@ function AppContent() {
 
   useEffect(() => {
     // Get initial theme from localStorage or system
-    const savedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
+    const savedTheme = localStorage.getItem('theme') as Theme | null;
     if (savedTheme) {
       setTheme(savedTheme);
     } else {
@@ -121,6 +122,7 @@ function AppContent() {
     } else {
       document.documentElement.classList.remove('dark');
     }
+    window.electronAPI.theme.setTitleBar(theme);
   }, [theme]);
 
   const handleSelectProject = (path: string) => {
