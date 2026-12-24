@@ -1,5 +1,6 @@
 import net from 'net';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import dotenv from 'dotenv';
 import qrcode from 'qrcode';
@@ -53,7 +54,8 @@ async function startServer() {
   const server = createVibeTreeServer({
     config,
     spawn: pty.spawn as unknown as (shell: string, args: string[], options: unknown) => IPty,
-    staticDir
+    staticDir,
+    homeDir: os.homedir()
   });
 
   const { port } = await server.listen();
