@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   AgentKind,
   AgentRequest,
@@ -91,6 +91,8 @@ const click = (name: string | RegExp) => fireEvent.click(button(name));
 const type = (label: string | RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
+beforeEach(() => localStorage.clear());
+
 describe('adding tasks', () => {
   it('starts one task per line with the chosen project and agent', async () => {
     const { create } = show();
@@ -158,29 +160,78 @@ describe('adding tasks', () => {
 });
 
 describe('the task list', () => {
-  it('groups tasks by what they need', () => {
+  const titles = (project: string) =>
+    within(screen.getByRole('region', { name: project }))
+      .queryAllByRole('button', { name: /^Task/ })
+      .map((row) => row.textContent?.match(/^Task \w+/)?.[0]);
+
+  const inApi = { projectPath: '/code/api' };
+
+  it('lists tasks under their project, what needs the user first', () => {
     show({
       tasks: [
         task('later'),
         started('busy'),
-        started('blocked'),
-        started('ended'),
         started('closed'),
-        started('done', { doneAt: Date.now() })
+        started('ended', { startedAt: 2, createdAt: 2 }),
+        started('blocked', { startedAt: 1, createdAt: 1 }),
+        task('other', inApi),
+        task('gone', { projectPath: '/code/removed' })
       ],
       states: states({ busy: 'working', blocked: 'needs-input', ended: 'done' })
     });
 
-    const rows = (group: string) =>
-      within(screen.getByRole('region', { name: group }))
-        .getAllByRole('button', { name: /^Task/ })
-        .map((row) => row.textContent?.match(/^Task (later|busy|blocked|ended|closed|done)/)?.[1]);
+    expect(titles('web')).toEqual([
+      'Task blocked',
+      'Task ended',
+      'Task busy',
+      'Task closed',
+      'Task later'
+    ]);
+    expect(titles('api')).toEqual(['Task other']);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent?.trim())).toEqual([
+      'web 2 need you',
+      'api',
+      'removed'
+    ]);
+  });
 
-    expect(rows('Needs you').sort()).toEqual(['blocked', 'ended']);
-    expect(rows('Working')).toEqual(['busy']);
-    expect(rows('Paused')).toEqual(['closed']);
-    expect(rows('Later')).toEqual(['later']);
-    expect(rows('Done')).toEqual(['done']);
+  it('says what state each task is in', () => {
+    show({ tasks: [started('a')], states: states({ a: 'needs-input' }) });
+    expect(button(/^Task a Needs you/)).toBeInTheDocument();
+  });
+
+  it('leaves out projects without tasks', () => {
+    show({ tasks: [task('a')] });
+    expect(screen.queryByRole('region', { name: 'api' })).toBeNull();
+  });
+
+  it('folds a project and remembers it', () => {
+    const tasks = [started('a'), task('b', inApi)];
+    const data = { tasks, states: states({ a: 'needs-input' }) };
+    show(data);
+    click('web 1 needs you');
+    expect(titles('web')).toEqual([]);
+    expect(titles('api')).toEqual(['Task b']);
+
+    cleanup();
+    show(data);
+    expect(button('web 1 needs you')).toHaveAttribute('aria-expanded', 'false');
+    expect(titles('web')).toEqual([]);
+  });
+
+  it('keeps the selected task in sight when its project is folded', () => {
+    show({ tasks: [task('a'), task('b')] });
+    click(/^Task a/);
+    click('web');
+    expect(titles('web')).toEqual(['Task a']);
+  });
+
+  it('tucks finished tasks away until asked', () => {
+    show({ tasks: [task('a'), started('old', { doneAt: 1 })] });
+    expect(titles('web')).toEqual(['Task a']);
+    click('1 done');
+    expect(titles('web')).toEqual(['Task a', 'Task old']);
   });
 
   it('starts a saved task from its row', () => {
@@ -378,6 +429,7 @@ describe('following up', () => {
 
   it('removes a finished task', () => {
     const { remove } = show({ tasks: [started('a', { doneAt: 1 })] });
+    click('1 done');
     click(/^Task a/);
     click('Hold to remove');
     expect(remove).toHaveBeenCalledWith('a');
