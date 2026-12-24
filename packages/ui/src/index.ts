@@ -35,7 +35,7 @@ export type { SettingsPane, SettingsScreenProps } from './settings/SettingsScree
 
 export { TasksScreen } from './tasks/TasksScreen';
 export type { TasksScreenProps } from './tasks/TasksScreen';
-export { baseName, groupTasks, viewTasks } from './tasks/describe';
+export { baseName, viewTasks } from './tasks/describe';
 export type { TaskProject, TasksActions, TasksData } from './tasks/types';
 
 export { terminalThemes } from './theme/terminalThemes';

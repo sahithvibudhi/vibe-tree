@@ -48,6 +48,7 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({
     <div className="flex h-full select-none bg-background">
       <TaskList
         views={views}
+        projects={data.projects}
         selectedId={selected?.task.id ?? null}
         now={now}
         onSelect={setSelectedId}

@@ -55,9 +55,9 @@ test.describe('Starting page', () => {
     await page.getByRole('button', { name: 'Start task' }).click();
 
     await expect(page.getByTestId('welcome')).toBeHidden();
-    await expect(
-      page.getByRole('region', { name: 'Needs you' }).getByText('write the docs').first()
-    ).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('button', { name: /^write the docs Needs you/ })).toBeVisible({
+      timeout: 20000
+    });
     const settings = fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8');
     expect(settings).toContain('hooks');
 

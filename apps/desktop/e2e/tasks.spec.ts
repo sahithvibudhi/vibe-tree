@@ -27,10 +27,10 @@ test.describe('Tasks', () => {
     await page.getByRole('button', { name: button }).click();
   };
 
-  const inGroup = (group: string, title: string) =>
+  const row = (title: string, state: string) =>
     page
-      .getByRole('region', { name: group })
-      .getByRole('button', { name: new RegExp(`^${title}`) });
+      .getByRole('region', { name: path.basename(repoPath) })
+      .getByRole('button', { name: new RegExp(`^${title} ${state}`) });
 
   test.beforeEach(async () => {
     ({ repoPath } = createTestGitRepo({ nameSuffix: 'tasks' }));
@@ -74,21 +74,26 @@ test.describe('Tasks', () => {
     await expect(page.locator('button[data-worktree-branch="ask-before-testing"]')).toBeVisible();
 
     await page.getByTestId('tasks-button').click();
-    await inGroup('Needs you', 'ask before testing').click();
+    await row('ask before testing', 'Needs you').click();
     await page.getByRole('button', { name: 'Mark done' }).click();
-    await expect(inGroup('Done', 'ask before testing')).toBeVisible();
+    await expect(row('ask before testing', 'Done')).toBeVisible();
+
+    await page.getByRole('button', { name: 'New task' }).click();
+    await expect(row('ask before testing', 'Done')).toBeHidden();
+    await page.getByRole('button', { name: '1 done' }).click();
+    await expect(row('ask before testing', 'Done')).toBeVisible();
   });
 
   test('keeps tasks for later across a restart', async () => {
     test.setTimeout(90000);
     await addTask('fix the login\nwrite the docs', 'Save for later');
-    await expect(inGroup('Later', 'write the docs')).toBeVisible();
+    await expect(row('write the docs', 'Later')).toBeVisible();
 
     await closeElectronApp(app);
     await launch();
     await page.getByRole('button', { name: 'Start fix the login' }).click();
-    await inGroup('Needs you', 'fix the login').click({ timeout: 20000 });
+    await row('fix the login', 'Needs you').click({ timeout: 20000 });
     await expect(page.locator('main').getByText('Finished: fix the login')).toBeVisible();
-    await expect(inGroup('Later', 'write the docs')).toBeVisible();
+    await expect(row('write the docs', 'Later')).toBeVisible();
   });
 });

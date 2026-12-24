@@ -11,7 +11,7 @@ import {
   type TaskGroup,
   type TaskStatus
 } from '@vibetree/core';
-import type { TasksData } from './types';
+import type { TaskProject, TasksData } from './types';
 
 export const GROUP_NAMES: Record<TaskGroup, string> = {
   'needs-you': 'Needs you',
@@ -66,6 +66,7 @@ function summarize(
 ): string {
   switch (status) {
     case 'later':
+    case 'done':
       return name;
     case 'starting':
       return 'Setting up a worktree';
@@ -81,8 +82,6 @@ function summarize(
       );
     case 'paused':
       return handoffSummary(handoffs) ?? `${name} is not running`;
-    case 'done':
-      return baseName(task.projectPath);
   }
 }
 
@@ -121,16 +120,38 @@ export function viewTasks(data: TasksData): TaskView[] {
   });
 }
 
-/** Groups in display order without the empty ones, longest-waiting tasks first */
-export function groupTasks(views: TaskView[]): Array<{ group: TaskGroup; views: TaskView[] }> {
-  return TASK_GROUPS.map((group) => ({
-    group,
-    views: views
-      .filter((view) => view.group === group)
-      .sort((a, b) =>
-        group === 'needs-you' ? a.changedAt - b.changedAt : b.changedAt - a.changedAt
-      )
-  })).filter(({ views }) => views.length > 0);
+/** A project's tasks, in the order the list shows them */
+export interface ProjectTasks {
+  path: string;
+  name: string;
+  open: TaskView[];
+  done: TaskView[];
+  needsYou: number;
+}
+
+/** What needs the user first and longest-waiting on top, then the latest change first */
+function byUrgency(a: TaskView, b: TaskView): number {
+  if (a.group !== b.group) return TASK_GROUPS.indexOf(a.group) - TASK_GROUPS.indexOf(b.group);
+  return a.group === 'needs-you' ? a.changedAt - b.changedAt : b.changedAt - a.changedAt;
+}
+
+/** Projects that have tasks, in the order given. Projects no longer known come last */
+export function groupByProject(views: TaskView[], projects: TaskProject[]): ProjectTasks[] {
+  const paths = new Set([
+    ...projects.map(({ path }) => path),
+    ...views.map(({ task }) => task.projectPath)
+  ]);
+  return [...paths].flatMap((path) => {
+    const own = views.filter(({ task }) => task.projectPath === path).sort(byUrgency);
+    if (own.length === 0) return [];
+    return {
+      path,
+      name: own[0].projectName,
+      open: own.filter(({ group }) => group !== 'done'),
+      done: own.filter(({ group }) => group === 'done'),
+      needsYou: own.filter(({ group }) => group === 'needs-you').length
+    };
+  });
 }
 
 export function formatAge(since: number, now: number): string {
