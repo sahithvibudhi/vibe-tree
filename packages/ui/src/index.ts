@@ -5,6 +5,11 @@ export type { TerminalProps, TerminalConfig } from './components/Terminal';
 export { BranchLine } from './components/BranchLine';
 export type { BranchLineProps } from './components/BranchLine';
 
+export { TasksScreen } from './tasks/TasksScreen';
+export type { TasksScreenProps } from './tasks/TasksScreen';
+export { groupTasks, viewTasks } from './tasks/describe';
+export type { TaskProject, TasksActions, TasksData } from './tasks/types';
+
 export { terminalThemes } from './theme/terminalThemes';
 
 // Export tabs component

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import { taskTerminalId } from '@vibetree/core';
 import { createHtmlPortalNode, InPortal, OutPortal, HtmlPortalNode } from 'react-reverse-portal';
 import { ClaudeTerminal } from './ClaudeTerminal';
 import { TerminalController } from '../services/TerminalController';
 import { backend } from '../services/backend';
+import { useTasks } from '../contexts/TasksContext';
 
 interface TerminalManagerProps {
   worktreePath: string;
@@ -53,6 +55,36 @@ export function cleanupWorktreeTerminals(worktreePath: string): void {
   }
 }
 
+/**
+ * Shows a terminal the server already runs, such as a task's agent. It joins
+ * the worktree's other terminals when there are any.
+ */
+export function revealTerminal(worktreePath: string, terminalId: string): void {
+  const grid = worktreeGridCache.get(worktreePath);
+  if (grid && findNodeAndParent(grid.root, terminalId)) return;
+  const leaf = createTerminalLeaf(worktreePath, terminalId);
+  worktreeGridCache.set(worktreePath, {
+    worktreePath,
+    root: grid
+      ? {
+          type: 'split',
+          id: `split-${Date.now()}`,
+          direction: 'horizontal',
+          children: [leaf, grid.root],
+          splitRatio: 0.5
+        }
+      : leaf
+  });
+}
+
+function createTerminalLeaf(worktreePath: string, id: string): TerminalLeaf {
+  return {
+    type: 'terminal',
+    id,
+    terminal: { id, worktreePath, portalNode: createHtmlPortalNode() }
+  };
+}
+
 // Helper to find a node in the grid by terminal ID
 function findNodeAndParent(
   node: GridNode,
@@ -95,6 +127,9 @@ function countTerminals(node: GridNode): number {
 }
 
 export function TerminalGrid({ worktreePath, projectId, theme }: TerminalManagerProps) {
+  const { data } = useTasks();
+  const task = data.tasks.find((candidate) => candidate.worktreePath === worktreePath);
+  const taskTerminal = task?.sessionId ? taskTerminalId(task) : undefined;
   const [worktreeGrids, setWorktreeGrids] = useState<Map<string, WorktreeGrid>>(worktreeGridCache);
   const containerRef = useRef<HTMLDivElement>(null);
   const terminalProcessIds = useRef<Map<string, string>>(new Map());
@@ -128,31 +163,16 @@ export function TerminalGrid({ worktreePath, projectId, theme }: TerminalManager
     if (!worktreeGridCache.has(worktreePath)) {
       console.log('Creating initial terminal for:', worktreePath);
 
-      // Create a new terminal instance for this worktree
-      const terminalId = `${worktreePath}-${Date.now()}`;
-      const portalNode = createHtmlPortalNode();
-      const terminal: TerminalInstance = {
-        id: terminalId,
+      const root = createTerminalLeaf(
         worktreePath,
-        portalNode
-      };
-
-      const worktreeData: WorktreeGrid = {
-        worktreePath,
-        root: {
-          type: 'terminal',
-          id: terminalId,
-          terminal
-        }
-      };
-
-      // Add to global cache
-      worktreeGridCache.set(worktreePath, worktreeData);
+        taskTerminal ?? `${worktreePath}-${Date.now()}`
+      );
+      worktreeGridCache.set(worktreePath, { worktreePath, root });
 
       // Update state to trigger re-render
       setWorktreeGrids(new Map(worktreeGridCache));
     }
-  }, [worktreePath]);
+  }, [worktreePath, taskTerminal]);
 
   // Handle terminal split
   const handleSplit = useCallback(
@@ -167,21 +187,7 @@ export function TerminalGrid({ worktreePath, projectId, theme }: TerminalManager
       const { node, parent } = result;
       if (node.type !== 'terminal') return;
 
-      // Create a new terminal instance
-      const newTerminalId = `${worktreePath}-${Date.now()}`;
-      const portalNode = createHtmlPortalNode();
-      const newTerminal: TerminalInstance = {
-        id: newTerminalId,
-        worktreePath,
-        portalNode
-      };
-
-      // Create new terminal leaf
-      const newTerminalLeaf: TerminalLeaf = {
-        type: 'terminal',
-        id: newTerminalId,
-        terminal: newTerminal
-      };
+      const newTerminalLeaf = createTerminalLeaf(worktreePath, `${worktreePath}-${Date.now()}`);
 
       // Create split container with the original and new terminal
       const splitContainer: SplitContainer = {
@@ -392,55 +398,58 @@ export function TerminalGrid({ worktreePath, projectId, theme }: TerminalManager
   }, [worktreeGrids]);
 
   // Render a grid node recursively
-  const renderGridNode = useCallback((node: GridNode): JSX.Element => {
-    if (node.type === 'terminal') {
+  const renderGridNode = useCallback(
+    (node: GridNode): JSX.Element => {
+      if (node.type === 'terminal') {
+        return (
+          <div
+            key={`out-${node.terminal.id}`}
+            className="terminal-outportal-wrapper relative flex flex-col h-full w-full min-h-0 min-w-0 overflow-hidden"
+          >
+            <OutPortal node={node.terminal.portalNode} />
+          </div>
+        );
+      }
+
+      // Split container
+      const isHorizontal = node.direction === 'horizontal';
+      const splitRatio = node.splitRatio || 0.5;
+
       return (
         <div
-          key={`out-${node.terminal.id}`}
-          className="terminal-outportal-wrapper relative flex flex-col h-full w-full min-h-0 min-w-0 overflow-hidden"
+          key={`split-${node.id}`}
+          className={`flex h-full w-full ${isHorizontal ? 'flex-col' : 'flex-row'} overflow-hidden`}
+          style={{ position: 'relative' }}
         >
-          <OutPortal node={node.terminal.portalNode} />
+          <div
+            className={`relative ${isHorizontal ? 'min-h-0 flex-shrink-0' : 'min-w-0 flex-shrink-0'} overflow-hidden`}
+            style={
+              isHorizontal
+                ? { height: `calc(${splitRatio * 100}% - 2px)` }
+                : { width: `calc(${splitRatio * 100}% - 2px)` }
+            }
+          >
+            {renderGridNode(node.children[0])}
+          </div>
+          <div
+            role="separator"
+            aria-orientation={isHorizontal ? 'horizontal' : 'vertical'}
+            onMouseDown={(e) => startDividerDrag(e, node)}
+            className={`flex-shrink-0 bg-border hover:bg-foreground/40 transition-colors ${
+              isHorizontal ? 'h-1 w-full cursor-row-resize' : 'w-1 h-full cursor-col-resize'
+            }`}
+            data-testid="split-divider"
+          />
+          <div
+            className={`relative ${isHorizontal ? 'min-h-0 flex-grow' : 'min-w-0 flex-grow'} overflow-hidden`}
+          >
+            {renderGridNode(node.children[1])}
+          </div>
         </div>
       );
-    }
-
-    // Split container
-    const isHorizontal = node.direction === 'horizontal';
-    const splitRatio = node.splitRatio || 0.5;
-
-    return (
-      <div
-        key={`split-${node.id}`}
-        className={`flex h-full w-full ${isHorizontal ? 'flex-col' : 'flex-row'} overflow-hidden`}
-        style={{ position: 'relative' }}
-      >
-        <div
-          className={`relative ${isHorizontal ? 'min-h-0 flex-shrink-0' : 'min-w-0 flex-shrink-0'} overflow-hidden`}
-          style={
-            isHorizontal
-              ? { height: `calc(${splitRatio * 100}% - 2px)` }
-              : { width: `calc(${splitRatio * 100}% - 2px)` }
-          }
-        >
-          {renderGridNode(node.children[0])}
-        </div>
-        <div
-          role="separator"
-          aria-orientation={isHorizontal ? 'horizontal' : 'vertical'}
-          onMouseDown={(e) => startDividerDrag(e, node)}
-          className={`flex-shrink-0 bg-border hover:bg-foreground/40 transition-colors ${
-            isHorizontal ? 'h-1 w-full cursor-row-resize' : 'w-1 h-full cursor-col-resize'
-          }`}
-          data-testid="split-divider"
-        />
-        <div
-          className={`relative ${isHorizontal ? 'min-h-0 flex-grow' : 'min-w-0 flex-grow'} overflow-hidden`}
-        >
-          {renderGridNode(node.children[1])}
-        </div>
-      </div>
-    );
-  }, [startDividerDrag]);
+    },
+    [startDividerDrag]
+  );
 
   return (
     <div

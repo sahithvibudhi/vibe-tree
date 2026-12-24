@@ -41,6 +41,7 @@
     "artifactName": "${productName}-${version}-Setup.${ext}"
   },
   "linux": {
+    "executableName": "vibetree-desktop",
     "target": [
       {
         "target": "AppImage",

@@ -55,7 +55,8 @@ async function startServer() {
     config,
     spawn: pty.spawn as unknown as (shell: string, args: string[], options: unknown) => IPty,
     staticDir,
-    homeDir: os.homedir()
+    homeDir: os.homedir(),
+    dataDir: path.join(os.homedir(), '.vibetree', 'server')
   });
 
   const { port } = await server.listen();

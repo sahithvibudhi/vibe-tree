@@ -6,7 +6,7 @@ export { ShellManager } from './services/ShellManager';
 export type { PtySpawn, ShellSettings } from './services/ShellManager';
 export { AuthService } from './auth/AuthService';
 export { setupWebSocketHandlers } from './api/websocket';
-export type { SessionHooks } from './api/websocket';
+export type { SessionHooks } from './services/TerminalSessions';
 export { setupRestRoutes } from './api/rest';
 export { listDirectory, discoverRepos } from './services/fs-browse';
 export { AgentStateTracker } from './services/AgentStateTracker';

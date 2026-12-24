@@ -6,6 +6,10 @@ import type {
   AgentSession,
   AgentStates,
   Handoff,
+  KnownAgent,
+  NewTask,
+  Task,
+  TaskUpdate,
   Worktree,
   GitStatus,
   ShellStartResult,
@@ -235,6 +239,38 @@ export class WebSocketAdapter extends BaseAdapter {
 
   async setAgentConnected(agent: AgentKind, connected: boolean): Promise<AgentConnection> {
     return this.sendMessage('agent:set-connected', { agent, connected });
+  }
+
+  async listTasks(): Promise<Task[]> {
+    return this.sendMessage('task:list', {});
+  }
+
+  onTasksChanged(callback: (tasks: Task[]) => void): () => void {
+    return this.addEventListener('task:changed', callback);
+  }
+
+  async createTask(task: NewTask): Promise<Task> {
+    return this.sendMessage('task:create', task);
+  }
+
+  async startTask(id: string): Promise<Task> {
+    return this.sendMessage('task:start', { id });
+  }
+
+  async sendToTask(id: string, message: string): Promise<Task> {
+    return this.sendMessage('task:send', { id, message });
+  }
+
+  async updateTask(id: string, changes: TaskUpdate): Promise<Task> {
+    return this.sendMessage('task:update', { id, changes });
+  }
+
+  async removeTask(id: string): Promise<{ success: boolean }> {
+    return this.sendMessage('task:remove', { id });
+  }
+
+  async listAgents(): Promise<KnownAgent[]> {
+    return this.sendMessage('agent:list', {});
   }
 
   async listWorktrees(projectPath: string): Promise<Worktree[]> {

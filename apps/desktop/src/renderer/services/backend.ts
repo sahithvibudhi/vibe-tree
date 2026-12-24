@@ -1,5 +1,15 @@
 import { WebSocketAdapter } from '@vibetree/core';
 import type {
+  AgentAnswer,
+  AgentConnection,
+  AgentKind,
+  AgentSession,
+  AgentStates,
+  Handoff,
+  KnownAgent,
+  NewTask,
+  Task,
+  TaskUpdate,
   ShellStartResult,
   ShellWriteResult,
   ShellResizeResult,
@@ -112,6 +122,39 @@ export const backend = {
       subscribe((adapter) => adapter.onShellExit(processId, callback)),
     onSessionsChanged: (callback: (sessions: Record<string, number>) => void): Unsubscribe =>
       subscribe((adapter) => adapter.onSessionsChanged(callback))
+  },
+  tasks: {
+    list: async (): Promise<Task[]> => (await getAdapter()).listTasks(),
+    create: async (task: NewTask): Promise<Task> => (await getAdapter()).createTask(task),
+    start: async (id: string): Promise<Task> => (await getAdapter()).startTask(id),
+    send: async (id: string, message: string): Promise<Task> =>
+      (await getAdapter()).sendToTask(id, message),
+    update: async (id: string, changes: TaskUpdate): Promise<Task> =>
+      (await getAdapter()).updateTask(id, changes),
+    remove: async (id: string): Promise<{ success: boolean }> =>
+      (await getAdapter()).removeTask(id),
+    onChanged: (callback: (tasks: Task[]) => void): Unsubscribe =>
+      subscribe((adapter) => adapter.onTasksChanged(callback))
+  },
+  agents: {
+    list: async (): Promise<KnownAgent[]> => (await getAdapter()).listAgents(),
+    getStates: async (): Promise<AgentStates> => (await getAdapter()).getAgentStates(),
+    onStatesChanged: (callback: (states: AgentStates) => void): Unsubscribe =>
+      subscribe((adapter) => adapter.onAgentStatesChanged(callback)),
+    listSessions: async (): Promise<AgentSession[]> => (await getAdapter()).listAgentSessions(),
+    onSessionsChanged: (callback: (sessions: AgentSession[]) => void): Unsubscribe =>
+      subscribe((adapter) => adapter.onAgentSessionsChanged(callback)),
+    answer: async (requestId: string, answer: AgentAnswer): Promise<{ success: boolean }> =>
+      (await getAdapter()).answerAgentRequest(requestId, answer),
+    listHandoffs: async (): Promise<Handoff[]> => (await getAdapter()).listHandoffs(),
+    onHandoffsChanged: (callback: (handoffs: Handoff[]) => void): Unsubscribe =>
+      subscribe((adapter) => adapter.onHandoffsChanged(callback)),
+    dismissHandoff: async (id: string): Promise<{ success: boolean }> =>
+      (await getAdapter()).dismissHandoff(id),
+    listConnections: async (): Promise<AgentConnection[]> =>
+      (await getAdapter()).listAgentConnections(),
+    setConnected: async (agent: AgentKind, connected: boolean): Promise<AgentConnection> =>
+      (await getAdapter()).setAgentConnected(agent, connected)
   },
   git: {
     listWorktrees: async (projectPath: string): Promise<Worktree[]> => {
