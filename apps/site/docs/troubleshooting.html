@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Troubleshooting - VibeTree Docs</title>
 <meta name="description" content="Fixes for the most common VibeTree issues.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141414'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='13' fill='%2334d399'%3E%3E_%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://sahithvibudhi.github.io/vibe-tree/docs/troubleshooting.html">
-<meta name="theme-color" content="#0d0d0d">
+<meta name="theme-color" content="#eff3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://sahithvibudhi.github.io/vibe-tree/docs/troubleshooting.html">
 <meta property="og:site_name" content="VibeTree">
@@ -38,7 +39,8 @@
 <p class="lead">The short list of things that go wrong, and the fix for each.</p>
 
 <h2>macOS blocks the app</h2>
-<p>Builds are not yet notarized with an Apple Developer ID, so Gatekeeper flags the first launch. Either install through Homebrew with <code>--no-quarantine</code>, or launch once and approve the app under System Settings, Privacy and Security, Open Anyway.</p>
+<p>Apple hasn't notarized VibeTree yet, so macOS blocks the first launch. Try to open it once, then click Open Anyway in System Settings &gt; Privacy &amp; Security.</p>
+<p>If it says the app is damaged, run <code>xattr -dr com.apple.quarantine /Applications/VibeTree.app</code>, then open it again.</p>
 
 <h2>Port already in use</h2>
 <p>The standalone server defaults to port 3002. Pick another with <code>PORT=3010 pnpm start:server</code>. The desktop app's embedded server always uses a free ephemeral port, so it never conflicts.</p>

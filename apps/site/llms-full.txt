@@ -14,10 +14,10 @@ VibeTree runs each AI coding agent in its own git worktree. This page takes you 
 Download the dmg from the latest release (Intel and Apple Silicon), or install through the Homebrew tap:
 
 ```
-$ brew install --cask --no-quarantine sahithvibudhi/tap/vibetree
+$ brew install --cask sahithvibudhi/tap/vibetree
 ```
 
-Note: Builds are not yet notarized by Apple. If macOS blocks the app, approve it once under System Settings, Privacy and Security, or use the brew command above which skips the quarantine flag.
+Note: macOS blocks the first launch because Apple hasn't notarized VibeTree yet. Try to open it once, then click Open Anyway in System Settings > Privacy & Security. If it says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/VibeTree.app`.
 
 #### Windows
 
@@ -210,7 +210,7 @@ The short list of things that go wrong, and the fix for each.
 
 ### macOS blocks the app
 
-Builds are not yet notarized with an Apple Developer ID, so Gatekeeper flags the first launch. Either install through Homebrew with `--no-quarantine`, or launch once and approve the app under System Settings, Privacy and Security, Open Anyway.
+Apple hasn't notarized VibeTree yet, so macOS blocks the first launch. Try to open it once, then click Open Anyway in System Settings > Privacy & Security. If it says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/VibeTree.app`, then open it again.
 
 ### Port already in use
 

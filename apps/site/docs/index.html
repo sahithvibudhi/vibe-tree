@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Getting started - VibeTree Docs</title>
 <meta name="description" content="Install VibeTree, open a project, create a worktree, and launch your first agent.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141414'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='13' fill='%2334d399'%3E%3E_%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://sahithvibudhi.github.io/vibe-tree/docs/">
-<meta name="theme-color" content="#0d0d0d">
+<meta name="theme-color" content="#eff3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://sahithvibudhi.github.io/vibe-tree/docs/">
 <meta property="og:site_name" content="VibeTree">
@@ -38,10 +39,11 @@
 <p class="lead">VibeTree runs each AI coding agent in its own git worktree. This page takes you from install to your first agent in a few minutes.</p>
 
 <h2>Install</h2>
+<p>The quickest way is to <a href="../index.html#install">ask your agent</a>: paste a prompt and it installs VibeTree for you. Or install it yourself:</p>
 <h3>macOS</h3>
 <p>Download the dmg from the <a href="https://github.com/sahithvibudhi/vibe-tree/releases/latest">latest release</a> (Intel and Apple Silicon), or install through the Homebrew tap:</p>
-<pre><code><span class="g">$</span> brew install --cask --no-quarantine sahithvibudhi/tap/vibetree</code></pre>
-<div class="note"><p>Builds are not yet notarized by Apple. If macOS blocks the app, approve it once under System Settings, Privacy and Security, or use the brew command above which skips the quarantine flag.</p></div>
+<pre><code><span class="g">$</span> brew install --cask sahithvibudhi/tap/vibetree</code></pre>
+<div class="note"><p>macOS blocks the first launch because Apple hasn't notarized VibeTree yet. Try to open it once, then click Open Anyway in System Settings &gt; Privacy &amp; Security. If it says the app is damaged, run <code>xattr -dr com.apple.quarantine /Applications/VibeTree.app</code>.</p></div>
 <h3>Windows</h3>
 <p>Download the Setup exe from the <a href="https://github.com/sahithvibudhi/vibe-tree/releases/latest">latest release</a>. No admin rights required.</p>
 <h3>Linux</h3>
