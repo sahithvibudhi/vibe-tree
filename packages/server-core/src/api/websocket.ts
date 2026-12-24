@@ -83,9 +83,8 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
     const jwt = url.searchParams.get('jwt');
     const sessionToken = url.searchParams.get('session_token');
 
-    if (config.staticToken && token === config.staticToken) {
-      // Embedded mode: the host process generated this token and handed it
-      // to its own renderer, so the connection is trusted
+    if (authService.isEmbedded) {
+      // The handshake already checked the static token
       authenticated = true;
       deviceId = 'embedded';
       ws.send(JSON.stringify({ type: 'auth:success', payload: { deviceId } }));
@@ -191,9 +190,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
             const jwtToken = await authService.pairDevice(token, message.payload);
             deviceId = message.payload.deviceId;
             authenticated = true;
-            ws.send(
-              JSON.stringify({ type: 'auth:success', payload: { jwt: jwtToken, deviceId } })
-            );
+            ws.send(JSON.stringify({ type: 'auth:success', payload: { jwt: jwtToken, deviceId } }));
           } catch (error) {
             ws.send(
               JSON.stringify({ type: 'auth:error', payload: { error: (error as Error).message } })
@@ -328,13 +325,19 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
           }
 
           case 'shell:get-worktree-sessions': {
-            respond('shell:get-worktree-sessions:response', shellManager.getWorktreeSessionCounts());
+            respond(
+              'shell:get-worktree-sessions:response',
+              shellManager.getWorktreeSessionCounts()
+            );
             break;
           }
 
           case 'git:worktree:list': {
             try {
-              respond('git:worktree:list:response', await listWorktrees(message.payload.projectPath));
+              respond(
+                'git:worktree:list:response',
+                await listWorktrees(message.payload.projectPath)
+              );
             } catch (error) {
               respondError(error);
             }
@@ -412,9 +415,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
         }
       } catch (error) {
         console.error('WebSocket message error:', error);
-        ws.send(
-          JSON.stringify({ type: 'error', payload: { error: 'Failed to process message' } })
-        );
+        ws.send(JSON.stringify({ type: 'error', payload: { error: 'Failed to process message' } }));
       }
     });
 

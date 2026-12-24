@@ -20,6 +20,11 @@ interface DeviceInfo {
   lastSeen: Date;
 }
 
+function bearerToken(req: Request): string | undefined {
+  const header = req.headers.authorization;
+  return header?.startsWith('Bearer ') ? header.substring(7) : undefined;
+}
+
 export class AuthService {
   private sessionTokens: Map<string, SessionToken> = new Map();
   private devices: Map<string, DeviceInfo> = new Map();
@@ -189,19 +194,31 @@ export class AuthService {
     };
   }
 
+  /** Embedded mode trusts only the host process that created the static token */
+  get isEmbedded(): boolean {
+    return !!this.config.staticToken;
+  }
+
+  validateStaticToken(token: string | null | undefined): boolean {
+    if (!this.config.staticToken || !token) return false;
+    const expected = Buffer.from(this.config.staticToken);
+    const actual = Buffer.from(token);
+    return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+  }
+
+  requireStaticToken = (req: Request, res: Response, next: NextFunction) => {
+    if (this.isEmbedded && !this.validateStaticToken(bearerToken(req))) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+    next();
+  };
+
   requireAuth = (req: Request, res: Response, next: NextFunction) => {
-    if (!this.config.authRequired) {
+    if (this.isEmbedded || !this.config.authRequired) {
       return next();
     }
 
-    let sessionToken: string | undefined;
-
-    const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      sessionToken = authHeader.substring(7);
-    } else if (req.query.session_token) {
-      sessionToken = req.query.session_token as string;
-    }
+    const sessionToken = bearerToken(req) ?? (req.query.session_token as string | undefined);
 
     if (!sessionToken) {
       return res.status(401).json({ error: 'Authentication required' });
