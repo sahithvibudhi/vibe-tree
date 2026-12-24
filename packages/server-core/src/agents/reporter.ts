@@ -16,11 +16,13 @@ const LOCATE = `locate() {
   [ -r "$endpoint" ] && { read -r url; read -r token; } < "$endpoint"
 }
 post() {
-  curl -sf --noproxy '*' --connect-timeout 1 -X POST \\
+  report=$1
+  shift
+  curl -sf --noproxy '*' --connect-timeout 1 "$@" -X POST \\
     -H "Authorization: Bearer $token" \\
     -H "Content-Type: application/json" \\
     -H "X-VibeTree-Cwd: $PWD" \\
-    --data-binary @- "$url/$1"
+    --data-binary @- "$url/$report"
 }
 `;
 
@@ -38,13 +40,14 @@ exit 0
 
 /**
  * A stdio MCP server that passes each message on to VibeTree. While VibeTree
- * is closed it answers by itself and offers no tools, so agents do not show a
- * failed server. The sed that ships with macOS knows alternation only with -E.
+ * is closed or stuck it answers by itself and offers no tools, so agents start
+ * soon and do not show a failed server. The sed that ships with macOS knows
+ * alternation only with -E.
  */
 const MCP_SCRIPT = `#!/bin/sh
 ${LOCATE}
 while IFS= read -r message; do
-  if locate && reply="$(printf '%s' "$message" | post "mcp/$1")"; then
+  if locate && reply="$(printf '%s' "$message" | post "mcp/$1" --max-time 3)"; then
     [ -n "$reply" ] && printf '%s\\n' "$reply"
     continue
   fi
