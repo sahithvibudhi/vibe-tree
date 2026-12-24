@@ -1,6 +1,7 @@
 import type {
   AppSettings,
   IDE,
+  KnownAgent,
   NotificationPermissionStatus,
   NotificationSettings,
   NotificationSettingsUpdate,
@@ -23,6 +24,9 @@ export interface ElectronAPI {
   ide: {
     detect: () => Promise<IDE[]>;
     open: (ideName: string, worktreePath: string) => Promise<{ success: boolean; error?: string }>;
+  };
+  agents: {
+    detect: () => Promise<KnownAgent[]>;
   };
   theme: {
     get: () => Promise<'light' | 'dark'>;
