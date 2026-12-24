@@ -113,6 +113,10 @@ jobs:
         run: pnpm --filter @vibetree/desktop smoke:packaged ${{ matrix.arch }}
         timeout-minutes: 7
 
+      - name: Check the app as a downloaded copy (macOS)
+        if: startsWith(matrix.platform, 'mac')
+        run: apps/desktop/scripts/check-mac-download.sh apps/desktop/release/*.dmg
+
       # Output lands in apps/desktop/release since the monorepo move; an
       # empty upload must fail loudly instead of shipping an assetless
       # release
