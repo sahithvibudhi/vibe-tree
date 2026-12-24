@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Theme } from '@vibetree/core';
 import { RollingNumber, TabStrip } from '@vibetree/ui';
 import { TitleBar } from './components/TitleBar';
 import { ProjectWorkspace } from './components/ProjectWorkspace';
@@ -9,9 +8,9 @@ import { Toaster } from './components/ui/toaster';
 import { ProjectProvider, useProjects } from './contexts/ProjectContext';
 import { TasksProvider, useTasks } from './contexts/TasksContext';
 import { TasksTab } from './components/TasksTab';
+import { useTheme } from './hooks/useTheme';
 import { ListChecks, Plus, X } from 'lucide-react';
-import { GlobalTerminalSettings } from './components/GlobalTerminalSettings';
-import { GlobalSettings } from './components/GlobalSettings';
+import { SettingsPage } from './components/settings/SettingsPage';
 import { TelemetryPrompt } from './components/TelemetryPrompt';
 import { WelcomePage } from './components/WelcomePage';
 import {
@@ -24,7 +23,7 @@ import {
 } from './components/ui/dialog';
 
 function AppContent() {
-  const [theme, setTheme] = useState<Theme>('light');
+  const { theme, preference, setPreference } = useTheme();
   const [projectToClose, setProjectToClose] = useState<{ id: string; name: string } | null>(null);
   const [firstRun, setFirstRun] = useState<boolean>();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -35,6 +34,9 @@ function AppContent() {
     activeProjectId,
     tasksOpen,
     showTasks,
+    settingsSection,
+    openSettings,
+    closeSettings,
     tryOpenProject,
     removeProject,
     setActiveProject,
@@ -49,6 +51,7 @@ function AppContent() {
   useEffect(() => {
     const menu = window.electronAPI.menu;
     const unsubscribes = [
+      menu.onOpenSettings?.(openSettings),
       menu.onNewWorktree?.(() => {
         window.dispatchEvent(new CustomEvent('vibetree:new-worktree'));
       }),
@@ -71,7 +74,7 @@ function AppContent() {
       })
     ];
     return () => unsubscribes.forEach((unsubscribe) => unsubscribe?.());
-  }, []);
+  }, [openSettings]);
 
   useEffect(() => {
     window.electronAPI.appSettings
@@ -86,14 +89,6 @@ function AppContent() {
   };
 
   useEffect(() => {
-    // Get initial theme from localStorage or system
-    const savedTheme = localStorage.getItem('theme') as Theme | null;
-    if (savedTheme) {
-      setTheme(savedTheme);
-    } else {
-      window.electronAPI.theme.get().then(setTheme);
-    }
-
     // Load debug CSS if DEBUG_LAYOUT environment variable is set
     if (process.env.DEBUG_LAYOUT === 'true') {
       const link = document.createElement('link');
@@ -102,23 +97,7 @@ function AppContent() {
       document.head.appendChild(link);
       console.log('Debug layout mode enabled - Component borders visible');
     }
-
-    return window.electronAPI.theme.onChange((newTheme) => {
-      if (!localStorage.getItem('theme')) {
-        setTheme(newTheme);
-      }
-    });
   }, []);
-
-  useEffect(() => {
-    // Apply theme class to document
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-    window.electronAPI.theme.setTitleBar(theme);
-  }, [theme]);
 
   const handleOpenProjectDialog = async () => {
     const path = await window.electronAPI.dialog.selectDirectory();
@@ -144,11 +123,25 @@ function AppContent() {
     setProjectToClose(null);
   };
 
-  const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-    localStorage.setItem('theme', newTheme);
+  const titleBar = {
+    theme,
+    onThemeToggle: () => setPreference(theme === 'dark' ? 'light' : 'dark'),
+    settingsOpen: settingsSection !== null,
+    onSettingsToggle: () => (settingsSection ? closeSettings() : openSettings())
   };
+  const settingsPage = settingsSection && (
+    <div className="min-h-0 flex-1">
+      <SettingsPage
+        section={settingsSection}
+        onSelect={openSettings}
+        onClose={closeSettings}
+        theme={preference}
+        onThemeChange={setPreference}
+      />
+    </div>
+  );
+  const tasksInFront = tasksOpen && !settingsSection;
+  const projectInFront = !tasksOpen && !settingsSection;
 
   const ready = restored && firstRun !== undefined;
   const showWelcome = !ready || firstRun || (projects.length === 0 && taskData.tasks.length === 0);
@@ -157,27 +150,28 @@ function AppContent() {
     <div className="h-screen flex flex-col bg-background">
       {showWelcome ? (
         <>
-          <TitleBar theme={theme} onThemeToggle={toggleTheme} />
-          <div className="min-h-0 flex-1">
-            {ready && <WelcomePage firstRun={firstRun} onDone={finishFirstRun} />}
-          </div>
+          <TitleBar {...titleBar} />
+          {settingsPage || (
+            <div className="min-h-0 flex-1">
+              {ready && <WelcomePage firstRun={firstRun} onDone={finishFirstRun} />}
+            </div>
+          )}
         </>
       ) : (
         <Tabs
-          value={tasksOpen ? '' : (activeProjectId ?? '')}
+          value={projectInFront ? (activeProjectId ?? '') : ''}
           onValueChange={setActiveProject}
           className="flex-1 flex flex-col overflow-hidden"
         >
           <TitleBar
-            theme={theme}
-            onThemeToggle={toggleTheme}
+            {...titleBar}
             onToggleSidebar={
-              tasksOpen ? undefined : () => setSidebarCollapsed((collapsed) => !collapsed)
+              projectInFront ? () => setSidebarCollapsed((collapsed) => !collapsed) : undefined
             }
           >
             <Button
               variant="ghost"
-              aria-current={tasksOpen ? 'page' : undefined}
+              aria-current={tasksInFront ? 'page' : undefined}
               onClick={showTasks}
               className="flex-none gap-1.5 px-2.5 font-semibold aria-[current]:bg-accent"
               data-testid="tasks-button"
@@ -194,7 +188,7 @@ function AppContent() {
               )}
             </Button>
             <span aria-hidden="true" className="mx-1.5 h-4 w-px flex-none bg-input" />
-            <TabStrip active={tasksOpen ? null : activeProjectId}>
+            <TabStrip active={projectInFront ? activeProjectId : null}>
               <TabsList className="h-full w-max bg-transparent p-0 rounded-none gap-1">
                 {projects.map((project) => (
                   <TabsTrigger
@@ -224,7 +218,8 @@ function AppContent() {
             </Button>
           </TitleBar>
 
-          {tasksOpen && (
+          {settingsPage}
+          {tasksInFront && (
             <div className="min-h-0 flex-1">
               <TasksTab />
             </div>
@@ -247,8 +242,6 @@ function AppContent() {
       )}
 
       <Toaster />
-      <GlobalTerminalSettings />
-      <GlobalSettings />
       {firstRun === false && <TelemetryPrompt />}
 
       <Dialog open={projectToClose !== null} onOpenChange={(open) => !open && cancelCloseProject()}>

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
-import type { Project, Worktree } from '@vibetree/core';
+import type { Project, SettingsSection, Worktree } from '@vibetree/core';
 import { baseName } from '@vibetree/ui';
 import { toast } from '../components/ui/use-toast';
 import { backend } from '../services/backend';
@@ -12,6 +12,11 @@ interface ProjectContextType {
   /** Whether Tasks is in front instead of a project */
   tasksOpen: boolean;
   showTasks: () => void;
+  /** The settings section on screen, over whatever was in front, or null */
+  settingsSection: SettingsSection | null;
+  openSettings: (section?: SettingsSection) => void;
+  /** Goes back to what was in front before */
+  closeSettings: () => void;
   /** Opens a folder known to be a repository, and returns its project id */
   addProject: (path: string) => string;
   /** Checks a folder and opens it, or throws the reason it cannot be opened */
@@ -56,14 +61,25 @@ export function ProjectProvider({ children }: ProjectProviderProps) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [tasksInFront, setTasksInFront] = useState(true);
+  const [settingsSection, setSettingsSection] = useState<SettingsSection | null>(null);
   const [restored, setRestored] = useState(false);
 
   const setActiveProject = useCallback((id: string) => {
     setActiveProjectId(id);
     setTasksInFront(false);
+    setSettingsSection(null);
   }, []);
 
-  const showTasks = useCallback(() => setTasksInFront(true), []);
+  const showTasks = useCallback(() => {
+    setTasksInFront(true);
+    setSettingsSection(null);
+  }, []);
+
+  const openSettings = useCallback(
+    (section: SettingsSection = 'general') => setSettingsSection(section),
+    []
+  );
+  const closeSettings = useCallback(() => setSettingsSection(null), []);
 
   const addProject = useCallback(
     (path: string): string => {
@@ -215,6 +231,9 @@ export function ProjectProvider({ children }: ProjectProviderProps) {
     activeProjectId,
     tasksOpen: tasksInFront || projects.length === 0,
     showTasks,
+    settingsSection,
+    openSettings,
+    closeSettings,
     addProject,
     openProject,
     tryOpenProject,

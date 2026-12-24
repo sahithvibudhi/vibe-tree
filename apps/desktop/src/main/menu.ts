@@ -1,5 +1,6 @@
 import { Menu, BrowserWindow, MenuItemConstructorOptions, dialog, app, ipcMain } from 'electron';
 import { recentProjectsManager } from './recent-projects';
+import type { SettingsSection } from '@vibetree/core';
 import path from 'path';
 
 let statsWindow: BrowserWindow | null = null;
@@ -62,6 +63,15 @@ export function createMenu(mainWindow: BrowserWindow | null) {
     }
   }));
 
+  const openSettings = (section?: SettingsSection) =>
+    mainWindow?.webContents.send('menu:open-settings', section);
+  const settingsItem: MenuItemConstructorOptions = {
+    label: 'Settings...',
+    accelerator: 'CmdOrCtrl+,',
+    click: () => openSettings()
+  };
+  const isMac = process.platform === 'darwin';
+
   const template: MenuItemConstructorOptions[] = [
     {
       label: 'File',
@@ -97,6 +107,7 @@ export function createMenu(mainWindow: BrowserWindow | null) {
               : [{ label: 'No recent projects', enabled: false }]
         },
         { type: 'separator' },
+        ...(isMac ? [] : [settingsItem, { type: 'separator' as const }]),
         { role: 'quit' }
       ]
     },
@@ -133,11 +144,7 @@ export function createMenu(mainWindow: BrowserWindow | null) {
         { type: 'separator' },
         {
           label: 'Terminal Settings...',
-          click: () => {
-            if (mainWindow) {
-              mainWindow.webContents.send('menu:open-terminal-settings');
-            }
-          }
+          click: () => openSettings('terminal')
         },
         { type: 'separator' },
         {
@@ -195,21 +202,13 @@ export function createMenu(mainWindow: BrowserWindow | null) {
   ];
 
   // macOS specific menu adjustments
-  if (process.platform === 'darwin') {
+  if (isMac) {
     template.unshift({
       label: app.getName(),
       submenu: [
         { role: 'about' },
         { type: 'separator' },
-        {
-          label: 'Settings...',
-          accelerator: 'CmdOrCtrl+,',
-          click: () => {
-            if (mainWindow) {
-              mainWindow.webContents.send('menu:open-settings');
-            }
-          }
-        },
+        settingsItem,
         { type: 'separator' },
         { role: 'services', submenu: [] },
         { type: 'separator' },

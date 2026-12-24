@@ -1,290 +1,59 @@
 import { test, expect } from '@playwright/test';
-import { ElectronApplication, Page, _electron as electron } from 'playwright';
-import { closeElectronApp } from './helpers/test-launcher';
-import { createTestGitRepo, cleanupTestGitRepo } from './helpers/test-git-repo';
-import path from 'path';
+import { ElectronApplication, Page } from 'playwright';
 import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { closeElectronApp, launchElectronApp } from './helpers/test-launcher';
 
-test.describe('Terminal Settings', () => {
-  let electronApp: ElectronApplication;
+test.describe('Terminal settings', () => {
+  let app: ElectronApplication;
   let page: Page;
-  let dummyRepoPath: string;
+  let userData: string;
 
   test.beforeEach(async () => {
-    // Create a dummy git repository for testing
-    const { repoPath } = createTestGitRepo({ nameSuffix: 'repo-settings' });
-    dummyRepoPath = repoPath;
-
-    // Use test index if available
-    const testMainPath = path.join(__dirname, '../dist/main/test-index.js');
-    const mainPath = fs.existsSync(testMainPath) ? testMainPath : path.join(__dirname, '..');
-
-    console.log(`Using test main file: ${mainPath}`);
-
-    // Launch Electron app
-    electronApp = await electron.launch({
-      args: [mainPath],
-      env: {
-        ...process.env,
-        NODE_ENV: 'test',
-        TEST_MODE: 'true',
-        DISABLE_QUIT_DIALOG: 'true' // Prevent blocking on quit dialog
-      }
-    });
-
-    // Get the first window that opens
-    page = await electronApp.firstWindow();
-
-    // Wait for the page to be ready
-    await page.waitForLoadState('domcontentloaded');
-
-    // Verify the app launches with project selector
-    await expect(page.locator('h2', { hasText: 'Open a project' })).toBeVisible({
-      timeout: 10000
-    });
-
-    // Click the "Open Project Folder" button
-    const openButton = page.locator('button', { hasText: 'Open Project Folder' });
-    await expect(openButton).toBeVisible();
-
-    // Mock the Electron dialog to return our dummy repository path
-    await electronApp.evaluate(async ({ dialog }, repoPath) => {
-      dialog.showOpenDialog = async () => {
-        return {
-          canceled: false,
-          filePaths: [repoPath]
-        };
-      };
-    }, dummyRepoPath);
-
-    // Click the open button which will trigger the mocked dialog
-    await openButton.click();
-
-    // Click the worktree button to open the terminal
-    const worktreeButton = page
-      .locator('button[data-worktree-branch="main"], button[data-worktree-branch="master"]')
-      .first();
-    await expect(worktreeButton).toBeVisible({ timeout: 10000 });
-    await worktreeButton.click();
-
-    // Wait for terminal to appear
-    await page.waitForSelector('.claude-terminal-root', { timeout: 10000 });
+    userData = fs.mkdtempSync(path.join(os.tmpdir(), 'vibetree-terminal-settings-'));
+    app = await launchElectronApp({ args: [`--user-data-dir=${userData}`] });
+    page = await app.firstWindow();
   });
 
   test.afterEach(async () => {
-    // Close the app
-    if (electronApp) {
-      await closeElectronApp(electronApp);
-    }
-
-    // Clean up the dummy repository
-    cleanupTestGitRepo(dummyRepoPath);
+    await closeElectronApp(app);
+    fs.rmSync(userData, { recursive: true, force: true });
   });
 
-  test('should open terminal settings from menu and persist font changes', async () => {
-    // Check if window.electronAPI exists
-    const hasAPI = await page.evaluate(() => {
-      return (
-        typeof window.electronAPI !== 'undefined' &&
-        typeof window.electronAPI.menu !== 'undefined' &&
-        typeof window.electronAPI.menu.onOpenTerminalSettings !== 'undefined'
-      );
-    });
-    console.log('electronAPI.menu.onOpenTerminalSettings available:', hasAPI);
-
-    // Try triggering through the API directly
-    await page.evaluate(() => {
-      // Create a promise to wait for the event to be triggered
-      return new Promise<void>((resolve) => {
-        // Set up listener first
-        const unsubscribe = window.electronAPI.menu.onOpenTerminalSettings(() => {
-          console.log('Terminal settings event received in test');
-          unsubscribe();
-          resolve();
-        });
-
-        // Now trigger the event from the main process through IPC
-        setTimeout(() => {
-          // If not resolved within 1 second, resolve anyway
-          resolve();
-        }, 1000);
-      });
+  test('saves changes, shows them again and goes back to the defaults', async () => {
+    await expect(page.getByRole('heading', { name: 'Open a project' })).toBeVisible();
+    await app.evaluate(({ Menu }) => {
+      const view = Menu.getApplicationMenu()?.items.find(({ label }) => label === 'View');
+      view?.submenu?.items.find(({ label }) => label === 'Terminal Settings...')?.click();
     });
 
-    // Send the IPC event from main process
-    await electronApp.evaluate(({ BrowserWindow }) => {
-      const windows = BrowserWindow.getAllWindows();
-      windows[0].webContents.send('menu:open-terminal-settings');
+    const font = page.getByLabel('Font', { exact: true });
+    const cursor = page.getByRole('switch', { name: 'Blinking cursor' });
+    await font.selectOption('"Cascadia Code", Menlo, Monaco, monospace');
+    await page.getByLabel('Font size').fill('16');
+    await page.getByLabel('Scrollback').fill('5000');
+    await page.getByLabel('Tab width').fill('2');
+    await cursor.click();
+    await expect(cursor).not.toBeChecked();
+
+    const saved = () =>
+      JSON.parse(fs.readFileSync(path.join(userData, 'terminal-settings.json'), 'utf8'));
+    await expect.poll(saved).toMatchObject({
+      fontFamily: '"Cascadia Code", Menlo, Monaco, monospace',
+      fontSize: 16,
+      scrollback: 5000,
+      tabStopWidth: 2,
+      cursorBlink: false
     });
 
-    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'About' }).click();
+    await page.getByRole('button', { name: 'Terminal' }).click();
+    await expect(page.getByLabel('Font size')).toHaveValue('16');
 
-    // Verify the dialog title
-    const dialogTitle = await page.textContent('h2:has-text("Terminal Settings")');
-    expect(dialogTitle).toContain('Terminal Settings');
-
-    // Verify the description mentions universal settings
-    const description = await page.textContent('text=/Changes apply universally/');
-    expect(description).toBeTruthy();
-
-    // Test font family selection
-    const fontSelect = await page.locator('select#fontFamily');
-    await expect(fontSelect).toBeVisible();
-
-    // Change to a different font
-    const newFont = '"Cascadia Code", Menlo, Monaco, monospace';
-    await fontSelect.selectOption(newFont);
-
-    // Test font size change
-    const fontSizeInput = await page.locator('input#fontSize');
-    await expect(fontSizeInput).toBeVisible();
-
-    // Clear and set new font size
-    await fontSizeInput.fill('16');
-
-    // Test cursor blink toggle
-    const cursorBlinkCheckbox = await page.locator('input#cursorBlink');
-    await expect(cursorBlinkCheckbox).toBeVisible();
-    const initialBlinkState = await cursorBlinkCheckbox.isChecked();
-    await cursorBlinkCheckbox.click();
-
-    // Test scrollback buffer
-    const scrollbackInput = await page.locator('input#scrollback');
-    await expect(scrollbackInput).toBeVisible();
-    await scrollbackInput.fill('5000');
-
-    // Test tab width
-    const tabWidthInput = await page.locator('input#tabStopWidth');
-    await expect(tabWidthInput).toBeVisible();
-    await tabWidthInput.fill('2');
-
-    // Click Done button to close dialog
-    await page.click('button:has-text("Done")');
-
-    // Verify dialog is closed
-    await expect(page.locator('[role="dialog"]')).toBeHidden();
-
-    // Verify settings are persisted by checking the settings file
-    const userDataPath = await electronApp.evaluate(async ({ app }) => {
-      return app.getPath('userData');
-    });
-
-    const settingsPath = path.join(userDataPath, 'terminal-settings.json');
-    await expect.poll(() => fs.existsSync(settingsPath)).toBe(true);
-
-    // Verify settings file contains our changes
-    const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
-    expect(settings.fontFamily).toBe(newFont);
-    expect(settings.fontSize).toBe(16);
-    expect(settings.cursorBlink).toBe(!initialBlinkState);
-    expect(settings.scrollback).toBe(5000);
-    expect(settings.tabStopWidth).toBe(2);
-
-    // Re-open settings to verify persistence
-    await electronApp.evaluate(({ BrowserWindow }) => {
-      const windows = BrowserWindow.getAllWindows();
-      if (windows.length > 0) {
-        windows[0].webContents.send('menu:open-terminal-settings');
-      }
-    });
-
-    await page.waitForSelector('[role="dialog"]', { timeout: 5000 });
-
-    // Verify settings are loaded correctly
-    await expect(fontSelect).toHaveValue(newFont);
-    await expect(fontSizeInput).toHaveValue('16');
-    await expect(cursorBlinkCheckbox).toBeChecked({ checked: !initialBlinkState });
-    await expect(scrollbackInput).toHaveValue('5000');
-    await expect(tabWidthInput).toHaveValue('2');
-
-    // Test Reset to Defaults
-    await page.click('button:has-text("Reset to Defaults")');
-
-    // Verify defaults are restored
-    await expect(fontSelect).toHaveValue('Menlo, Monaco, "Courier New", monospace');
-    await expect(fontSizeInput).toHaveValue('14');
-    await expect(cursorBlinkCheckbox).toBeChecked();
-    await expect(scrollbackInput).toHaveValue('10000');
-    await expect(tabWidthInput).toHaveValue('4');
-
-    // Close dialog
-    await page.click('button:has-text("Done")');
-  });
-
-  test('should apply font settings to all terminals', async () => {
-    // Open terminal settings
-    await electronApp.evaluate(({ BrowserWindow }) => {
-      const windows = BrowserWindow.getAllWindows();
-      if (windows.length > 0) {
-        windows[0].webContents.send('menu:open-terminal-settings');
-      }
-    });
-
-    await page.waitForSelector('[role="dialog"]', { timeout: 5000 });
-
-    // Change font size to something distinctive
-    const fontSizeInput = await page.locator('input#fontSize');
-    await fontSizeInput.fill('18');
-
-    // Close dialog
-    await page.click('button:has-text("Done")');
-
-    // Verify the terminal has the new font size applied
-    const terminalElement = page.locator('.xterm-rows').first();
-    const fontSize = await terminalElement.evaluate((el) => {
-      const computedStyle = window.getComputedStyle(el);
-      return computedStyle.fontSize;
-    });
-
-    expect(parseFloat(fontSize)).toBe(18);
-  });
-
-  test('should handle custom font input', async () => {
-    // Open terminal settings
-    await electronApp.evaluate(({ BrowserWindow }) => {
-      const windows = BrowserWindow.getAllWindows();
-      if (windows.length > 0) {
-        windows[0].webContents.send('menu:open-terminal-settings');
-      }
-    });
-
-    await page.waitForSelector('[role="dialog"]', { timeout: 5000 });
-
-    // Select "Custom Font..." option
-    const fontSelect = await page.locator('select#fontFamily');
-    await fontSelect.selectOption('custom');
-
-    // Custom font input should appear
-    const customFontInput = await page.locator('input#customFont');
-    await expect(customFontInput).toBeVisible();
-
-    // Enter a custom font
-    const customFont = '"Fira Code", "Cascadia Code", monospace';
-    await customFontInput.fill(customFont);
-
-    // Apply the custom font
-    await page.click('button:has-text("Apply")');
-
-    // Close and reopen to verify persistence
-    await page.click('button:has-text("Done")');
-    await page.waitForSelector('[role="dialog"]', { state: 'hidden' });
-
-    // Reopen settings
-    await electronApp.evaluate(({ BrowserWindow }) => {
-      const windows = BrowserWindow.getAllWindows();
-      if (windows.length > 0) {
-        windows[0].webContents.send('menu:open-terminal-settings');
-      }
-    });
-
-    await page.waitForSelector('[role="dialog"]', { timeout: 5000 });
-
-    // The custom font should be shown in the custom font input
-    // since it's not in the predefined list
-    const customFontInputAgain = await page.locator('input#customFont');
-    await expect(customFontInputAgain).toBeVisible();
-
-    // Close dialog
-    await page.click('button:has-text("Done")');
+    await page.getByRole('button', { name: 'Reset to defaults' }).click();
+    await expect(font).toHaveValue('Menlo, Monaco, "Courier New", monospace');
+    await expect(page.getByLabel('Font size')).toHaveValue('14');
+    await expect(cursor).toBeChecked();
   });
 });

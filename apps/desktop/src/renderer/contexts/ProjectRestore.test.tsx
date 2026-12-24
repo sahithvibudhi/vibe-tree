@@ -107,3 +107,25 @@ describe('opening a folder', () => {
     expect(seen.projects.tasksOpen).toBe(false);
   });
 });
+
+describe('settings', () => {
+  it('cover what was in front, and make way when a project or Tasks is opened', () => {
+    const seen = show();
+    act(() => void seen.projects.addProject('/code/web'));
+    act(() => seen.projects.openSettings());
+    expect(seen.projects.settingsSection).toBe('general');
+    expect(seen.projects.tasksOpen).toBe(false);
+
+    act(() => seen.projects.closeSettings());
+    expect(seen.projects.settingsSection).toBeNull();
+    expect(seen.projects.tasksOpen).toBe(false);
+
+    act(() => seen.projects.openSettings('terminal'));
+    act(() => void seen.projects.addProject('/code/api'));
+    expect(seen.projects.settingsSection).toBeNull();
+
+    act(() => seen.projects.openSettings());
+    act(() => seen.projects.showTasks());
+    expect(seen.projects.settingsSection).toBeNull();
+  });
+});

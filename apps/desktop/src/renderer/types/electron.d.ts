@@ -1,5 +1,6 @@
 import type { Theme } from '@vibetree/core';
 import type {
+  AppInfo,
   AppSettings,
   IDE,
   NotificationPermissionStatus,
@@ -7,12 +8,16 @@ import type {
   NotificationSettingsUpdate,
   RecentProject,
   SchedulerHistoryEntry,
+  SettingsSection,
   TelemetryStatus,
   TerminalSettings,
   TerminalSettingsUpdate
 } from '@vibetree/core';
 
 export interface ElectronAPI {
+  app: {
+    getInfo: () => Promise<AppInfo>;
+  };
   server: {
     getEndpoint: () => Promise<{ url: string; port: number }>;
   };
@@ -69,8 +74,7 @@ export interface ElectronAPI {
     clear: () => Promise<void>;
   };
   menu: {
-    onOpenTerminalSettings: (callback: () => void) => () => void;
-    onOpenSettings: (callback: () => void) => () => void;
+    onOpenSettings: (callback: (section?: SettingsSection) => void) => () => void;
     onNewWorktree: (callback: () => void) => () => void;
     onToggleView: (callback: () => void) => () => void;
     onSelectWorktreeDelta: (callback: (delta: number) => void) => () => void;

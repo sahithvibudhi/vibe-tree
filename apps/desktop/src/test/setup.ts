@@ -28,13 +28,16 @@ Object.defineProperty(window, 'matchMedia', {
 Object.defineProperty(window, 'electronAPI', {
   writable: true,
   value: {
+    app: {
+      getInfo: vi.fn(() => Promise.resolve({ version: '1.2.3' }))
+    },
     schedulerHistory: {
       get: vi.fn(() => Promise.resolve([])),
       add: vi.fn(() => Promise.resolve()),
       clear: vi.fn(() => Promise.resolve())
     },
     notification: {
-      getSettings: vi.fn(() => Promise.resolve({ enabled: true })),
+      getSettings: vi.fn(() => Promise.resolve({ enabled: true, sounds: false })),
       updateSettings: vi.fn(() => Promise.resolve()),
       resetSettings: vi.fn(() => Promise.resolve()),
       getPermissionStatus: vi.fn(() =>
@@ -74,7 +77,29 @@ Object.defineProperty(window, 'electronAPI', {
       setConsent: vi.fn(() => Promise.resolve({ available: true, consent: 'granted' })),
       onChanged: vi.fn(() => () => {})
     },
+    theme: {
+      get: vi.fn(() => Promise.resolve('light')),
+      setTitleBar: vi.fn(() => Promise.resolve()),
+      onChange: vi.fn(() => () => {})
+    },
+    terminalSettings: {
+      get: vi.fn(() =>
+        Promise.resolve({
+          fontFamily: 'Menlo, monospace',
+          fontSize: 14,
+          cursorBlink: true,
+          scrollback: 10000,
+          tabStopWidth: 4,
+          setLocaleVariables: true
+        })
+      ),
+      update: vi.fn(() => Promise.resolve()),
+      reset: vi.fn(() => Promise.resolve()),
+      getFonts: vi.fn(() => Promise.resolve(['Menlo, monospace', 'monospace'])),
+      onChange: vi.fn(() => () => {})
+    },
     shell: {
+      openExternal: vi.fn(() => Promise.resolve()),
       terminateForWorktree: vi.fn(() => Promise.resolve({ success: true, count: 0 }))
     }
   }

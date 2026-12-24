@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Button } from './ui/button';
-import { Moon, Sun, PanelLeft } from 'lucide-react';
+import { Moon, Settings, Sun, PanelLeft } from 'lucide-react';
 import type { Theme } from '@vibetree/core';
 
 const IS_MAC = navigator.platform.toUpperCase().includes('MAC');
@@ -8,6 +8,8 @@ const IS_MAC = navigator.platform.toUpperCase().includes('MAC');
 interface TitleBarProps {
   theme: Theme;
   onThemeToggle: () => void;
+  settingsOpen: boolean;
+  onSettingsToggle: () => void;
   onToggleSidebar?: () => void;
   children?: ReactNode;
 }
@@ -26,7 +28,14 @@ const noDrag = { WebkitAppRegion: 'no-drag' } as React.CSSProperties;
  * padding clears the inset traffic lights; on Windows/Linux the
  * padding follows the measured area of the window controls.
  */
-export function TitleBar({ theme, onThemeToggle, onToggleSidebar, children }: TitleBarProps) {
+export function TitleBar({
+  theme,
+  onThemeToggle,
+  settingsOpen,
+  onSettingsToggle,
+  onToggleSidebar,
+  children
+}: TitleBarProps) {
   return (
     <div
       className="h-[42px] border-b bg-chrome flex items-center gap-1.5 flex-shrink-0 select-none"
@@ -72,6 +81,18 @@ export function TitleBar({ theme, onThemeToggle, onToggleSidebar, children }: Ti
         style={noDrag}
       >
         {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+      </Button>
+      <Button
+        size="icon"
+        variant="ghost"
+        onClick={onSettingsToggle}
+        title="Settings (Cmd/Ctrl+,)"
+        aria-label="Settings"
+        aria-pressed={settingsOpen}
+        className="h-6 w-6 flex-none text-muted-foreground aria-pressed:bg-accent aria-pressed:text-foreground"
+        style={noDrag}
+      >
+        <Settings className="h-3.5 w-3.5" />
       </Button>
     </div>
   );
