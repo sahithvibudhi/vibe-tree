@@ -37,7 +37,7 @@ test.describe('Changes', () => {
   });
 
   test('lists every changed file and shows its diff', async () => {
-    await page.getByRole('tab', { name: 'Changes', exact: true }).click();
+    await page.getByRole('button', { name: 'Changes', exact: true }).click();
     const changes = page.getByTestId('changes');
     await expect(changes.getByText('2 files')).toBeVisible();
     await expect(changes).toContainText('a new note');
@@ -48,7 +48,7 @@ test.describe('Changes', () => {
     await page.getByLabel('Show').selectOption('Staged');
     await expect(changes.getByText('No staged changes')).toBeVisible();
 
-    await page.getByRole('tab', { name: 'Terminal' }).click();
+    await page.getByRole('button', { name: 'Terminal', exact: true }).click();
     await expect(page.locator('.xterm-rows').first()).toBeVisible();
     await expect(page.getByLabel('Show')).toHaveCount(0);
   });
