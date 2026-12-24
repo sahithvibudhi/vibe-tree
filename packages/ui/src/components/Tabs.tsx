@@ -68,6 +68,7 @@ const TabsTrigger: React.FC<TabsTriggerProps> = ({ value, className = '', childr
           ? 'bg-background text-foreground shadow-sm'
           : 'hover:bg-accent hover:text-accent-foreground'
       } ${className}`}
+      data-state={isActive ? 'active' : 'inactive'}
       onClick={handleClick}
     >
       {children}
