@@ -22,11 +22,13 @@ post() {
 
 /**
  * The hook command every agent runs. With no server to reach it exits
- * quietly, so agents work normally while VibeTree is closed.
+ * quietly, so agents work normally while VibeTree is closed. It always reads
+ * the whole payload, because exiting early breaks the agent's write.
  */
 const REPORT_SCRIPT = `#!/bin/sh
 ${LOCATE}
 locate && post "$1"
+cat > /dev/null
 exit 0
 `;
 

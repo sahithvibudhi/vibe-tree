@@ -23,6 +23,7 @@ function runHook(
     let output = '';
     child.stdout.on('data', (data) => (output += data));
     child.on('error', reject);
+    child.stdin.on('error', reject);
     child.on('close', () => resolve(output));
     child.stdin.end(JSON.stringify(payload));
   });
@@ -259,7 +260,9 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
 
   it('lets hooks pass quietly once VibeTree is closed', async () => {
     await server.close();
-    expect(await runHook(home, hook('Stop'))).toBe('');
+    // Larger than a pipe holds, so a hook that exits without reading it fails
+    const payload = { ...hook('Stop'), last_assistant_message: 'x'.repeat(1_000_000) };
+    expect(await runHook(home, payload)).toBe('');
     server = { close: async () => {} } as VibeTreeServer;
   });
 });
