@@ -53,7 +53,7 @@ export function WorktreePanel({
   >([]);
   const [isDeletionComplete, setIsDeletionComplete] = useState(false);
   const [changeCounts, setChangeCounts] = useState<Record<string, number>>({});
-  const [panelWidth, setPanelWidth] = useState<number>(320); // Default 320px (w-80)
+  const [panelWidth, setPanelWidth] = useState<number>(240);
   const [isResizing, setIsResizing] = useState(false);
   const [worktreeSessionCounts, setWorktreeSessionCounts] = useState<Record<string, number>>({});
   const [worktreesWithSchedulers, setWorktreesWithSchedulers] = useState<Set<string>>(new Set());

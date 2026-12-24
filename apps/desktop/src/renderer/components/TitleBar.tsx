@@ -23,7 +23,7 @@ const noDrag = { WebkitAppRegion: 'no-drag' } as React.CSSProperties;
 export function TitleBar({ theme, onThemeToggle, onToggleSidebar, children }: TitleBarProps) {
   return (
     <div
-      className={`h-10 border-b border-border/60 flex items-center gap-1.5 flex-shrink-0 select-none ${
+      className={`h-[42px] border-b bg-chrome flex items-center gap-1.5 flex-shrink-0 select-none ${
         IS_MAC ? 'pl-[78px] pr-2' : 'pl-2 pr-[140px]'
       }`}
       style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}

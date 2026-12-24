@@ -26,7 +26,7 @@ export function GlobalSettings() {
   const renderGeneralTab = () => (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-medium mb-1">General Settings</h3>
+        <h3 className="text-sm font-semibold mb-1">General Settings</h3>
         <p className="text-sm text-muted-foreground">Configure general application settings.</p>
       </div>
 
@@ -43,7 +43,7 @@ export function GlobalSettings() {
       <DialogContent className="max-w-3xl h-[70vh] p-0 gap-0 overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center px-6 py-4 border-b flex-shrink-0">
-          <h2 className="text-xl font-semibold">Settings</h2>
+          <h2 className="text-lg font-semibold">Settings</h2>
         </div>
 
         <div className="flex flex-1 min-h-0">

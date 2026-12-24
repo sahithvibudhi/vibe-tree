@@ -41,7 +41,9 @@ export function ProjectWorkspace({ projectId, theme, sidebarCollapsed }: Project
       ) : (
         <div className="flex-1 flex items-center justify-center text-muted-foreground">
           <div className="text-center max-w-sm px-6">
-            <p className="text-lg mb-2">Pick a worktree to open its terminal</p>
+            <p className="text-lg font-semibold text-foreground mb-2">
+              Pick a worktree to open its terminal
+            </p>
             <p className="text-sm">
               Each worktree is an isolated checkout with its own branch and terminal session. Use
               the + button in the panel to create one per task or AI agent.
