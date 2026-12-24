@@ -1,24 +1,6 @@
+import type { DirectoryListing, DiscoveredRepo } from '@vibetree/core';
 import { getServerHttpUrl } from './portDiscovery';
 import { authenticatedFetch } from './authService';
-
-export interface DirectoryEntry {
-  name: string;
-  path: string;
-  isGitRepo: boolean;
-}
-
-export interface DirectoryListing {
-  path: string;
-  parent: string | null;
-  isGitRepo: boolean;
-  entries: DirectoryEntry[];
-  truncated: boolean;
-}
-
-export interface DiscoveredRepo {
-  name: string;
-  path: string;
-}
 
 export async function listServerDirectory(dirPath?: string): Promise<DirectoryListing> {
   const httpUrl = await getServerHttpUrl();

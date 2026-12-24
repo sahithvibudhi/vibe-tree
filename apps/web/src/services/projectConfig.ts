@@ -1,9 +1,6 @@
+import type { ProjectConfig } from '@vibetree/core';
 import { getServerHttpUrl } from './portDiscovery';
 import { authenticatedFetch } from './authService';
-
-export interface ProjectConfig {
-  agentCommand?: string;
-}
 
 export async function getProjectConfig(projectPath: string): Promise<ProjectConfig> {
   const httpUrl = await getServerHttpUrl();

@@ -24,7 +24,9 @@ const api = {
   theme: {
     get: () => ipcRenderer.invoke('theme:get'),
     onChange: (callback: (theme: 'light' | 'dark') => void) => {
-      ipcRenderer.on('theme:changed', (_, theme) => callback(theme));
+      const listener = (_: unknown, theme: 'light' | 'dark') => callback(theme);
+      ipcRenderer.on('theme:changed', listener);
+      return () => ipcRenderer.removeListener('theme:changed', listener);
     }
   },
   dialog: {
@@ -54,8 +56,7 @@ const api = {
   },
   appSettings: {
     get: () => ipcRenderer.invoke('app-settings:get'),
-    update: (updates: Record<string, unknown>) =>
-      ipcRenderer.invoke('app-settings:update', updates)
+    update: (updates: Record<string, unknown>) => ipcRenderer.invoke('app-settings:update', updates)
   },
   terminalSettings: {
     get: () => ipcRenderer.invoke('terminal-settings:get'),

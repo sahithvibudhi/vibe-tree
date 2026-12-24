@@ -1,13 +1,7 @@
 import { app } from 'electron';
 import path from 'path';
 import fs from 'fs';
-
-export interface SchedulerHistoryEntry {
-  command: string;
-  delayMs: number;
-  repeat: boolean;
-  timestamp: number;
-}
+import type { SchedulerHistoryEntry } from '@vibetree/core';
 
 class SchedulerHistoryManager {
   private historyEntries: SchedulerHistoryEntry[] = [];

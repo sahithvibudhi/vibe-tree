@@ -1,3 +1,7 @@
+export * from './agent';
+export * from './filesystem';
+export * from './settings';
+
 export interface Worktree {
   path: string;
   branch?: string; // Optional - can be undefined for detached HEAD

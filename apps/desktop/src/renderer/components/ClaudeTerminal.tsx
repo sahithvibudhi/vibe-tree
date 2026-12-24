@@ -16,7 +16,7 @@ import { Code2, Columns2, Rows2, X, Search, Clock, Bell, BellOff } from 'lucide-
 import { useToast } from './ui/use-toast';
 import { escapeShellPath } from '@vibetree/core';
 import '@xterm/xterm/css/xterm.css';
-import type { TerminalSettings } from '../types/terminal-settings';
+import type { TerminalSettings } from '@vibetree/core';
 import { SchedulerDialog, type SchedulerConfig } from './SchedulerDialog';
 import { backend } from '../services/backend';
 
@@ -707,13 +707,7 @@ export function ClaudeTerminal({
         const cols = terminal.cols;
         const rows = terminal.rows;
 
-        const result = await backend.shell.start(
-          worktreePath,
-          cols,
-          rows,
-          false,
-          terminalId
-        );
+        const result = await backend.shell.start(worktreePath, cols, rows, false, terminalId);
 
         // A newer run started while we awaited: registering listeners now
         // would leak them past this run's cleanup and duplicate input
@@ -806,14 +800,11 @@ export function ClaudeTerminal({
         });
 
         // Set up output listener
-        const removeOutputListener = backend.shell.onOutput(
-          result.processId!,
-          (data) => {
-            terminal.write(data);
-            // Note: Notification logic is now handled in main process
-            // Main process receives output directly and detects Claude state
-          }
-        );
+        const removeOutputListener = backend.shell.onOutput(result.processId!, (data) => {
+          terminal.write(data);
+          // Note: Notification logic is now handled in main process
+          // Main process receives output directly and detects Claude state
+        });
 
         // Set up exit listener
         const removeExitListener = backend.shell.onExit(result.processId!, (code) => {

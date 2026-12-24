@@ -11,10 +11,7 @@ import {
   AlertTriangle,
   HelpCircle
 } from 'lucide-react';
-import type {
-  NotificationSettings,
-  NotificationPermissionStatus
-} from '../types/notification-settings';
+import type { NotificationSettings, NotificationPermissionStatus } from '@vibetree/core';
 
 interface NotificationSettingsTabProps {
   isVisible: boolean;

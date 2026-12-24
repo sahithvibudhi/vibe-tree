@@ -1,5 +1,6 @@
 import { BaseAdapter } from './CommunicationAdapter';
 import type {
+  AgentStates,
   Worktree,
   GitStatus,
   ShellStartResult,
@@ -41,7 +42,9 @@ export class WebSocketAdapter extends BaseAdapter {
     if (this.connectionPromise) return this.connectionPromise;
 
     this.connectionPromise = new Promise((resolve, reject) => {
-      const url = this.jwt ? `${this.wsUrl}${this.wsUrl.includes('?') ? '&' : '?'}jwt=${this.jwt}` : this.wsUrl;
+      const url = this.jwt
+        ? `${this.wsUrl}${this.wsUrl.includes('?') ? '&' : '?'}jwt=${this.jwt}`
+        : this.wsUrl;
       this.ws = new WebSocket(url);
 
       this.ws.onopen = () => {
@@ -186,20 +189,11 @@ export class WebSocketAdapter extends BaseAdapter {
     return this.addEventListener('shell:sessions-changed', callback);
   }
 
-  async getAgentStates(): Promise<
-    Record<string, { worktreePath: string; state: 'idle' | 'working' | 'needs-input' | 'done' }>
-  > {
+  async getAgentStates(): Promise<AgentStates> {
     return this.sendMessage('shell:get-agent-states', {});
   }
 
-  onAgentStatesChanged(
-    callback: (
-      states: Record<
-        string,
-        { worktreePath: string; state: 'idle' | 'working' | 'needs-input' | 'done' }
-      >
-    ) => void
-  ): () => void {
+  onAgentStatesChanged(callback: (states: AgentStates) => void): () => void {
     return this.addEventListener('shell:agent-states-changed', callback);
   }
 

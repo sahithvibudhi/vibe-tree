@@ -1,19 +1,6 @@
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
+import type { Project, Worktree } from '@vibetree/core';
 import { backend } from '../services/backend';
-
-interface Worktree {
-  path: string;
-  branch: string;
-  head: string;
-}
-
-interface Project {
-  id: string;
-  path: string;
-  name: string;
-  worktrees: Worktree[];
-  selectedWorktree: string | null;
-}
 
 interface ProjectContextType {
   projects: Project[];
@@ -136,9 +123,7 @@ export function ProjectProvider({ children }: ProjectProviderProps) {
       );
 
       // Terminate sessions for each path
-      Promise.all(
-        pathsToTerminate.map((path) => backend.shell.terminateForWorktree(path))
-      )
+      Promise.all(pathsToTerminate.map((path) => backend.shell.terminateForWorktree(path)))
         .then((results) => {
           const totalTerminated = results.reduce((sum, r) => sum + r.count, 0);
           console.log(
