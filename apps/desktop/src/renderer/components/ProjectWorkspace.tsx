@@ -1,3 +1,5 @@
+import { useCallback } from 'react';
+import type { Worktree } from '@vibetree/core';
 import { WorktreePanel } from './WorktreePanel';
 import { RightPaneView } from './RightPaneView';
 import { useProjects } from '../contexts/ProjectContext';
@@ -11,6 +13,12 @@ interface ProjectWorkspaceProps {
 export function ProjectWorkspace({ projectId, theme, sidebarCollapsed }: ProjectWorkspaceProps) {
   const { getProject, setSelectedWorktree, updateProjectWorktrees } = useProjects();
   const project = getProject(projectId);
+
+  // Stable, because the panel reloads its worktrees when this changes
+  const handleWorktreesChange = useCallback(
+    (worktrees: Worktree[]) => updateProjectWorktrees(projectId, worktrees),
+    [projectId, updateProjectWorktrees]
+  );
 
   if (!project) {
     return (
@@ -28,7 +36,7 @@ export function ProjectWorkspace({ projectId, theme, sidebarCollapsed }: Project
           projectPath={project.path}
           selectedWorktree={project.selectedWorktree}
           onSelectWorktree={(worktree) => setSelectedWorktree(projectId, worktree)}
-          onWorktreesChange={(worktrees) => updateProjectWorktrees(projectId, worktrees)}
+          onWorktreesChange={handleWorktreesChange}
           initialWorktrees={project.worktrees}
         />
       </div>
