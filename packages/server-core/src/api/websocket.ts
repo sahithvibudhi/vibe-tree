@@ -8,7 +8,8 @@ import {
   getChangeSet,
   getFileDiff,
   addWorktree,
-  removeWorktree
+  removeWorktree,
+  validateProjects
 } from '@vibetree/core';
 import { ShellManager } from '../services/ShellManager';
 import { AgentStateTracker } from '../services/AgentStateTracker';
@@ -428,6 +429,18 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
 
           case 'agent:list': {
             respond('agent:list:response', await detectAgents());
+            break;
+          }
+
+          case 'project:validate': {
+            try {
+              respond(
+                'project:validate:response',
+                await validateProjects(message.payload.projectPaths)
+              );
+            } catch (error) {
+              respondError(error);
+            }
             break;
           }
 

@@ -132,6 +132,16 @@ describe('websocket API', () => {
     fs.rmSync(worktree, { recursive: true, force: true });
   });
 
+  it('says which folders can be opened as projects', async () => {
+    const ws = await connect(port);
+    const validate = () => request(ws, 'project:validate', { projectPaths: [worktree] });
+    expect(await validate()).toMatchObject([{ path: worktree, valid: false }]);
+
+    execFileSync('git', ['init'], { cwd: worktree, stdio: 'pipe' });
+    expect(await validate()).toMatchObject([{ path: worktree, valid: true }]);
+    ws.close();
+  });
+
   it('lists changed files and returns the diff of one', async () => {
     execFileSync('git', ['init', '-b', 'main'], { cwd: worktree, stdio: 'pipe' });
     fs.writeFileSync(path.join(worktree, 'new.txt'), 'hello\n');

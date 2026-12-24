@@ -58,9 +58,7 @@ test('terminal sessions survive a page reload with scrollback intact', async ({ 
   await page.keyboard.type('echo WEB_E2E_$((40+2))');
   await page.keyboard.press('Enter');
 
-  await expect
-    .poll(() => serializedTerminals(page), { timeout: 15000 })
-    .toContain('WEB_E2E_42');
+  await expect.poll(() => serializedTerminals(page), { timeout: 15000 }).toContain('WEB_E2E_42');
 
   // Reload the page: the session must survive on the server and its
   // scrollback must be replayed into a fresh terminal
@@ -69,9 +67,7 @@ test('terminal sessions survive a page reload with scrollback intact', async ({ 
 
   await openWorktree(page, BRANCH);
 
-  await expect
-    .poll(() => serializedTerminals(page), { timeout: 15000 })
-    .toContain('WEB_E2E_42');
+  await expect.poll(() => serializedTerminals(page), { timeout: 15000 }).toContain('WEB_E2E_42');
 });
 
 test('PWA manifest and service worker are wired up', async ({ page }) => {
@@ -87,4 +83,15 @@ test('PWA manifest and service worker are wired up', async ({ page }) => {
   expect(manifest.name).toBe('VibeTree');
   expect(manifest.display).toBe('standalone');
   expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
+});
+
+test('a folder that is not a repository opens no project', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Worktrees' })).toBeVisible({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Add project' }).click();
+  await page.getByLabel('Open a project').fill('/');
+  await page.getByRole('button', { name: 'Add Project', exact: true }).click();
+
+  await expect(page.getByText('Could not open /: Not a git repository')).toBeVisible();
+  await expect(page.getByLabel('Open a project')).toBeVisible();
 });

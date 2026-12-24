@@ -63,6 +63,12 @@ Object.defineProperty(window, 'electronAPI', {
       onOpenProject: vi.fn(() => () => {}),
       onOpenRecentProject: vi.fn(() => () => {})
     },
+    appSettings: {
+      get: vi.fn(() =>
+        Promise.resolve({ hasSeenOnboarding: true, openProjects: [], frontProject: null })
+      ),
+      update: vi.fn(() => Promise.resolve())
+    },
     shell: {
       terminateForWorktree: vi.fn(() => Promise.resolve({ success: true, count: 0 }))
     }

@@ -20,6 +20,9 @@ interface TasksContextType {
   actions: Omit<TasksActions, 'openTerminal'>;
   /** Tasks waiting for the user */
   needsYou: number;
+  recentProjects: RecentProject[];
+  /** Drops a folder from the recent projects */
+  forgetProject: (path: string) => void;
 }
 
 const TasksContext = createContext<TasksContextType | null>(null);
@@ -67,12 +70,25 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     loadConnections().catch(report);
   }, [loadConnections]);
 
+  const loadRecentProjects = useCallback(
+    () =>
+      window.electronAPI.recentProjects
+        .get()
+        .then(setRecentProjects)
+        .catch(() => setRecentProjects([])),
+    []
+  );
+
   useEffect(() => {
-    window.electronAPI.recentProjects
-      .get()
-      .then(setRecentProjects)
-      .catch(() => setRecentProjects([]));
-  }, [openProjects.length]);
+    void loadRecentProjects();
+  }, [loadRecentProjects, openProjects.length]);
+
+  const forgetProject = useCallback(
+    (path: string) => {
+      void window.electronAPI.recentProjects.remove(path).then(loadRecentProjects);
+    },
+    [loadRecentProjects]
+  );
 
   const projects = useMemo<TaskProject[]>(() => {
     const byPath = new Map(
@@ -115,6 +131,9 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const needsYou = [...groups.values()].filter((group) => group === 'needs-you').length;
   useTaskSounds(groups);
 
-  const value = useMemo(() => ({ data, actions, needsYou }), [data, actions, needsYou]);
+  const value = useMemo(
+    () => ({ data, actions, needsYou, recentProjects, forgetProject }),
+    [data, actions, needsYou, recentProjects, forgetProject]
+  );
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;
 }

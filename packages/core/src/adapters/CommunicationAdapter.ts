@@ -1,4 +1,5 @@
 import {
+  ProjectValidationResult,
   Worktree,
   GitStatus,
   ShellSession,
@@ -70,6 +71,11 @@ export interface CommunicationAdapter {
    * @returns Unsubscribe function
    */
   onShellExit(processId: string, callback: (code: number) => void): () => void;
+
+  /**
+   * Check that folders exist and are git repositories
+   */
+  validateProjects(projectPaths: string[]): Promise<ProjectValidationResult[]>;
 
   /**
    * List all git worktrees for a project
@@ -168,6 +174,7 @@ export abstract class BaseAdapter implements CommunicationAdapter {
   abstract onShellOutput(processId: string, callback: (data: string) => void): () => void;
   abstract onShellExit(processId: string, callback: (code: number) => void): () => void;
 
+  abstract validateProjects(projectPaths: string[]): Promise<ProjectValidationResult[]>;
   abstract listWorktrees(projectPath: string): Promise<Worktree[]>;
   abstract getGitStatus(worktreePath: string): Promise<GitStatus[]>;
   abstract getChangeSet(worktreePath: string, scope: DiffScope): Promise<ChangeSet>;

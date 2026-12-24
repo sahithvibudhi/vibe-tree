@@ -3,7 +3,7 @@ import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { addWorktree, listWorktrees } from './git';
+import { addWorktree, listWorktrees, validateProjects } from './git';
 
 describe('addWorktree', () => {
   let root: string;
@@ -38,5 +38,30 @@ describe('addWorktree', () => {
     await expect(addWorktree(repo, 'taken')).rejects.toThrow(
       /^a branch named 'taken' already exists$/
     );
+  });
+});
+
+describe('validateProjects', () => {
+  let root: string;
+
+  beforeEach(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'vibetree-validate-'));
+  });
+
+  afterEach(() => {
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it('says why each folder cannot be opened, in the order given', async () => {
+    const [notes, repo, gone] = ['notes', 'repo', 'gone'].map((name) => path.join(root, name));
+    fs.mkdirSync(notes);
+    fs.mkdirSync(repo);
+    execFileSync('git', ['init', '-q'], { cwd: repo });
+
+    expect(await validateProjects([notes, repo, gone])).toEqual([
+      { path: notes, valid: false, error: 'Not a git repository' },
+      { path: repo, name: 'repo', valid: true },
+      { path: gone, valid: false, error: 'Folder not found' }
+    ]);
   });
 });

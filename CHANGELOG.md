@@ -15,6 +15,8 @@ All notable changes to this project will be documented in this file.
 - A coconut that shows how your tasks are going
 - A day card with the tasks you finished, which you can copy as an image
 - Optional sounds when a task starts, needs you or is done, off by default
+- A starting page that connects your agents, opens a project and starts a first task
+- The desktop app reopens your projects on launch
 
 ### Changed
 - New look for the desktop and web apps, in light and dark, with new fonts and a branch graph in the worktree list
@@ -26,6 +28,7 @@ All notable changes to this project will be documented in this file.
 - Pressing Enter restarts a terminal whose shell has exited
 - Spaces around a new branch name are ignored
 - Git errors show only the reason
+- Opening a folder that is not a git repository says so instead of leaving an empty project
 - The Linux app is built on Ubuntu 22.04, so it runs on older distributions
 
 ### Security
