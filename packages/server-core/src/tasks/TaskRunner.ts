@@ -141,8 +141,10 @@ export class TaskRunner {
     if (!terminal.success || !terminal.processId) {
       throw new Error(terminal.error ?? 'The terminal did not open');
     }
+    const command = agentCommand(agent, mode, promptFile);
     if (terminal.isNew) await waitForOutput(terminal.processId, PROMPT_TIMEOUT_MS);
-    await terminals.write(terminal.processId, `${agentCommand(agent, mode, promptFile)}\r`);
+    // A new terminal has nothing to keep, so wipe the shell's greeting and this command
+    await terminals.write(terminal.processId, `${terminal.isNew ? 'clear; ' : ''}${command}\r`);
     return store.update(id, {
       sessionId: terminal.processId,
       startedAt: Date.now(),
