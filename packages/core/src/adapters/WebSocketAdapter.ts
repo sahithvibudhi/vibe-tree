@@ -1,5 +1,9 @@
 import { BaseAdapter } from './CommunicationAdapter';
 import type {
+  AgentAnswer,
+  AgentConnection,
+  AgentKind,
+  AgentSession,
   AgentStates,
   Worktree,
   GitStatus,
@@ -195,6 +199,27 @@ export class WebSocketAdapter extends BaseAdapter {
 
   onAgentStatesChanged(callback: (states: AgentStates) => void): () => void {
     return this.addEventListener('shell:agent-states-changed', callback);
+  }
+
+  async listAgentSessions(): Promise<AgentSession[]> {
+    return this.sendMessage('agent:list-sessions', {});
+  }
+
+  onAgentSessionsChanged(callback: (sessions: AgentSession[]) => void): () => void {
+    return this.addEventListener('agent:sessions-changed', callback);
+  }
+
+  /** Resolves with success: false when the request was already answered elsewhere */
+  async answerAgentRequest(requestId: string, answer: AgentAnswer): Promise<{ success: boolean }> {
+    return this.sendMessage('agent:answer', { requestId, answer });
+  }
+
+  async listAgentConnections(): Promise<AgentConnection[]> {
+    return this.sendMessage('agent:list-connections', {});
+  }
+
+  async setAgentConnected(agent: AgentKind, connected: boolean): Promise<AgentConnection> {
+    return this.sendMessage('agent:set-connected', { agent, connected });
   }
 
   async listWorktrees(projectPath: string): Promise<Worktree[]> {
