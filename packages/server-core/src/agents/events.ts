@@ -14,9 +14,17 @@ export interface ToolCall {
 export type NewAgentRequest =
   Omit<AgentApprovalRequest, 'id' | 'createdAt'> | Omit<AgentQuestionRequest, 'id' | 'createdAt'>;
 
-export type AgentEvent = { sessionId: string; cwd: string; transcriptPath?: string } & (
+export type AgentEvent = {
+  sessionId: string;
+  cwd: string;
+  transcriptPath?: string;
+  usage?: TokenUsage;
+} & (
   | { type: 'started' }
   | { type: 'working'; prompt: string }
+  /** The agent shows a prompt that can only be answered in its terminal */
+  | { type: 'waiting'; message?: string }
+  | { type: 'resumed' }
   | { type: 'request'; request: NewAgentRequest; call: ToolCall }
   | { type: 'tool-finished'; call: ToolCall }
   | { type: 'finished'; message?: string }
@@ -29,5 +37,8 @@ export type AgentEvent = { sessionId: string; cwd: string; transcriptPath?: stri
 export interface AgentAdapter {
   parse(payload: unknown): AgentEvent | null;
   formatAnswer(answer: AgentAnswer, call: ToolCall): unknown;
-  readUsage(transcriptPath: string): Promise<TokenUsage | undefined>;
+  /** For agents whose events carry no usage */
+  readUsage?(transcriptPath: string): Promise<TokenUsage | undefined>;
+  /** Set when the terminal shows no prompt of its own until VibeTree replies */
+  hidesPromptWhileAsking?: boolean;
 }
