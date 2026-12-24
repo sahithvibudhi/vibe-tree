@@ -2,7 +2,7 @@
 
 > One screen for all your coding agents. A free, MIT licensed desktop app that shows which of your Claude Code, Codex, OpenCode and Pi tasks need you, with a web app and CLI. Any other terminal agent, such as Gemini CLI or Aider, runs in a worktree's terminal.
 
-VibeTree gives every agent its own git worktree: an isolated checkout with its own branch and a persistent terminal, so several agents can work on one repository without touching each other's files. Sessions live on a local server and survive reloads and reconnects. Everything runs on the user's machine; there is no cloud component and no telemetry.
+VibeTree gives every agent its own git worktree: an isolated checkout with its own branch and a persistent terminal, so several agents can work on one repository without touching each other's files. Sessions live on a local server and survive reloads and reconnects. Everything runs on the user's machine; there is no cloud component. The desktop app shares anonymous usage only if the user agrees, and never sends code or prompts.
 
 ## Docs
 
@@ -11,6 +11,7 @@ VibeTree gives every agent its own git worktree: an isolated checkout with its o
 - [CLI](https://sahithvibudhi.github.io/vibe-tree/docs/cli.html): the vibetree command line client, commands, flags
 - [Worktree hooks](https://sahithvibudhi.github.io/vibe-tree/docs/hooks.html): post-create and pre-remove scripts, environment variables
 - [Configuration](https://sahithvibudhi.github.io/vibe-tree/docs/config.html): server environment variables, project agent presets, keyboard shortcuts
+- [Telemetry](https://sahithvibudhi.github.io/vibe-tree/docs/telemetry.html): what the desktop app sends if the user agrees, and how to turn it off
 - [Troubleshooting](https://sahithvibudhi.github.io/vibe-tree/docs/troubleshooting.html): common issues and fixes
 
 ## Project
