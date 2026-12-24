@@ -11,7 +11,9 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./theme.css": "./src/theme/theme.css",
+    "./tailwind-preset": "./src/theme/tailwind-preset.cjs"
   },
   "scripts": {
     "build": "node build.js",
