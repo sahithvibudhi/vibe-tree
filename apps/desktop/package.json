@@ -61,7 +61,7 @@
     "autoprefixer": "^10.4.16",
     "concurrently": "^8.2.2",
     "electron": "38.0.0",
-    "electron-builder": "^24.9.1",
+    "electron-builder": "^26.18.0",
     "eslint": "^8.56.0",
     "eslint-plugin-react": "^7.33.2",
     "eslint-plugin-react-hooks": "^4.6.0",
@@ -85,6 +85,7 @@
     "@radix-ui/react-tabs": "^1.1.12",
     "@radix-ui/react-toast": "^1.1.5",
     "@vibetree/core": "workspace:*",
+    "@vibetree/server-core": "workspace:*",
     "@vibetree/ui": "workspace:*",
     "@xterm/addon-clipboard": "^0.2.0-beta.101",
     "@xterm/addon-fit": "^0.11.0-beta.118",
@@ -105,7 +106,6 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-reverse-portal": "^2.3.0",
-    "tailwind-merge": "^2.2.0",
-    "@vibetree/server-core": "workspace:*"
+    "tailwind-merge": "^2.2.0"
   }
 }
