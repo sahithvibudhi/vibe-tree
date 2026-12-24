@@ -29,7 +29,7 @@ Object.defineProperty(window, 'electronAPI', {
   writable: true,
   value: {
     app: {
-      getInfo: vi.fn(() => Promise.resolve({ version: '1.2.3' }))
+      getInfo: vi.fn(() => Promise.resolve({ version: '1.2.3', homeDir: '/home/sam' }))
     },
     schedulerHistory: {
       get: vi.fn(() => Promise.resolve([])),

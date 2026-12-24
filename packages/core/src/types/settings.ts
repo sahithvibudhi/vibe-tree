@@ -68,4 +68,5 @@ export type SettingsSection = 'general' | 'connections' | 'terminal' | 'notifica
 
 export interface AppInfo {
   version: string;
+  homeDir: string;
 }

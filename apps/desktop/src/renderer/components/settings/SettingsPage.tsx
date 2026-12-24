@@ -1,4 +1,4 @@
-import type { SettingsSection, ThemePreference } from '@vibetree/core';
+import type { SettingsSection, Theme, ThemePreference } from '@vibetree/core';
 import { SettingsScreen, type SettingsPane } from '@vibetree/ui';
 import { AboutSettings } from './AboutSettings';
 import { ConnectionSettings } from './ConnectionSettings';
@@ -10,23 +10,31 @@ interface SettingsPageProps {
   section: SettingsSection;
   onSelect: (section: SettingsSection) => void;
   onClose: () => void;
-  theme: ThemePreference;
+  /** The theme on screen, whichever way it was chosen */
+  theme: Theme;
+  themePreference: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
 }
 
-export function SettingsPage({ section, theme, onThemeChange, ...screen }: SettingsPageProps) {
+export function SettingsPage({
+  section,
+  theme,
+  themePreference,
+  onThemeChange,
+  ...screen
+}: SettingsPageProps) {
   const panes: SettingsPane<SettingsSection>[] = [
     {
       id: 'general',
       title: 'General',
       description: 'Applies to every project.',
-      content: <GeneralSettings theme={theme} onThemeChange={onThemeChange} />
+      content: <GeneralSettings theme={themePreference} onThemeChange={onThemeChange} />
     },
     {
       id: 'connections',
       title: 'Connections',
       description: 'What VibeTree can work with on this computer.',
-      content: <ConnectionSettings />
+      content: <ConnectionSettings theme={theme} />
     },
     {
       id: 'terminal',

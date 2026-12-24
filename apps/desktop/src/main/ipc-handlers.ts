@@ -15,7 +15,10 @@ import * as os from 'os';
 import * as path from 'path';
 
 export function registerIpcHandlers(mainWindow: BrowserWindow | null, telemetry: Telemetry) {
-  ipcMain.handle('app:get-info', (): AppInfo => ({ version: app.getVersion() }));
+  ipcMain.handle('app:get-info', (): AppInfo => ({
+    version: app.getVersion(),
+    homeDir: os.homedir()
+  }));
 
   // Theme handling
   ipcMain.handle('theme:get', () => {

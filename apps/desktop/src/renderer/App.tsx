@@ -135,7 +135,8 @@ function AppContent() {
         section={settingsSection}
         onSelect={openSettings}
         onClose={closeSettings}
-        theme={preference}
+        theme={theme}
+        themePreference={preference}
         onThemeChange={setPreference}
       />
     </div>
