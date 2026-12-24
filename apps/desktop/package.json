@@ -22,6 +22,7 @@
     "build:renderer": "vite build",
     "start": "electron .",
     "package": "electron-builder",
+    "smoke:packaged": "node scripts/smoke-packaged.mjs",
     "lint": "eslint . --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
     "test": "vitest",

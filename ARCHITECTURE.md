@@ -62,10 +62,12 @@ vibe-tree/
 
 Off by default. `packages/server-core/src/config.ts` is the single typed source of configuration (a future in-app password setup only has to write here). Modes:
 
-- **Embedded (desktop)**: loopback + static per-launch token; safe by construction.
+- **Embedded (desktop)**: loopback + static per-launch token, required on every API request and WebSocket connection.
 - **Open (default standalone)**: unauthenticated; the server warns when bound to 0.0.0.0.
 - **Password**: `AUTH_REQUIRED=true` + `VIBETREE_USERNAME`/`VIBETREE_PASSWORD`; the web app shows a login page and uses session tokens.
-- **QR device pairing**: short-lived tokens exchanged for 7-day JWTs.
+- **QR device pairing**: short-lived tokens exchanged for 7-day JWTs. Creating one requires being signed in.
+
+The standalone server also checks the `Origin` header (`packages/server-core/src/auth/origin.ts`): browsers may connect only from the server's own hostname, or from an origin listed in `VIBETREE_ALLOWED_ORIGINS`.
 
 ## Testing
 
