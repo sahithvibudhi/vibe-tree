@@ -108,6 +108,17 @@ describe('agent plugins', () => {
       });
     });
 
+    it.each([undefined, 'ask', { bash: 'ask' }])(
+      'adds its tools without loosening the permission %o',
+      async (permission) => {
+        const config = { mcp: { db: {} }, permission };
+        await hooks.config(config);
+        expect(Object.keys(config.mcp)).toEqual(['db', 'vibetree']);
+        const own = typeof permission === 'string' ? { '*': permission } : permission;
+        expect(config.permission).toEqual({ ...own, 'vibetree_*': 'allow' });
+      }
+    );
+
     it('reports a turn with the usage of the whole session', async () => {
       await prompt('main', 'fix it');
       expect(session()).toMatchObject({

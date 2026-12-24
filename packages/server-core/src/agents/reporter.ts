@@ -2,22 +2,56 @@ import fs from 'fs/promises';
 import path from 'path';
 
 /**
- * The hook command every agent runs. Terminals opened by VibeTree pass the
- * server address in the environment; agents started elsewhere read it from
- * the endpoint file. With no server to reach it exits quietly, so agents work
- * normally while VibeTree is closed.
+ * Finds the server for the scripts below. Terminals opened by VibeTree pass
+ * its address in the environment; agents started elsewhere read it from the
+ * endpoint file.
+ */
+const LOCATE = `locate() {
+  [ -n "$VIBETREE_REPORT_URL" ] && url=$VIBETREE_REPORT_URL token=$VIBETREE_REPORT_TOKEN && return
+  endpoint="$(dirname "$0")/endpoint"
+  [ -r "$endpoint" ] && { read -r url; read -r token; } < "$endpoint"
+}
+post() {
+  curl -sf --noproxy '*' --connect-timeout 1 -X POST \\
+    -H "Authorization: Bearer $token" \\
+    -H "Content-Type: application/json" \\
+    -H "X-VibeTree-Cwd: $PWD" \\
+    --data-binary @- "$url/$1"
+}
+`;
+
+/**
+ * The hook command every agent runs. With no server to reach it exits
+ * quietly, so agents work normally while VibeTree is closed.
  */
 const REPORT_SCRIPT = `#!/bin/sh
-if [ -z "$VIBETREE_REPORT_URL" ]; then
-  endpoint="$(dirname "$0")/endpoint"
-  [ -r "$endpoint" ] || exit 0
-  { read -r VIBETREE_REPORT_URL; read -r VIBETREE_REPORT_TOKEN; } < "$endpoint"
-fi
-curl -sf --noproxy '*' --connect-timeout 1 -X POST \\
-  -H "Authorization: Bearer $VIBETREE_REPORT_TOKEN" \\
-  -H "Content-Type: application/json" \\
-  --data-binary @- "$VIBETREE_REPORT_URL/$1"
+${LOCATE}
+locate && post "$1"
 exit 0
+`;
+
+/**
+ * A stdio MCP server that passes each message on to VibeTree. While VibeTree
+ * is closed it answers by itself and offers no tools, so agents do not show a
+ * failed server.
+ */
+const MCP_SCRIPT = `#!/bin/sh
+${LOCATE}
+while IFS= read -r message; do
+  if locate && reply="$(printf '%s' "$message" | post "mcp/$1")"; then
+    [ -n "$reply" ] && printf '%s\\n' "$reply"
+    continue
+  fi
+  id="$(printf '%s' "$message" | sed -n 's/.*"id":\\("[^"]*"\\|[0-9][0-9]*\\).*/\\1/p')"
+  [ -n "$id" ] || continue
+  case "$message" in
+    *'"method":"initialize"'*)
+      version="$(printf '%s' "$message" | sed 's/.*"protocolVersion":"\\([^"]*\\)".*/\\1/')"
+      printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":"%s","capabilities":{},"serverInfo":{"name":"vibetree","version":"0"}}}\\n' "$id" "$version" ;;
+    *)
+      printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32000,"message":"VibeTree is not running"}}\\n' "$id" ;;
+  esac
+done
 `;
 
 export function reporterDir(homeDir: string): string {
@@ -28,9 +62,14 @@ export function reporterScript(homeDir: string): string {
   return path.join(reporterDir(homeDir), 'report.sh');
 }
 
-export async function installReporter(homeDir: string): Promise<void> {
+export function mcpScript(homeDir: string): string {
+  return path.join(reporterDir(homeDir), 'mcp.sh');
+}
+
+export async function installScripts(homeDir: string): Promise<void> {
   await fs.mkdir(reporterDir(homeDir), { recursive: true });
   await fs.writeFile(reporterScript(homeDir), REPORT_SCRIPT, { mode: 0o755 });
+  await fs.writeFile(mcpScript(homeDir), MCP_SCRIPT, { mode: 0o755 });
 }
 
 export function endpointFile(homeDir: string): string {

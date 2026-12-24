@@ -2,13 +2,13 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import type { AgentConnector } from './connector';
+import type { AgentConnector } from './AgentConnector';
 import { createConnectors } from './connectors';
 
 describe.each([
   { agent: 'claude', file: '.claude/settings.json' },
   { agent: 'codex', file: '.codex/hooks.json' }
-] as const)('HookConnection for $agent', ({ agent, file }) => {
+] as const)('connecting $agent', ({ agent, file }) => {
   let home: string;
   let settingsPath: string;
   let connection: AgentConnector;

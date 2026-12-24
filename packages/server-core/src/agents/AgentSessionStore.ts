@@ -38,6 +38,13 @@ export class AgentSessionStore {
     return [...this.sessions.values()];
   }
 
+  /** The matching session that reported last */
+  findLatest(matches: (session: AgentSession) => boolean): AgentSession | undefined {
+    return this.list()
+      .filter(matches)
+      .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+  }
+
   onChange(listener: ChangeListener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -127,6 +134,13 @@ export class AgentSessionStore {
     const session = this.sessions.get(sessionId);
     if (!session || isDeepStrictEqual(session.usage, usage)) return;
     session.usage = usage;
+    this.touch(session);
+  }
+
+  setHeadline(sessionId: string, headline: string): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+    session.headline = headline;
     this.touch(session);
   }
 

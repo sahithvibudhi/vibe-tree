@@ -1,10 +1,12 @@
 import path from 'path';
 import type { AgentKind } from '@vibetree/core';
-import type { AgentConnector } from './connector';
-import { HookConnection, type HookOptions } from './HookConnection';
+import { AgentConnector } from './AgentConnector';
+import { HookConfig, type HookOptions } from './hook-config';
+import { ClaudeMcpConfig, CodexMcpConfig } from './mcp-config';
 import { openCodePlugin } from './opencode-plugin';
+import { OwnFile } from './OwnFile';
 import { piExtension } from './pi-extension';
-import { PluginConnection } from './PluginConnection';
+import { SKILL } from './skill';
 
 const DAY_SECONDS = 24 * 60 * 60;
 
@@ -40,26 +42,33 @@ export function createConnectors(
   env: NodeJS.ProcessEnv = process.env
 ): Record<AgentKind, AgentConnector> {
   const claudeDir = env.CLAUDE_CONFIG_DIR || path.join(homeDir, '.claude');
+  const claudeSettings = path.join(claudeDir, 'settings.json');
+  const claudeState = path.join(env.CLAUDE_CONFIG_DIR || homeDir, '.claude.json');
   const codexDir = env.CODEX_HOME || path.join(homeDir, '.codex');
+  const codexHooks = path.join(codexDir, 'hooks.json');
   const openCodeDir = path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'opencode');
+  const openCodeFile = path.join(openCodeDir, 'plugins', 'vibetree.js');
   const piDir = env.PI_CODING_AGENT_DIR || path.join(homeDir, '.pi', 'agent');
+  const piFile = path.join(piDir, 'extensions', 'vibetree.js');
+
+  const skill = (configDir: string) =>
+    new OwnFile(path.join(configDir, 'skills', 'vibetree', 'SKILL.md'), SKILL, true);
+
   return {
-    claude: new HookConnection(
-      'claude',
-      homeDir,
-      path.join(claudeDir, 'settings.json'),
-      CLAUDE_HOOKS
-    ),
-    codex: new HookConnection('codex', homeDir, path.join(codexDir, 'hooks.json'), CODEX_HOOKS),
-    opencode: new PluginConnection(
-      'opencode',
-      path.join(openCodeDir, 'plugins', 'vibetree.js'),
-      openCodePlugin(homeDir)
-    ),
-    pi: new PluginConnection(
-      'pi',
-      path.join(piDir, 'extensions', 'vibetree.js'),
-      piExtension(homeDir)
-    )
+    claude: new AgentConnector('claude', claudeSettings, [
+      new HookConfig('claude', homeDir, claudeSettings, CLAUDE_HOOKS),
+      new ClaudeMcpConfig(homeDir, claudeState, claudeSettings),
+      skill(claudeDir)
+    ]),
+    codex: new AgentConnector('codex', codexHooks, [
+      new HookConfig('codex', homeDir, codexHooks, CODEX_HOOKS),
+      new CodexMcpConfig(homeDir, path.join(codexDir, 'config.toml')),
+      skill(codexDir)
+    ]),
+    opencode: new AgentConnector('opencode', openCodeFile, [
+      new OwnFile(openCodeFile, openCodePlugin(homeDir)),
+      skill(openCodeDir)
+    ]),
+    pi: new AgentConnector('pi', piFile, [new OwnFile(piFile, piExtension(homeDir)), skill(piDir)])
   };
 }

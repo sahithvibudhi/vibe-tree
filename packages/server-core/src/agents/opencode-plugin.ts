@@ -1,4 +1,6 @@
+import { MCP_SERVER_NAME } from './mcp';
 import { reportFunction } from './plugin-source';
+import { mcpScript } from './reporter';
 
 /** A plugin for OpenCode's global plugin folder */
 export function openCodePlugin(homeDir: string): string {
@@ -105,6 +107,13 @@ export const VibeTree = async ({ client }) => {
   }
 
   return {
+    config: async (config) => {
+      const command = ['sh', ${JSON.stringify(mcpScript(homeDir))}, 'opencode']
+      config.mcp = { ...config.mcp, ${MCP_SERVER_NAME}: { type: 'local', command } }
+      const { permission } = config
+      const rules = typeof permission === 'string' ? { '*': permission } : permission
+      config.permission = { ...rules, '${MCP_SERVER_NAME}_*': 'allow' }
+    },
     event: async ({ event }) => {
       await handlers[event.type]?.(event.properties)
     },

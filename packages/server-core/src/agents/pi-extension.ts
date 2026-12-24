@@ -1,4 +1,6 @@
+import { MCP_SERVER_NAME } from './mcp';
 import { reportFunction } from './plugin-source';
+import { mcpScript } from './reporter';
 
 /** An extension for Pi's global extensions folder */
 export function piExtension(homeDir: string): string {
@@ -28,6 +30,9 @@ const textOf = (message) =>
 
 export default function (pi) {
   let waiting = false
+
+  const args = [${JSON.stringify(mcpScript(homeDir))}, 'pi']
+  pi.registerMcpServer?.('${MCP_SERVER_NAME}', { command: 'sh', args, exposure: 'direct' })
 
   pi.on('session_start', (_event, ctx) => send(ctx, 'started'))
   pi.on('before_agent_start', async (event, ctx) => {
