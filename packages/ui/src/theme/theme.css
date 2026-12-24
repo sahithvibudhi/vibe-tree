@@ -38,6 +38,10 @@
   --input: 115 10.2% 76.9%;
   --ring: 152.7 62.5% 26.5%;
   --radius: 0.5rem;
+  --diff-added: 140 42% 92%;
+  --diff-added-word: 143 48% 78%;
+  --diff-removed: 10 70% 95%;
+  --diff-removed-word: 9 78% 84%;
   color-scheme: light;
 }
 
@@ -65,6 +69,10 @@
   --border: 150 13.3% 17.6%;
   --input: 146.2 12.1% 25.9%;
   --ring: 148.5 55.7% 63.7%;
+  --diff-added: 150 32% 13%;
+  --diff-added-word: 150 40% 23%;
+  --diff-removed: 6 26% 14%;
+  --diff-removed-word: 6 38% 27%;
   color-scheme: dark;
 }
 
@@ -79,4 +87,24 @@ body {
     sans-serif;
   font-size: 13px;
   line-height: 1.4;
+}
+
+.diff-tailwindcss-wrapper[data-theme] .diff-style-root.diff-style-root {
+  --diff-border--: hsl(var(--border));
+  --diff-plain-content--: hsl(var(--background));
+  --diff-plain-lineNumber--: hsl(var(--background));
+  --diff-expand-content--: hsl(var(--background));
+  --diff-expand-lineNumber--: hsl(var(--background));
+  --diff-empty-content--: hsl(var(--muted) / 0.45);
+  --diff-hunk-content--: hsl(var(--muted));
+  --diff-hunk-lineNumber--: hsl(var(--muted));
+  --diff-hunk-content-color--: hsl(var(--muted-foreground));
+  --diff-plain-lineNumber-color--: hsl(var(--muted-foreground));
+  --diff-expand-lineNumber-color--: hsl(var(--muted-foreground));
+  --diff-add-content--: hsl(var(--diff-added));
+  --diff-add-lineNumber--: hsl(var(--diff-added));
+  --diff-add-content-highlight--: hsl(var(--diff-added-word));
+  --diff-del-content--: hsl(var(--diff-removed));
+  --diff-del-lineNumber--: hsl(var(--diff-removed));
+  --diff-del-content-highlight--: hsl(var(--diff-removed-word));
 }
