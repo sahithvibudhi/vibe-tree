@@ -86,7 +86,7 @@
     <div class="give">
       <div>
         <h2>Ask your agent to install it</h2>
-        <p class="lead">Paste this into Claude Code, Codex, OpenCode, Pi or any agent that can run commands on your computer. It asks you before anything that needs your password or gets past a security warning.</p>
+        <p class="lead">Paste this into Claude Code, Codex, OpenCode, Pi or any agent that can run commands on your computer. It asks before using your password, and leaves security warnings to you.</p>
         <button class="btn" data-copy id="copy-full"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy install prompt</span></button>
         <div id="helper"></div>
       </div>
@@ -104,8 +104,7 @@ https://github.com/sahithvibudhi/vibe-tree/releases/latest
    - Windows: the Setup .exe
    - Linux (x86-64 only): the .deb, or the .AppImage
 
-3. Open VibeTree. It isn't notarized by Apple yet, so a Mac may block it the first time. If so, tell me to click Open Anyway in System Settings > Privacy & Security. If macOS says it's damaged, explain what this command does and ask me before you run it:
-   xattr -dr com.apple.quarantine /Applications/VibeTree.app
+3. Open VibeTree. It isn't notarized by Apple yet, so a Mac may block it the first time. If so, tell me to click Open Anyway in System Settings > Privacy & Security. Let me do that myself, and don't turn off any protection.
 
 4. Tell me which of these agents I have: Claude Code, Codex, OpenCode, Pi. Then tell me to open a git project in VibeTree and start a task.
 
@@ -141,7 +140,7 @@ Ask me before you use sudo, and don't change any other settings.</pre><button cl
     <div id="faq">
       <details open><summary>Where does my code go?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>VibeTree runs on your computer and has no cloud service. Your agents still talk to their own providers. The desktop app asks once whether it may share <a href="docs/telemetry.html">anonymous usage</a>, and never sends code or prompts.</p></details>
       <details><summary>Is it free?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. It's open source under the MIT license. You use the agents and subscriptions you already have.</p></details>
-      <details><summary>Why does my Mac block it?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>Apple hasn't notarized it yet. Try to open it once, then click Open Anyway in System Settings > Privacy &amp; Security. If it says the app is damaged, run <code>xattr -dr com.apple.quarantine /Applications/VibeTree.app</code>.</p></details>
+      <details><summary>Why does my Mac block it?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>Apple hasn't notarized it yet. Try to open it once, then click Open Anyway in System Settings > Privacy &amp; Security.</p></details>
       <details><summary>What is a worktree?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>A second folder for the same git repository, on its own branch. VibeTree makes one for each task, so agents can work at the same time without overwriting each other.</p></details>
       <details><summary>Can I use it from my phone?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>Partly. Run the server where your code is, then scan its QR code to get worktrees, terminals and diffs in the browser. Tasks is only in the desktop app for now. <a href="docs/server.html">Set up the server</a></p></details>
     </div>
@@ -201,7 +200,7 @@ Ask me before you use sudo, and don't change any other settings.</pre><button cl
       "name": "Why does my Mac block it?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Apple hasn't notarized it yet. Try to open it once, then click Open Anyway in System Settings > Privacy & Security. If it says the app is damaged, run xattr -dr com.apple.quarantine /Applications/VibeTree.app."
+        "text": "Apple hasn't notarized it yet. Try to open it once, then click Open Anyway in System Settings > Privacy & Security."
       }
     },
     {

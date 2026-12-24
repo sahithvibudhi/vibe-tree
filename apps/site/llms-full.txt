@@ -17,7 +17,7 @@ Download the dmg from the latest release (Intel and Apple Silicon), or install t
 $ brew install --cask sahithvibudhi/tap/vibetree
 ```
 
-Note: macOS blocks the first launch because Apple hasn't notarized VibeTree yet. Try to open it once, then click Open Anyway in System Settings > Privacy & Security. If it says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/VibeTree.app`.
+Note: macOS blocks the first launch because Apple hasn't notarized VibeTree yet. Try to open it once, then click Open Anyway in System Settings > Privacy & Security.
 
 #### Windows
 
@@ -210,7 +210,7 @@ The short list of things that go wrong, and the fix for each.
 
 ### macOS blocks the app
 
-Apple hasn't notarized VibeTree yet, so macOS blocks the first launch. Try to open it once, then click Open Anyway in System Settings > Privacy & Security. If it says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/VibeTree.app`, then open it again.
+Apple hasn't notarized VibeTree yet, so macOS blocks the first launch. Try to open it once, then click Open Anyway in System Settings > Privacy & Security. If it says the app is damaged, you have v0.3.0. Install the latest release instead, which fixes this.
 
 ### Port already in use
 

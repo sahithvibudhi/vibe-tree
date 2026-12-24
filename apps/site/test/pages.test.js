@@ -44,8 +44,9 @@ test('the install steps use the same Homebrew command everywhere', () => {
   }
 });
 
-test('the prompt tells the agent to ask before sudo and before clearing quarantine', () => {
-  assert.match(prompt, /ask me before you run it:\s+xattr/);
+test('the prompt tells the agent to leave security warnings to the person', () => {
+  assert.match(prompt, /don't turn off any protection/);
+  assert.doesNotMatch(prompt, /xattr/);
   assert.match(prompt, /Ask me before you use sudo/);
 });
 

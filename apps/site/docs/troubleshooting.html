@@ -41,7 +41,7 @@
 
 <h2>macOS blocks the app</h2>
 <p>Apple hasn't notarized VibeTree yet, so macOS blocks the first launch. Try to open it once, then click Open Anyway in System Settings &gt; Privacy &amp; Security.</p>
-<p>If it says the app is damaged, run <code>xattr -dr com.apple.quarantine /Applications/VibeTree.app</code>, then open it again.</p>
+<p>If it says the app is damaged, you have v0.3.0. Install the <a href="https://github.com/sahithvibudhi/vibe-tree/releases/latest">latest release</a> instead, which fixes this.</p>
 
 <h2>Port already in use</h2>
 <p>The standalone server defaults to port 3002. Pick another with <code>PORT=3010 pnpm start:server</code>. The desktop app's embedded server always uses a free ephemeral port, so it never conflicts.</p>
