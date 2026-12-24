@@ -38,6 +38,11 @@ export function groupOf(status: TaskStatus): TaskGroup {
   return GROUP_OF[status];
 }
 
+/** The terminal a task's agent runs in, wherever it is opened from */
+export function taskTerminalId({ id }: Pick<Task, 'id'>): string {
+  return `task-${id}`;
+}
+
 /** What the task's agent last reported about itself, if it reports at all */
 export function sessionForTask(task: Task, sessions: AgentSession[]): AgentSession | undefined {
   if (!task.sessionId) return undefined;

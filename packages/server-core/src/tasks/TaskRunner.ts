@@ -3,6 +3,7 @@ import path from 'path';
 import {
   addWorktree,
   executeGitCommand,
+  taskTerminalId,
   worktreePathFor,
   type AgentSession,
   type AgentState,
@@ -135,7 +136,7 @@ export class TaskRunner {
     const promptFile = this.writePrompt(id, prompt);
     const terminal = await terminals.open({
       worktreePath,
-      terminalId: `task-${id}`
+      terminalId: taskTerminalId({ id })
     });
     if (!terminal.success || !terminal.processId) {
       throw new Error(terminal.error ?? 'The terminal did not open');
