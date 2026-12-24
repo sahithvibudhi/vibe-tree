@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 - Tasks: the desktop app opens on one list of work across projects and agents. Each task gets its own branch, worktree and agent
 - Answer approvals and questions from a task instead of the terminal, once the agent is connected
+- Approvals for file edits show the added and removed lines
+- Tasks show when Claude Code asks whether to trust a folder
 - Claude Code, Codex, OpenCode and Pi can report their status and token usage to VibeTree
 - Connected agents can hand over pull requests and messages for you to review
 - The Changes screen shows everything since a branch left its base, including commits and new files, and follows edits as they happen
@@ -29,6 +31,7 @@ All notable changes to this project will be documented in this file.
 - Pressing Enter restarts a terminal whose shell has exited
 - Spaces around a new branch name are ignored
 - Git errors show only the reason
+- Project tabs in the web app scroll on phones
 - Opening a folder that is not a git repository says so instead of leaving an empty project
 - The Linux app is built on Ubuntu 22.04, so it runs on older distributions
 
