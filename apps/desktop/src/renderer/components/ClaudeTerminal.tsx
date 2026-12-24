@@ -108,6 +108,8 @@ export function ClaudeTerminal({
   // fast worktree switches): a stale run must not register listeners, or
   // every keystroke gets written to the PTY once per leaked listener
   const startEpochRef = useRef(0);
+  const shellExitedRef = useRef(false);
+  const [shellRestarts, setShellRestarts] = useState(0);
   const [detectedIDEs, setDetectedIDEs] = useState<Array<{ name: string; command: string }>>([]);
   const [searchVisible, setSearchVisible] = useState(false);
   const searchVisibleRef = useRef(false);
@@ -644,6 +646,8 @@ export function ClaudeTerminal({
     if (!terminal || !worktreePath) return;
 
     const epoch = ++startEpochRef.current;
+    const isRestart = shellExitedRef.current;
+    shellExitedRef.current = false;
 
     // Clean up old listeners first
     removeListenersRef.current.forEach((remove) => remove());
@@ -690,7 +694,8 @@ export function ClaudeTerminal({
 
         // Handle terminal state
         if (result.isNew) {
-          terminal.clear();
+          // Output from the shell that exited stays readable above the new one
+          if (!isRestart) terminal.clear();
         } else {
           // Prefer the local serialized snapshot (preserves colors and cursor
           // across tab switches); fall back to the server-side scrollback
@@ -744,6 +749,8 @@ export function ClaudeTerminal({
             if (data === '\r' || data === '\n' || data.includes('\r') || data.includes('\n')) {
               window.electronAPI.claudeNotification.markUserInput(processIdRef.current);
             }
+          } else if (shellExitedRef.current && data === '\r') {
+            setShellRestarts((count) => count + 1);
           }
         });
 
@@ -756,9 +763,13 @@ export function ClaudeTerminal({
 
         // Set up exit listener
         const removeExitListener = backend.shell.onExit(result.processId!, (code) => {
-          terminal.writeln(`\r\n[Shell exited with code ${code}]`);
+          terminal.writeln(
+            `\r\n[Shell exited with code ${code}. Press Enter to start a new shell.]`
+          );
           const exitedProcessId = processIdRef.current;
           processIdRef.current = '';
+          shellExitedRef.current = true;
+          setNotificationsEnabled(false);
 
           // Clean up scheduler state when PTY exits
           if (exitedProcessId) {
@@ -807,7 +818,7 @@ export function ClaudeTerminal({
       removeListenersRef.current.forEach((remove) => remove());
       removeListenersRef.current = [];
     };
-  }, [terminal, worktreePath, terminalId]);
+  }, [terminal, worktreePath, terminalId, shellRestarts]);
 
   // Detect available IDEs
   useEffect(() => {

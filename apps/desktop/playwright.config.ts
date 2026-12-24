@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { isolateShellProfile } from './e2e/helpers/shell-profile';
+
+isolateShellProfile();
 
 export default defineConfig({
   testDir: './e2e',

@@ -7,7 +7,7 @@ import {
   WorktreeRemoveResult,
   ProjectValidationResult
 } from '../types';
-import { parseWorktrees, parseGitStatus } from './git-parser';
+import { formatGitError, parseWorktrees, parseGitStatus } from './git-parser';
 import { runWorktreeHookIfPresent } from './worktree-hooks';
 
 /**
@@ -67,7 +67,7 @@ function runGit(
       if (code !== null && okExitCodes.includes(code)) {
         resolve(stdout);
       } else {
-        reject(new Error(stderr || `Git command failed: git ${args.join(' ')}`));
+        reject(new Error(formatGitError(stderr) || `Git command failed: git ${args.join(' ')}`));
       }
     });
   });
@@ -158,13 +158,14 @@ export function worktreePathFor(projectPath: string, branchName: string): string
 /**
  * Create a new git worktree with a new branch
  * @param projectPath - Path to the main git repository
- * @param branchName - Name for the new branch
+ * @param requestedBranch - Name for the new branch; surrounding whitespace is ignored
  * @returns Result with new worktree path and branch name
  */
 export async function addWorktree(
   projectPath: string,
-  branchName: string
+  requestedBranch: string
 ): Promise<WorktreeAddResult> {
+  const branchName = requestedBranch.trim();
   const worktreePath = worktreePathFor(projectPath, branchName);
 
   await executeGitCommand(['worktree', 'add', '-b', branchName, worktreePath], projectPath);
