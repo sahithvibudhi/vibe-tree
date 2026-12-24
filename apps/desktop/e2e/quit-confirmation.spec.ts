@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { _electron as electron } from 'playwright';
-import { closeElectronApp } from './helpers/test-launcher';
+import { cleanupTestGitRepo, createTestGitRepo } from './helpers/test-git-repo';
+import { closeElectronApp, launchElectronApp } from './helpers/test-launcher';
+import type { ShellSessionManager } from '@vibetree/core';
 import path from 'path';
 import fs from 'fs';
 
@@ -81,5 +83,49 @@ test.describe('Quit Confirmation Dialog', () => {
     await closeElectronApp(electronApp);
 
     // If we get here without hanging, the test passed
+  });
+
+  test('exits cleanly when quit is requested again while terminals are closing', async () => {
+    const { repoPath } = createTestGitRepo({ nameSuffix: 'repo-quit-twice' });
+    const electronApp = await launchElectronApp();
+    try {
+      const page = await electronApp.firstWindow();
+      await electronApp.evaluate(({ dialog }, filePath) => {
+        dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] });
+      }, repoPath);
+      await page.getByRole('button', { name: 'Open Project Folder' }).click();
+      await page.locator('button[data-worktree-branch="main"]').click();
+      await expect
+        .poll(() =>
+          electronApp.evaluate(() => {
+            const { __vibetreeSessionManager: manager } = global as unknown as {
+              __vibetreeSessionManager: ShellSessionManager;
+            };
+            return manager.getAllSessions().length;
+          })
+        )
+        .toBe(1);
+
+      const appProcess = electronApp.process();
+      const exited = new Promise((resolve) =>
+        appProcess.once('exit', (code, signal) => resolve({ code, signal }))
+      );
+      await electronApp.evaluate(({ app }) => {
+        const { __vibetreeSessionManager: manager } = global as unknown as {
+          __vibetreeSessionManager: ShellSessionManager;
+        };
+        // node-pty aborts the app if a shell is still alive past this point
+        app.on('will-quit', () => {
+          if (manager.getAllSessions().length > 0) app.exit(1);
+        });
+        app.quit();
+        app.quit();
+      });
+
+      expect(await exited).toEqual({ code: 0, signal: null });
+    } finally {
+      await closeElectronApp(electronApp);
+      cleanupTestGitRepo(repoPath);
+    }
   });
 });
