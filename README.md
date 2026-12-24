@@ -16,18 +16,20 @@ Each task runs in its own git worktree.
 
 </div>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/v0.3.0/tasks-question-dark.png">
-  <img src="docs/screenshots/v0.3.0/tasks-approve-light.png" alt="The Tasks screen. Three tasks need you, one is working and two are saved for later. The open task is waiting for an answer.">
-</picture>
+![VibeTree running four Claude Code tasks: starting them, answering a question, allowing a command, then a terminal, a diff and the finished count](docs/screenshots/readme/demo.gif)
+
+<p align="center"><sub>Four real Claude Code sessions, with the waiting cut out.</sub></p>
 
 Give each agent a task and carry on. VibeTree keeps every task in one list and puts the ones that need you at the top.
 
 - **Start several tasks at once.** One line per task. Each gets its own branch, worktree and terminal, so agents never touch each other's files or your checkout.
 - **Answer from the list.** Allow a command or answer a question without looking for the right terminal.
-- **Review the whole branch.** See every change since it left main, then mark the task done.
+- **Review the whole branch.** Open the terminal or read every change since it left main, then mark the task done.
+- **See what got finished.** Tasks counts what you completed today.
 
-![The Changes screen, with a diff of everything on the branch since main](docs/screenshots/v0.3.0/changes-light.png)
+| Answer from Tasks                                                                                    | Review the changes                                                              |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| ![Claude Code asks whether to refund or credit a removed seat](docs/screenshots/readme/question.png) | ![The diff of the webhook task since main](docs/screenshots/readme/changes.png) |
 
 ## Install
 
