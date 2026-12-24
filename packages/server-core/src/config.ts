@@ -12,16 +12,25 @@ export interface ServerConfig {
    */
   projectsRoots: string[];
   sessionIdleTimeoutMs: number;
+  /** Extra browser origins allowed to connect, for a UI hosted on another hostname */
+  allowedOrigins?: string[];
   allowInsecureLan: boolean;
   nodeEnv: string;
   /**
-   * Pre-shared connection token for embedded mode (desktop). Connections
-   * presenting this token are trusted without further authentication.
+   * Pre-shared token for embedded mode (desktop). When set, every API request
+   * and WebSocket connection must present it and no other login is accepted.
    */
   staticToken?: string;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+function parseList(value = ''): string[] {
+  return value
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+}
 
 export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   return {
@@ -34,14 +43,9 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): ServerC
     password: env.VIBETREE_PASSWORD || env.PASSWORD,
     jwtSecret: env.JWT_SECRET || 'vibetree-dev-secret-change-in-production',
     projectPath: env.PROJECT_PATH || process.cwd(),
-    defaultProjects: (env.DEFAULT_PROJECTS || '')
-      .split(',')
-      .map((p) => p.trim())
-      .filter((p) => p.length > 0),
-    projectsRoots: (env.VIBETREE_PROJECTS_ROOT || '')
-      .split(',')
-      .map((p) => p.trim())
-      .filter((p) => p.length > 0),
+    defaultProjects: parseList(env.DEFAULT_PROJECTS),
+    projectsRoots: parseList(env.VIBETREE_PROJECTS_ROOT),
+    allowedOrigins: parseList(env.VIBETREE_ALLOWED_ORIGINS),
     sessionIdleTimeoutMs: env.SESSION_IDLE_TIMEOUT_MS
       ? parseInt(env.SESSION_IDLE_TIMEOUT_MS, 10)
       : DAY_MS,

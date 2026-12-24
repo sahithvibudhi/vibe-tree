@@ -9,6 +9,7 @@ import { setupRestRoutes } from './api/rest';
 import { ShellManager, type PtySpawn, type ShellSettings } from './services/ShellManager';
 import { AgentStateTracker } from './services/AgentStateTracker';
 import { AuthService } from './auth/AuthService';
+import { isAllowedOrigin } from './auth/origin';
 import type { ServerConfig } from './config';
 
 export interface CreateServerOptions {
@@ -34,15 +35,35 @@ export interface VibeTreeServer {
 export function createVibeTreeServer(options: CreateServerOptions): VibeTreeServer {
   const { config, spawn, staticDir, hooks, getShellSettings } = options;
 
+  const authService = new AuthService(config);
+
   const app = express();
-  app.use(cors());
+  // Health stays reachable from any origin: the web app probes it to find the port
+  app.use('/health', cors());
+  app.use('/api', (req, res, next) => {
+    if (isAllowedOrigin(req.headers.origin, req.headers.host, config.allowedOrigins)) {
+      return next();
+    }
+    res.status(403).json({ error: 'Origin not allowed' });
+  });
+  app.use('/api', cors(), authService.requireStaticToken);
   app.use(express.json());
 
   const httpServer = http.createServer(app);
-  const wss = new WebSocketServer({ server: httpServer });
+  const wss = new WebSocketServer({
+    server: httpServer,
+    // The desktop renderer loads from file://, so embedded mode relies on the
+    // token instead of the origin
+    verifyClient: ({ origin, req }, done) => {
+      if (authService.isEmbedded) {
+        const token = new URL(req.url ?? '/', 'http://localhost').searchParams.get('token');
+        return done(authService.validateStaticToken(token), 401);
+      }
+      done(isAllowedOrigin(origin, req.headers.host, config.allowedOrigins), 403);
+    }
+  });
 
   const shellManager = new ShellManager(spawn, getShellSettings);
-  const authService = new AuthService(config);
   const agentStateTracker = new AgentStateTracker();
 
   if (config.sessionIdleTimeoutMs > 0) {
