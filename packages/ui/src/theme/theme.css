@@ -7,6 +7,13 @@
 }
 
 @font-face {
+  font-family: 'Gabarito';
+  src: url('./fonts/Gabarito.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: block;
+}
+
+@font-face {
   font-family: 'JetBrains Mono';
   src: url('./fonts/JetBrainsMono.woff2') format('woff2');
   font-weight: 100 800;
