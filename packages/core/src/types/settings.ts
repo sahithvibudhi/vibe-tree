@@ -64,7 +64,7 @@ export type Theme = 'light' | 'dark';
 /** System follows the computer */
 export type ThemePreference = 'system' | Theme;
 
-export type SettingsSection = 'general' | 'terminal' | 'notifications' | 'about';
+export type SettingsSection = 'general' | 'connections' | 'terminal' | 'notifications' | 'about';
 
 export interface AppInfo {
   version: string;

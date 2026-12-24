@@ -318,18 +318,30 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
     stuck.close();
   }, 10_000);
 
-  it('does not call an agent connected when its scripts cannot reach VibeTree', async () => {
+  it('says why an agent cannot reach VibeTree, and repairs it by connecting again', async () => {
     const claude = async () =>
       (await request<AgentConnection[]>('agent:list-connections')).find(
         ({ agent }) => agent === 'claude'
       );
-    expect(await claude()).toMatchObject({ connected: true });
+    expect(await claude()).toEqual({
+      agent: 'claude',
+      connected: true,
+      configPath: expect.stringContaining('settings.json')
+    });
 
     fs.rmSync(path.join(home, '.vibetree', 'agent-hooks', 'endpoint'));
-    expect(await claude()).toMatchObject({ connected: false });
-    await expect(
-      request('agent:set-connected', { agent: 'claude', connected: true })
-    ).rejects.toThrow('did not reach VibeTree');
+    fs.writeFileSync(path.join(home, '.vibetree', 'agent-hooks', 'report.sh'), 'exit 1');
+    expect(await claude()).toMatchObject({
+      connected: false,
+      problem: expect.stringContaining('did not reach VibeTree')
+    });
+    await request('agent:set-connected', { agent: 'claude', connected: true });
+    expect(await claude()).toMatchObject({ connected: true });
+
+    await request('agent:set-connected', { agent: 'claude', connected: false });
+    const disconnected = await claude();
+    expect(disconnected).toMatchObject({ connected: false });
+    expect(disconnected).not.toHaveProperty('problem');
   });
 
   it('lets hooks pass quietly once VibeTree is closed', async () => {

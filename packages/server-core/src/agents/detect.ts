@@ -52,9 +52,10 @@ export function findCommand(command: string, searchPath: string): string[] {
 }
 
 export function findAgents(searchPath: string): KnownAgent[] {
-  return AGENT_CLIS.map(({ kind, name, command }) => ({
+  return AGENT_CLIS.map(({ kind, name, command, installUrl }) => ({
     kind,
     name,
+    installUrl,
     installed: findCommand(command, searchPath).length > 0
   }));
 }

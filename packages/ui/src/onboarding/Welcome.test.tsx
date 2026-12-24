@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { Welcome, type WelcomeProps } from './Welcome';
 
 const agents: WelcomeProps['data']['agents'] = [
-  { kind: 'claude', name: 'Claude Code', installed: true },
-  { kind: 'codex', name: 'Codex', installed: true },
-  { kind: 'pi', name: 'Pi', installed: false }
+  { kind: 'claude', name: 'Claude Code', installed: true, installUrl: '' },
+  { kind: 'codex', name: 'Codex', installed: true, installUrl: '' },
+  { kind: 'pi', name: 'Pi', installed: false, installUrl: '' }
 ];
 
 const connections: WelcomeProps['data']['connections'] = [

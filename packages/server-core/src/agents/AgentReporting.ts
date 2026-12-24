@@ -51,8 +51,7 @@ export class AgentReporting {
     const reachable = host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host;
     this.url = `http://${reachable}:${port}${REPORT_PATH}`;
     if (this.homeDir) {
-      await publishEndpoint(this.homeDir, this.url, this.tokens.create());
-      await installScripts(this.homeDir);
+      await this.installReporter();
       // Not awaited: it can run the agent's CLI, and nothing else needs to wait for that
       this.refreshed = this.refreshConnections();
     }
@@ -91,22 +90,25 @@ export class AgentReporting {
       Object.values(this.connections).map(async (connection) => {
         const status = await connection.status();
         if (!status.connected) return status;
-        const works = await this.check(status.agent).then(
-          () => true,
-          () => false
+        return this.check(status.agent).then(
+          () => status,
+          (error: Error) => ({ ...status, connected: false, problem: error.message })
         );
-        return { ...status, connected: works };
       })
     );
   }
 
+  /** Connecting an agent again repairs it */
   async setConnected(agent: AgentKind, connected: boolean): Promise<AgentConnection> {
     const connection = this.connections[agent];
     if (!connection) throw new Error(`Connecting ${agent} is not supported yet`);
     await this.refreshed;
     if (!connected) return connection.disconnect();
     const status = await connection.connect();
-    await this.check(agent);
+    await this.check(agent).catch(async () => {
+      await this.installReporter();
+      await this.check(agent);
+    });
     return status;
   }
 
@@ -185,6 +187,12 @@ export class AgentReporting {
 
   private authenticate(req: Request): { terminalId?: string } | null {
     return this.tokens.verify(req.headers.authorization?.replace(/^Bearer /, ''));
+  }
+
+  private async installReporter(): Promise<void> {
+    if (!this.homeDir || !this.url) return;
+    await publishEndpoint(this.homeDir, this.url, this.tokens.create());
+    await installScripts(this.homeDir);
   }
 
   private async check(agent: AgentKind): Promise<void> {

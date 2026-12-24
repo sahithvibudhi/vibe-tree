@@ -22,6 +22,8 @@ export { field, plainButton, primaryButton } from './controls/styles';
 export { Welcome } from './onboarding/Welcome';
 export type { WelcomeProps } from './onboarding/Welcome';
 
+export { AgentConnections } from './settings/AgentConnections';
+export type { AgentConnectionsProps } from './settings/AgentConnections';
 export { SettingGroup, SettingRow } from './settings/SettingRow';
 export { SettingsScreen } from './settings/SettingsScreen';
 export type { SettingsPane, SettingsScreenProps } from './settings/SettingsScreen';

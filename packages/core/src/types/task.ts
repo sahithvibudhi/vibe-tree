@@ -34,4 +34,6 @@ export interface KnownAgent {
   kind: AgentKind;
   name: string;
   installed: boolean;
+  /** Page that explains how to install it */
+  installUrl: string;
 }

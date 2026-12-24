@@ -1,6 +1,7 @@
 import type { SettingsSection, ThemePreference } from '@vibetree/core';
 import { SettingsScreen, type SettingsPane } from '@vibetree/ui';
 import { AboutSettings } from './AboutSettings';
+import { ConnectionSettings } from './ConnectionSettings';
 import { GeneralSettings } from './GeneralSettings';
 import { NotificationSettings } from './NotificationSettings';
 import { TerminalSettings } from './TerminalSettings';
@@ -20,6 +21,12 @@ export function SettingsPage({ section, theme, onThemeChange, ...screen }: Setti
       title: 'General',
       description: 'Applies to every project.',
       content: <GeneralSettings theme={theme} onThemeChange={onThemeChange} />
+    },
+    {
+      id: 'connections',
+      title: 'Connections',
+      description: 'What VibeTree can work with on this computer.',
+      content: <ConnectionSettings />
     },
     {
       id: 'terminal',

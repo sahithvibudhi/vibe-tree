@@ -72,9 +72,9 @@ function show(changes: Partial<TasksData> = {}, defaultAgent?: AgentKind) {
       { path: '/code/api', name: 'api' }
     ],
     agents: [
-      { kind: 'claude', name: 'Claude Code', installed: true },
-      { kind: 'codex', name: 'Codex', installed: true },
-      { kind: 'pi', name: 'Pi', installed: false }
+      { kind: 'claude', name: 'Claude Code', installed: true, installUrl: '' },
+      { kind: 'codex', name: 'Codex', installed: true, installUrl: '' },
+      { kind: 'pi', name: 'Pi', installed: false, installUrl: '' }
     ],
     connections: [],
     states: {},
@@ -138,7 +138,7 @@ describe('adding tasks', () => {
   });
 
   it('only saves tasks when no agent is installed', () => {
-    show({ agents: [{ kind: 'pi', name: 'Pi', installed: false }] });
+    show({ agents: [{ kind: 'pi', name: 'Pi', installed: false, installUrl: '' }] });
     type('What should get done?', 'Fix login');
     expect(button('Start task')).toBeDisabled();
     expect(button('Save for later')).toBeEnabled();
