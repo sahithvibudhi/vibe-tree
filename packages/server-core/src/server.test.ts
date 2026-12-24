@@ -44,7 +44,7 @@ describe('embedded server', () => {
     const port = await start({ staticToken: TOKEN });
     const headers = { Authorization: `Bearer ${TOKEN}` };
 
-    for (const path of ['/api/config', '/api/shells', '/api/fs/list']) {
+    for (const path of ['/api/config', '/api/shells', '/api/auth/qr', '/api/fs/list']) {
       expect(await status(port, path)).toBe(401);
       expect(await status(port, path, { Authorization: 'Bearer wrong' })).toBe(401);
       expect(await status(port, path, headers)).toBe(200);
@@ -88,5 +88,10 @@ describe('standalone server', () => {
   it('answers health checks from any origin', async () => {
     const port = await start();
     expect(await status(port, '/health', { Origin: OTHER_SITE })).toBe(200);
+  });
+
+  it('requires a login to create a pairing code', async () => {
+    const port = await start({ authRequired: true });
+    expect(await status(port, '/api/auth/qr')).toBe(401);
   });
 });
