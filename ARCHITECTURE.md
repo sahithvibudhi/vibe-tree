@@ -58,6 +58,18 @@ vibe-tree/
 
 `packages/core/src/utils/worktree-hooks.ts` runs per-project executable scripts (`.vibetree/hooks/post-create`, `.vibetree/hooks/pre-remove`) around `git worktree add`/`remove`. Because hooks run inside the core git functions, every platform gets them through the shared server. Failure warns but never blocks; output is captured and surfaced in the UI.
 
+## Agent reporting
+
+Agents tell VibeTree what they are doing through their own hooks, so the app does not have to guess from terminal output. Claude Code is supported today; the code lives in `packages/server-core/src/agents`.
+
+- **Connecting** (`agent:set-connected`) adds hooks to the agent's user settings and installs `~/.vibetree/agent-hooks/report.sh`, which posts each event to `POST /api/agent-reports/:agent`. Disconnecting removes only those hooks.
+- **Finding the server**: terminals opened by VibeTree carry the address and a token in their environment. Agents started elsewhere read them from `~/.vibetree/agent-hooks/endpoint`, which exists only while the server runs.
+- **Report tokens** can only report. Each one names its terminal, which ties the agent to it.
+- **`AgentAdapter`** translates one agent's payloads into shared events. `AgentSessionStore` applies them and broadcasts `agent:sessions-changed`.
+- **Approvals and questions** hold the hook's request open. The user can answer in VibeTree (`agent:answer`) or in the terminal, and whichever comes first wins.
+
+Sessions are kept in memory. Terminals whose agent does not report still use output detection (`AgentStateTracker`).
+
 ## Authentication
 
 Off by default. `packages/server-core/src/config.ts` is the single typed source of configuration (a future in-app password setup only has to write here). Modes:
