@@ -1,0 +1,50 @@
+export interface AppSettings {
+  hasSeenOnboarding: boolean;
+}
+
+export interface TerminalSettings {
+  fontFamily: string;
+  fontSize: number;
+  cursorBlink: boolean;
+  scrollback: number;
+  tabStopWidth: number;
+  setLocaleVariables: boolean;
+}
+
+export type TerminalSettingsUpdate = Partial<TerminalSettings>;
+
+export interface NotificationSettings {
+  /** Master toggle for all notifications */
+  enabled: boolean;
+}
+
+export type NotificationSettingsUpdate = Partial<NotificationSettings>;
+
+export interface NotificationPermissionStatus {
+  /** Whether notifications are supported on this platform */
+  supported: boolean;
+  /** Whether the app is authorized to show notifications */
+  authorized: boolean;
+  authorizationStatus: 'not-determined' | 'denied' | 'authorized' | 'provisional' | 'unknown';
+}
+
+/**
+ * Per-project configuration, stored in the repository at
+ * .vibetree/config.json so a team can commit shared defaults.
+ */
+export interface ProjectConfig {
+  agentCommand?: string;
+}
+
+export interface RecentProject {
+  path: string;
+  name: string;
+  lastOpened: number;
+}
+
+export interface SchedulerHistoryEntry {
+  command: string;
+  delayMs: number;
+  repeat: boolean;
+  timestamp: number;
+}

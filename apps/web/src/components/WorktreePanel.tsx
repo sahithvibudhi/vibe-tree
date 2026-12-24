@@ -5,9 +5,18 @@ import { useLiveSessions } from '../hooks/useLiveSessions';
 import { useAgentStates } from '../hooks/useAgentStates';
 import { AgentStateDot } from './AgentStateBadge';
 import { SkeletonRows } from './Skeleton';
-import { ChevronLeft, GitBranch, RefreshCw, Plus, Check, Settings2 } from 'lucide-react';
+import { ChevronLeft, RefreshCw, Plus, Check, Settings2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { sortWorktrees, worktreeLabel, type AgentState } from '@vibetree/core';
+import { BranchLine } from '@vibetree/ui';
 import { getProjectConfig, updateProjectConfig } from '../services/projectConfig';
+
+const BRANCH_COLOR: Record<AgentState, string> = {
+  working: 'text-working',
+  'needs-input': 'text-attention',
+  done: 'text-working',
+  idle: 'text-input'
+};
 
 interface WorktreePanelProps {
   projectId: string;
@@ -83,11 +92,6 @@ export function WorktreePanel({ projectId }: WorktreePanelProps) {
   }, [newWorktreeRequestId]);
 
   const handleSelectWorktree = (path: string) => {
-    console.log('WorktreePanel: Selecting worktree:', {
-      projectId,
-      path,
-      currentSelection: project?.selectedWorktree
-    });
     setSelectedWorktree(projectId, path);
   };
 
@@ -164,41 +168,21 @@ export function WorktreePanel({ projectId }: WorktreePanelProps) {
 
   // Auto-load worktrees when component mounts or project changes
   useEffect(() => {
-    console.log('WorktreePanel useEffect triggered:', {
-      projectId,
-      connected,
-      loading,
-      hasProject: !!project,
-      hasAdapter: !!adapter,
-      projectPath: project?.path,
-      currentWorktrees: project?.worktrees?.length || 0
-    });
-
     if (!project || !connected || loading || !adapter) {
-      console.log('Early return from useEffect:', {
-        hasProject: !!project,
-        connected,
-        loading,
-        hasAdapter: !!adapter
-      });
       return;
     }
 
     // Inline refresh logic with stable dependencies
     const loadWorktrees = async () => {
-      console.log('Starting worktree load for:', project.path);
       setLoading(true);
 
       try {
         const trees = await adapter.listWorktrees(project.path);
-        console.log('Worktrees loaded:', trees);
         updateProjectWorktrees(projectId, trees);
-        console.log('Project worktrees updated');
       } catch (error) {
         console.error('Failed to load worktrees:', error);
       } finally {
         setLoading(false);
-        console.log('Loading finished');
       }
     };
 
@@ -228,10 +212,7 @@ export function WorktreePanel({ projectId }: WorktreePanelProps) {
               <ChevronLeft className="h-4 w-4" />
             </button>
           )}
-          <h2
-            className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate"
-            title={project.path}
-          >
+          <h2 className="text-xs font-semibold text-muted-foreground truncate" title={project.path}>
             Worktrees
             <span className="ml-1.5 font-normal">{project.worktrees.length}</span>
           </h2>
@@ -279,90 +260,67 @@ export function WorktreePanel({ projectId }: WorktreePanelProps) {
             <p className="text-xs mt-2">Click the + button to create worktrees</p>
           </div>
         ) : (
-          <div className="p-2 space-y-0.5">
-            {[...project.worktrees]
-              .sort((a, b) => {
-                // Extract branch names, handling refs/heads/ prefix and detached HEAD
-                const getBranchName = (wt: typeof a) => {
-                  if (!wt.branch) return wt.head.substring(0, 8); // detached HEAD
-                  return wt.branch.replace('refs/heads/', '');
-                };
-
-                const branchA = getBranchName(a);
-                const branchB = getBranchName(b);
-
-                // Keep main or master first
-                if (branchA === 'main' || branchA === 'master') return -1;
-                if (branchB === 'main' || branchB === 'master') return 1;
-
-                // Sort alphabetically for the rest
-                return branchA.localeCompare(branchB);
-              })
-              .map((worktree) => {
-                console.log('Rendering worktree:', {
-                  branch: worktree.branch,
-                  path: worktree.path,
-                  isSelected: project.selectedWorktree === worktree.path
-                });
-                const isSelected = project.selectedWorktree === worktree.path;
-                const changeCount = changeCounts[worktree.path];
-                const liveSessions = sessionCounts[worktree.path] ?? 0;
-                return (
-                  <button
-                    key={worktree.path}
-                    onClick={() => handleSelectWorktree(worktree.path)}
-                    className={`w-full text-left px-2 py-1.5 rounded-md transition-colors flex items-center gap-2 ${
-                      isSelected
-                        ? 'bg-accent text-foreground'
-                        : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
-                    }`}
-                  >
-                    <GitBranch
-                      className="h-3.5 w-3.5 flex-shrink-0"
-                    />
-                    <span className="font-mono text-[13px] font-medium truncate">
-                      {worktree.branch
-                        ? worktree.branch.replace('refs/heads/', '')
-                        : `detached (${worktree.head.substring(0, 8)})`}
-                    </span>
-                    <span className="ml-auto flex items-center gap-1.5 flex-shrink-0">
-                      {liveSessions > 0 && (
-                        <span data-testid="live-session-dot">
-                          <AgentStateDot state={agentStates[worktree.path] ?? 'idle'} />
+          <div className="p-2">
+            {sortWorktrees(project.worktrees).map((worktree, index) => {
+              const isSelected = project.selectedWorktree === worktree.path;
+              const changeCount = changeCounts[worktree.path];
+              const liveSessions = sessionCounts[worktree.path] ?? 0;
+              return (
+                <button
+                  key={worktree.path}
+                  onClick={() => handleSelectWorktree(worktree.path)}
+                  className={`relative w-full h-8 text-left pl-9 pr-2 rounded-md flex items-center gap-2 ${
+                    isSelected ? 'bg-accent text-foreground' : 'hover:bg-accent/50'
+                  }`}
+                >
+                  <BranchLine
+                    index={index}
+                    count={project.worktrees.length}
+                    className={
+                      BRANCH_COLOR[
+                        liveSessions > 0 ? (agentStates[worktree.path] ?? 'idle') : 'idle'
+                      ]
+                    }
+                  />
+                  <span className="text-sm truncate">{worktreeLabel(worktree)}</span>
+                  <span className="ml-auto flex items-center gap-1.5 flex-shrink-0">
+                    {liveSessions > 0 && (
+                      <span data-testid="live-session-dot">
+                        <AgentStateDot state={agentStates[worktree.path] ?? 'idle'} />
+                      </span>
+                    )}
+                    {changeCount !== undefined &&
+                      (changeCount > 0 ? (
+                        <span
+                          className="min-w-5 h-4 px-1 inline-flex items-center justify-center rounded-full border text-[10px] font-medium tabular-nums"
+                          title={`${changeCount} changed file${changeCount === 1 ? '' : 's'}`}
+                        >
+                          {changeCount}
                         </span>
-                      )}
-                      {changeCount !== undefined &&
-                        (changeCount > 0 ? (
-                          <span
-                            className="min-w-5 h-4 px-1 inline-flex items-center justify-center rounded-full border text-[10px] font-medium tabular-nums"
-                            title={`${changeCount} changed file${changeCount === 1 ? '' : 's'}`}
-                          >
-                            {changeCount}
-                          </span>
-                        ) : (
-                          <Check className="h-3 w-3 opacity-40" aria-label="Clean worktree" />
-                        ))}
-                    </span>
-                  </button>
-                );
-              })}
+                      ) : (
+                        <Check className="h-3 w-3 opacity-40" aria-label="Clean worktree" />
+                      ))}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
 
       {/* Project Settings Dialog */}
       {showSettingsDialog && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
           <div className="bg-background border rounded-lg shadow-lg w-full max-w-md">
             <div className="p-6">
               <h3 className="text-lg font-semibold mb-2">Project Settings</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                The agent command gets a one-click launch button in every terminal of this
-                project. Stored in .vibetree/config.json, so it can be committed for the team.
+                The agent command gets a one-click launch button in every terminal of this project.
+                Stored in .vibetree/config.json, so it can be committed for the team.
               </p>
               <label
                 htmlFor="agentCommand"
-                className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2"
+                className="block text-xs font-semibold text-muted-foreground mb-2"
               >
                 Agent command
               </label>
@@ -382,13 +340,13 @@ export function WorktreePanel({ projectId }: WorktreePanelProps) {
               <div className="flex justify-end gap-2 mt-6">
                 <button
                   onClick={() => setShowSettingsDialog(false)}
-                  className="px-4 py-2 text-sm border border-border rounded-md hover:bg-accent"
+                  className="h-7 px-3 text-sm border border-border rounded-md hover:bg-accent"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={saveSettings}
-                  className="px-4 py-2 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
+                  className="h-7 px-3 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
                   data-testid="save-project-settings"
                 >
                   Save
@@ -401,7 +359,7 @@ export function WorktreePanel({ projectId }: WorktreePanelProps) {
 
       {/* Create New Branch Dialog */}
       {showNewBranchDialog && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
           <div className="bg-background border rounded-lg shadow-lg w-full max-w-md">
             <div className="p-6">
               <h3 className="text-lg font-semibold mb-2">Create New Feature Branch</h3>
@@ -438,14 +396,14 @@ export function WorktreePanel({ projectId }: WorktreePanelProps) {
                     setShowNewBranchDialog(false);
                     setNewBranchName('');
                   }}
-                  className="px-4 py-2 text-sm border border-border rounded-md hover:bg-accent"
+                  className="h-7 px-3 text-sm border border-border rounded-md hover:bg-accent"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleCreateBranch}
                   disabled={!newBranchName.trim() || !!branchNameError || loading}
-                  className="px-4 py-2 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50"
+                  className="h-7 px-3 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50"
                 >
                   {loading ? 'Creating...' : 'Create Branch'}
                 </button>

@@ -92,13 +92,6 @@ function AppContent() {
       window.electronAPI.theme.get().then(setTheme);
     }
 
-    // Listen for system theme changes
-    window.electronAPI.theme.onChange((newTheme) => {
-      if (!localStorage.getItem('theme')) {
-        setTheme(newTheme);
-      }
-    });
-
     // Load debug CSS if DEBUG_LAYOUT environment variable is set
     if (process.env.DEBUG_LAYOUT === 'true') {
       const link = document.createElement('link');
@@ -107,6 +100,12 @@ function AppContent() {
       document.head.appendChild(link);
       console.log('Debug layout mode enabled - Component borders visible');
     }
+
+    return window.electronAPI.theme.onChange((newTheme) => {
+      if (!localStorage.getItem('theme')) {
+        setTheme(newTheme);
+      }
+    });
   }, []);
 
   useEffect(() => {

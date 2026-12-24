@@ -47,12 +47,10 @@ export function LoginPage({ onLoginSuccess, className = '' }: LoginPageProps) {
   // Show loading state while checking auth config
   if (isLoading && !authConfig) {
     return (
-      <div
-        className={`min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 ${className}`}
-      >
+      <div className={`min-h-screen flex items-center justify-center bg-background ${className}`}>
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">Checking server status...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ring mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Checking server status...</p>
         </div>
       </div>
     );
@@ -61,12 +59,10 @@ export function LoginPage({ onLoginSuccess, className = '' }: LoginPageProps) {
   // Show connection error with retry
   if (error && !authConfig) {
     return (
-      <div
-        className={`min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 ${className}`}
-      >
+      <div className={`min-h-screen flex items-center justify-center bg-background ${className}`}>
         <div className="max-w-md w-full space-y-8 p-8">
           <div className="text-center">
-            <div className="mx-auto h-12 w-12 text-red-500 mb-4">
+            <div className="mx-auto h-12 w-12 text-destructive mb-4">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
@@ -76,17 +72,15 @@ export function LoginPage({ onLoginSuccess, className = '' }: LoginPageProps) {
                 />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Connection Error
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">{error}</p>
+            <h2 className="text-title text-foreground mb-2">Connection Error</h2>
+            <p className="text-muted-foreground mb-6">{error}</p>
             <button
               onClick={retry}
               disabled={isLoading}
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-foreground"></div>
               ) : (
                 'Retry Connection'
               )}
@@ -100,11 +94,9 @@ export function LoginPage({ onLoginSuccess, className = '' }: LoginPageProps) {
   // Show info if auth is not required
   if (authConfig && !authConfig.authRequired) {
     return (
-      <div
-        className={`min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 ${className}`}
-      >
+      <div className={`min-h-screen flex items-center justify-center bg-background ${className}`}>
         <div className="text-center">
-          <div className="mx-auto h-12 w-12 text-green-500 mb-4">
+          <div className="mx-auto h-12 w-12 text-working mb-4">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
@@ -114,12 +106,8 @@ export function LoginPage({ onLoginSuccess, className = '' }: LoginPageProps) {
               />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-            No Authentication Required
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400">
-            The server is running in open access mode.
-          </p>
+          <h2 className="text-title text-foreground mb-2">No Authentication Required</h2>
+          <p className="text-muted-foreground">The server is running in open access mode.</p>
         </div>
       </div>
     );
@@ -128,12 +116,10 @@ export function LoginPage({ onLoginSuccess, className = '' }: LoginPageProps) {
   // Show warning if auth is required but not configured
   if (authConfig && authConfig.authRequired && !authConfig.authConfigured) {
     return (
-      <div
-        className={`min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 ${className}`}
-      >
+      <div className={`min-h-screen flex items-center justify-center bg-background ${className}`}>
         <div className="max-w-md w-full space-y-8 p-8">
           <div className="text-center">
-            <div className="mx-auto h-12 w-12 text-yellow-500 mb-4">
+            <div className="mx-auto h-12 w-12 text-attention mb-4">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
@@ -143,13 +129,11 @@ export function LoginPage({ onLoginSuccess, className = '' }: LoginPageProps) {
                 />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Server Configuration Error
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-2">
+            <h2 className="text-title text-foreground mb-2">Server Configuration Error</h2>
+            <p className="text-muted-foreground mb-2">
               Authentication is required but not properly configured on the server.
             </p>
-            <p className="text-sm text-gray-500 dark:text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Please contact your administrator to set up USERNAME and PASSWORD environment
               variables.
             </p>
@@ -162,25 +146,23 @@ export function LoginPage({ onLoginSuccess, className = '' }: LoginPageProps) {
   // Show login form
   return (
     <div
-      className={`h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-900 ${className}`}
+      className={`h-screen flex flex-col items-center justify-center bg-background ${className}`}
     >
       <div className="max-w-md w-full space-y-8 p-8">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">
-            Sign in to VibeTree
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
+          <h2 className="mt-6 text-center text-title text-foreground">Sign in to VibeTree</h2>
+          <p className="mt-2 text-center text-sm text-muted-foreground">
             Enter your credentials to access the terminal interface
           </p>
         </div>
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md p-4">
+            <div className="bg-destructive/10 border border-destructive/20 rounded-md p-4">
               <div className="flex">
                 <div className="flex-shrink-0">
                   <svg
-                    className="h-5 w-5 text-red-400"
+                    className="h-5 w-5 text-destructive"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -194,7 +176,7 @@ export function LoginPage({ onLoginSuccess, className = '' }: LoginPageProps) {
                   </svg>
                 </div>
                 <div className="ml-3">
-                  <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+                  <p className="text-sm text-destructive">{error}</p>
                 </div>
               </div>
             </div>
@@ -241,11 +223,11 @@ export function LoginPage({ onLoginSuccess, className = '' }: LoginPageProps) {
             <button
               type="submit"
               disabled={isSubmitting || !username.trim() || !password.trim()}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-foreground mr-2"></div>
                   Signing in...
                 </>
               ) : (

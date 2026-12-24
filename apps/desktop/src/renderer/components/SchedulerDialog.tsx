@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger
 } from './ui/dropdown-menu';
 import { PlayCircle, StopCircle, History } from 'lucide-react';
+import type { SchedulerHistoryEntry } from '@vibetree/core';
 
 export interface SchedulerConfig {
   command: string;
@@ -30,13 +31,6 @@ interface SchedulerDialogProps {
   onStop: () => void | Promise<void>;
   isRunning: boolean;
   currentConfig: SchedulerConfig | null;
-}
-
-interface SchedulerHistoryEntry {
-  command: string;
-  delayMs: number;
-  repeat: boolean;
-  timestamp: number;
 }
 
 export function SchedulerDialog({
@@ -190,7 +184,7 @@ export function SchedulerDialog({
               checked={repeat}
               onChange={(e) => setRepeat(e.target.checked)}
               disabled={isRunning}
-              className={`h-4 w-4 rounded border-gray-300 ${isRunning ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+              className={`h-4 w-4 rounded border-input accent-primary ${isRunning ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
             />
             <label
               htmlFor="repeat"
@@ -201,15 +195,13 @@ export function SchedulerDialog({
           </div>
 
           {isRunning && (
-            <div className="flex items-center gap-2 p-3 bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-md">
+            <div className="flex items-center gap-2 p-3 bg-working/10 border border-working/20 rounded-md">
               <div className="flex-shrink-0">
-                <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
+                <div className="w-2 h-2 bg-working rounded-full animate-pulse" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-blue-900 dark:text-blue-100">
-                  Scheduler is running
-                </p>
-                <p className="text-xs text-blue-700 dark:text-blue-300">
+                <p className="text-sm font-medium text-foreground">Scheduler is running</p>
+                <p className="text-xs text-muted-foreground">
                   {repeat ? 'Repeating' : 'One-time'} • Every {delaySeconds}s
                 </p>
               </div>

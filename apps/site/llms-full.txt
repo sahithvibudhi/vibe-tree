@@ -179,6 +179,7 @@ Everything configurable, in one place.
 | VIBETREE_USERNAME |  | Username when auth is enabled. |
 | VIBETREE_PASSWORD |  | Password when auth is enabled. |
 | VIBETREE_PROJECTS_ROOT |  | Directories the server browser and repo discovery may list, comma separated. |
+| VIBETREE_ALLOWED_ORIGINS |  | Extra origins the web app may be served from, comma separated. Needed only when it runs on a different hostname from the server. |
 | SESSION_IDLE_TIMEOUT_MS | 86400000 | Idle time before a session is cleaned up. Default 24 hours. |
 
 ### Project config

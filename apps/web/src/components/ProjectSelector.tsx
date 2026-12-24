@@ -4,7 +4,8 @@ import { useAppStore } from '../store';
 import { SHORTCUTS } from '../hooks/useKeyboardShortcuts';
 import { KeyChips } from './ShortcutsHelp';
 import { DirectoryPicker } from './DirectoryPicker';
-import { discoverServerRepos, type DiscoveredRepo } from '../services/fsBrowse';
+import type { DiscoveredRepo } from '@vibetree/core';
+import { discoverServerRepos } from '../services/fsBrowse';
 
 interface ProjectSelectorProps {
   onSelectProject: (path: string) => void;
@@ -86,7 +87,7 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
           {/* Brand + open form */}
           <div className="space-y-8">
             <div className="space-y-3">
-              <h2 className="text-3xl font-semibold tracking-tight">VibeTree</h2>
+              <h2 className="text-title">VibeTree</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Run every AI coding agent in its own git worktree, in parallel. Works with Claude
                 Code, Codex, Gemini CLI, Aider, or any terminal program.
@@ -96,7 +97,7 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
             <form onSubmit={handleSubmit} className="space-y-3">
               <label
                 htmlFor="projectPath"
-                className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+                className="block text-xs font-semibold text-muted-foreground"
               >
                 Open a project
               </label>
@@ -138,9 +139,7 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
           {/* Recent projects */}
           <div className="space-y-2">
             <div className="flex items-center justify-between h-6">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Recent
-              </span>
+              <span className="text-xs font-semibold text-muted-foreground">Recent</span>
               {checkedPaths.length > 0 && (
                 <button
                   onClick={openChecked}
@@ -207,34 +206,35 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
 
             {/* Repos the server discovered near its roots, minus ones
                 already in recents */}
-            {discovered && discovered.filter((r) => !recentProjects.includes(r.path)).length > 0 && (
-              <div className="pt-4 space-y-2" data-testid="discovered-repos">
-                <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  On this server
-                </span>
-                <div className="border rounded-md divide-y">
-                  {discovered
-                    .filter((repo) => !recentProjects.includes(repo.path))
-                    .slice(0, 5)
-                    .map((repo) => (
-                      <button
-                        key={repo.path}
-                        onClick={() => onSelectProject(repo.path)}
-                        className="w-full flex items-center gap-3 px-3 h-12 hover:bg-accent/50 transition-colors text-left"
-                        title={`Open ${repo.path}`}
-                      >
-                        <FolderGit2 className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
-                        <span className="flex-1 min-w-0">
-                          <span className="block text-sm font-medium truncate">{repo.name}</span>
-                          <span className="block text-[11px] font-mono text-muted-foreground truncate">
-                            {repo.path}
+            {discovered &&
+              discovered.filter((r) => !recentProjects.includes(r.path)).length > 0 && (
+                <div className="pt-4 space-y-2" data-testid="discovered-repos">
+                  <span className="block text-xs font-semibold text-muted-foreground">
+                    On this server
+                  </span>
+                  <div className="border rounded-md divide-y">
+                    {discovered
+                      .filter((repo) => !recentProjects.includes(repo.path))
+                      .slice(0, 5)
+                      .map((repo) => (
+                        <button
+                          key={repo.path}
+                          onClick={() => onSelectProject(repo.path)}
+                          className="w-full flex items-center gap-3 px-3 h-12 hover:bg-accent/50 transition-colors text-left"
+                          title={`Open ${repo.path}`}
+                        >
+                          <FolderGit2 className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                          <span className="flex-1 min-w-0">
+                            <span className="block text-sm font-medium truncate">{repo.name}</span>
+                            <span className="block text-[11px] font-mono text-muted-foreground truncate">
+                              {repo.path}
+                            </span>
                           </span>
-                        </span>
-                      </button>
-                    ))}
+                        </button>
+                      ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
         </div>
       </div>
@@ -252,7 +252,10 @@ export function ProjectSelector({ onSelectProject, onSelectProjects }: ProjectSe
       <div className="hidden md:block border-t px-8 py-3">
         <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
           {SHORTCUTS.map((shortcut) => (
-            <li key={shortcut.action} className="flex items-center gap-2 text-xs text-muted-foreground">
+            <li
+              key={shortcut.action}
+              className="flex items-center gap-2 text-xs text-muted-foreground"
+            >
               <KeyChips keys={shortcut.keys} />
               {shortcut.action}
             </li>

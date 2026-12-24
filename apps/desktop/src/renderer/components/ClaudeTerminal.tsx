@@ -15,8 +15,9 @@ import {
 import { Code2, Columns2, Rows2, X, Search, Clock, Bell, BellOff } from 'lucide-react';
 import { useToast } from './ui/use-toast';
 import { escapeShellPath } from '@vibetree/core';
+import { terminalThemes } from '@vibetree/ui';
 import '@xterm/xterm/css/xterm.css';
-import type { TerminalSettings } from '../types/terminal-settings';
+import type { TerminalSettings } from '@vibetree/core';
 import { SchedulerDialog, type SchedulerConfig } from './SchedulerDialog';
 import { backend } from '../services/backend';
 
@@ -442,61 +443,8 @@ export function ClaudeTerminal({
       tabStopWidth: 4
     };
 
-    // Create terminal instance with theme-aware colors
-    const getTerminalTheme = (currentTheme: 'light' | 'dark') => {
-      if (currentTheme === 'light') {
-        return {
-          background: '#ffffff',
-          foreground: '#000000',
-          cursor: '#000000',
-          cursorAccent: '#ffffff',
-          selectionBackground: '#b5b5b5',
-          black: '#000000',
-          red: '#cd3131',
-          green: '#0dbc79',
-          yellow: '#e5e510',
-          blue: '#2472c8',
-          magenta: '#bc3fbc',
-          cyan: '#11a8cd',
-          white: '#e5e5e5',
-          brightBlack: '#666666',
-          brightRed: '#f14c4c',
-          brightGreen: '#23d18b',
-          brightYellow: '#f5f543',
-          brightBlue: '#3b8eea',
-          brightMagenta: '#d670d6',
-          brightCyan: '#29b8db',
-          brightWhite: '#e5e5e5'
-        };
-      } else {
-        return {
-          background: '#000000',
-          foreground: '#ffffff',
-          cursor: '#ffffff',
-          cursorAccent: '#000000',
-          selectionBackground: '#4a4a4a',
-          black: '#000000',
-          red: '#cd3131',
-          green: '#0dbc79',
-          yellow: '#e5e510',
-          blue: '#2472c8',
-          magenta: '#bc3fbc',
-          cyan: '#11a8cd',
-          white: '#e5e5e5',
-          brightBlack: '#666666',
-          brightRed: '#f14c4c',
-          brightGreen: '#23d18b',
-          brightYellow: '#f5f543',
-          brightBlue: '#3b8eea',
-          brightMagenta: '#d670d6',
-          brightCyan: '#29b8db',
-          brightWhite: '#e5e5e5'
-        };
-      }
-    };
-
     const term = new Terminal({
-      theme: getTerminalTheme(theme),
+      theme: terminalThemes[theme],
       fontFamily: settings.fontFamily,
       fontSize: settings.fontSize,
       lineHeight: 1.2,
@@ -707,13 +655,7 @@ export function ClaudeTerminal({
         const cols = terminal.cols;
         const rows = terminal.rows;
 
-        const result = await backend.shell.start(
-          worktreePath,
-          cols,
-          rows,
-          false,
-          terminalId
-        );
+        const result = await backend.shell.start(worktreePath, cols, rows, false, terminalId);
 
         // A newer run started while we awaited: registering listeners now
         // would leak them past this run's cleanup and duplicate input
@@ -806,14 +748,11 @@ export function ClaudeTerminal({
         });
 
         // Set up output listener
-        const removeOutputListener = backend.shell.onOutput(
-          result.processId!,
-          (data) => {
-            terminal.write(data);
-            // Note: Notification logic is now handled in main process
-            // Main process receives output directly and detects Claude state
-          }
-        );
+        const removeOutputListener = backend.shell.onOutput(result.processId!, (data) => {
+          terminal.write(data);
+          // Note: Notification logic is now handled in main process
+          // Main process receives output directly and detects Claude state
+        });
 
         // Set up exit listener
         const removeExitListener = backend.shell.onExit(result.processId!, (code) => {
@@ -879,28 +818,8 @@ export function ClaudeTerminal({
   useEffect(() => {
     if (!terminal) return;
 
-    const getTerminalTheme = (currentTheme: 'light' | 'dark') => {
-      if (currentTheme === 'light') {
-        return {
-          background: '#ffffff',
-          foreground: '#000000',
-          cursor: '#000000',
-          cursorAccent: '#ffffff',
-          selectionBackground: '#b5b5b5'
-        };
-      } else {
-        return {
-          background: '#000000',
-          foreground: '#ffffff',
-          cursor: '#ffffff',
-          cursorAccent: '#000000',
-          selectionBackground: '#4a4a4a'
-        };
-      }
-    };
-
     // Update theme
-    terminal.options.theme = getTerminalTheme(theme);
+    terminal.options.theme = terminalThemes[theme];
 
     // Update font settings if available
     if (terminalSettings) {
@@ -1083,7 +1002,8 @@ export function ClaudeTerminal({
             variant="ghost"
             onClick={handleNotificationToggle}
             title={notificationsEnabled ? 'Disable Notifications' : 'Enable Notifications'}
-            className={`h-6 w-6 ${notificationsEnabled ? 'text-green-500' : ''}`}
+            aria-pressed={notificationsEnabled}
+            className="h-6 w-6 aria-pressed:text-working"
           >
             {notificationsEnabled ? (
               <Bell className="h-3.5 w-3.5" />
@@ -1096,7 +1016,8 @@ export function ClaudeTerminal({
             variant="ghost"
             onClick={() => setSchedulerDialogOpen(true)}
             title="Schedule Command"
-            className={`h-6 w-6 ${getSchedulerState()?.isRunning ? 'text-blue-500' : ''}`}
+            aria-pressed={getSchedulerState()?.isRunning ?? false}
+            className="h-6 w-6 aria-pressed:text-working"
           >
             <Clock
               className={`h-3.5 w-3.5 ${getSchedulerState()?.isRunning ? 'animate-pulse' : ''}`}
@@ -1183,7 +1104,7 @@ export function ClaudeTerminal({
             value={searchQuery}
             onChange={(e) => handleSearchInputChange(e.target.value)}
             placeholder="Search terminal..."
-            className="flex-1 px-2 py-1 text-sm border rounded bg-input text-foreground border-border"
+            className="flex-1 px-2 py-1 text-sm border rounded bg-secondary text-foreground border-input"
             autoFocus
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -1244,12 +1165,12 @@ export function ClaudeTerminal({
           padding: '8px 4px 4px 10px',
           boxSizing: 'border-box',
           overflow: 'hidden',
-          backgroundColor: theme === 'light' ? '#ffffff' : '#000000',
+          backgroundColor: terminalThemes[theme].background,
           ...(isDragOver
             ? {
-                outline: '2px dashed #007acc',
+                outline: '2px dashed hsl(var(--ring))',
                 outlineOffset: '-2px',
-                backgroundColor: 'rgba(0, 122, 204, 0.05)'
+                backgroundColor: 'hsl(var(--ring) / 0.05)'
               }
             : {})
         }}

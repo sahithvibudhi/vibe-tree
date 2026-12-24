@@ -4,11 +4,14 @@ import cors from 'cors';
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
+import { mostUrgentState, type AgentSession, type AgentState } from '@vibetree/core';
 import { setupWebSocketHandlers, type SessionHooks } from './api/websocket';
 import { setupRestRoutes } from './api/rest';
 import { ShellManager, type PtySpawn, type ShellSettings } from './services/ShellManager';
 import { AgentStateTracker } from './services/AgentStateTracker';
+import { AgentReporting } from './agents/AgentReporting';
 import { AuthService } from './auth/AuthService';
+import { isAllowedOrigin } from './auth/origin';
 import type { ServerConfig } from './config';
 
 export interface CreateServerOptions {
@@ -19,6 +22,8 @@ export interface CreateServerOptions {
   staticDir?: string;
   hooks?: SessionHooks;
   getShellSettings?: () => ShellSettings;
+  /** Home folder whose agent settings VibeTree may manage. Omit to leave them alone */
+  homeDir?: string;
 }
 
 export interface VibeTreeServer {
@@ -31,26 +36,71 @@ export interface VibeTreeServer {
   close: () => Promise<void>;
 }
 
+/** One state per terminal, the most urgent when several agents share it */
+function terminalStates(sessions: AgentSession[]): Map<string, AgentState> {
+  const states = new Map<string, AgentState>();
+  for (const { terminalId, state } of sessions) {
+    if (!terminalId) continue;
+    const current = states.get(terminalId);
+    states.set(terminalId, current ? mostUrgentState([current, state])! : state);
+  }
+  return states;
+}
+
 export function createVibeTreeServer(options: CreateServerOptions): VibeTreeServer {
-  const { config, spawn, staticDir, hooks, getShellSettings } = options;
+  const { config, spawn, staticDir, hooks, getShellSettings, homeDir } = options;
+
+  const authService = new AuthService(config);
 
   const app = express();
-  app.use(cors());
+  // Health stays reachable from any origin: the web app probes it to find the port
+  app.use('/health', cors());
+  app.use('/api', (req, res, next) => {
+    if (isAllowedOrigin(req.headers.origin, req.headers.host, config.allowedOrigins)) {
+      return next();
+    }
+    res.status(403).json({ error: 'Origin not allowed' });
+  });
+
+  const agentReporting = new AgentReporting(homeDir);
+  agentReporting.mount(app);
+
+  app.use('/api', cors(), authService.requireStaticToken);
   app.use(express.json());
 
   const httpServer = http.createServer(app);
-  const wss = new WebSocketServer({ server: httpServer });
+  const wss = new WebSocketServer({
+    server: httpServer,
+    // The desktop renderer loads from file://, so embedded mode relies on the
+    // token instead of the origin
+    verifyClient: ({ origin, req }, done) => {
+      if (authService.isEmbedded) {
+        const token = new URL(req.url ?? '/', 'http://localhost').searchParams.get('token');
+        return done(authService.validateStaticToken(token), 401);
+      }
+      done(isAllowedOrigin(origin, req.headers.host, config.allowedOrigins), 403);
+    }
+  });
 
-  const shellManager = new ShellManager(spawn, getShellSettings);
-  const authService = new AuthService(config);
+  const shellManager = new ShellManager(spawn, getShellSettings, agentReporting.terminalEnv);
   const agentStateTracker = new AgentStateTracker();
+  agentReporting.sessions.onChange((sessions) =>
+    agentStateTracker.setReported(terminalStates(sessions))
+  );
 
   if (config.sessionIdleTimeoutMs > 0) {
     shellManager.startIdleCleanup(config.sessionIdleTimeoutMs);
   }
 
   setupRestRoutes(app, { shellManager, authService, config, agentStateTracker });
-  setupWebSocketHandlers(wss, { shellManager, authService, config, hooks, agentStateTracker });
+  setupWebSocketHandlers(wss, {
+    shellManager,
+    authService,
+    config,
+    hooks,
+    agentStateTracker,
+    agentReporting
+  });
 
   app.get('/health', (req, res) => {
     res.json({ status: 'ok', version: '0.0.1' });
@@ -89,11 +139,15 @@ export function createVibeTreeServer(options: CreateServerOptions): VibeTreeServ
         httpServer.listen(config.port, config.host, () => {
           const address = httpServer.address();
           const port = typeof address === 'object' && address ? address.port : config.port;
-          resolve({ port, host: config.host });
+          agentReporting
+            .start(config.host, port)
+            .catch((error) => console.warn('Agents outside VibeTree cannot report:', error))
+            .then(() => resolve({ port, host: config.host }));
         });
       }),
     close: async () => {
       authService.dispose();
+      await agentReporting.stop();
       await shellManager.cleanup();
       wss.clients.forEach((client) => client.terminate());
       await new Promise<void>((resolve) => wss.close(() => resolve()));

@@ -46,6 +46,7 @@ class EmbeddedServer {
         staticToken: this.token
       },
       spawn: pty.spawn as unknown as (shell: string, args: string[], options: unknown) => IPty,
+      homeDir: os.homedir(),
       getShellSettings: () => ({
         setLocaleVariables: terminalSettingsManager.getSettings().setLocaleVariables
       }),

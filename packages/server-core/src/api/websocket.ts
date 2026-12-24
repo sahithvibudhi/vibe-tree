@@ -12,6 +12,7 @@ import {
 } from '@vibetree/core';
 import { ShellManager } from '../services/ShellManager';
 import { AgentStateTracker } from '../services/AgentStateTracker';
+import { AgentReporting } from '../agents/AgentReporting';
 import { AuthService } from '../auth/AuthService';
 import type { ServerConfig } from '../config';
 
@@ -26,6 +27,7 @@ interface Services {
   config: ServerConfig;
   hooks?: SessionHooks;
   agentStateTracker: AgentStateTracker;
+  agentReporting: AgentReporting;
 }
 
 interface WSMessage {
@@ -35,7 +37,7 @@ interface WSMessage {
 }
 
 export function setupWebSocketHandlers(wss: WebSocketServer, services: Services) {
-  const { shellManager, authService, config, hooks, agentStateTracker } = services;
+  const { shellManager, authService, config, hooks, agentStateTracker, agentReporting } = services;
 
   function broadcastSessionsChanged() {
     const message = JSON.stringify({
@@ -66,6 +68,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
     shellManager.addExitListener(sessionId, 'server:lifecycle', () => {
       hooks?.onSessionExited?.(sessionId);
       agentStateTracker.unregister(sessionId);
+      agentReporting.sessions.removeTerminal(sessionId);
       broadcastSessionsChanged();
     });
   }
@@ -85,9 +88,8 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
     const jwt = url.searchParams.get('jwt');
     const sessionToken = url.searchParams.get('session_token');
 
-    if (config.staticToken && token === config.staticToken) {
-      // Embedded mode: the host process generated this token and handed it
-      // to its own renderer, so the connection is trusted
+    if (authService.isEmbedded) {
+      // The handshake already checked the static token
       authenticated = true;
       deviceId = 'embedded';
       ws.send(JSON.stringify({ type: 'auth:success', payload: { deviceId } }));
@@ -159,6 +161,16 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
       }
     }
 
+    const broadcast = (type: string) => (payload: unknown) => {
+      if (authenticated && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type, payload }));
+      }
+    };
+    const stopAgentUpdates = agentReporting.sessions.onChange(broadcast('agent:sessions-changed'));
+    const stopHandoffUpdates = agentReporting.handoffs.onChange(
+      broadcast('agent:handoffs-changed')
+    );
+
     function attachSessionForwarding(sessionId: string) {
       attachedSessions.add(sessionId);
 
@@ -193,9 +205,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
             const jwtToken = await authService.pairDevice(token, message.payload);
             deviceId = message.payload.deviceId;
             authenticated = true;
-            ws.send(
-              JSON.stringify({ type: 'auth:success', payload: { jwt: jwtToken, deviceId } })
-            );
+            ws.send(JSON.stringify({ type: 'auth:success', payload: { jwt: jwtToken, deviceId } }));
           } catch (error) {
             ws.send(
               JSON.stringify({ type: 'auth:error', payload: { error: (error as Error).message } })
@@ -287,6 +297,61 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
             break;
           }
 
+          case 'agent:list-sessions': {
+            respond('agent:list-sessions:response', agentReporting.sessions.list());
+            break;
+          }
+
+          case 'agent:answer': {
+            const { requestId, answer } = message.payload;
+            respond('agent:answer:response', {
+              success: agentReporting.sessions.answer(requestId, answer)
+            });
+            break;
+          }
+
+          case 'agent:list-handoffs': {
+            try {
+              respond('agent:list-handoffs:response', await agentReporting.handoffs.list());
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'agent:dismiss-handoff': {
+            try {
+              respond('agent:dismiss-handoff:response', {
+                success: await agentReporting.handoffs.dismiss(message.payload.id)
+              });
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'agent:list-connections': {
+            try {
+              respond('agent:list-connections:response', await agentReporting.listConnections());
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'agent:set-connected': {
+            try {
+              const { agent, connected } = message.payload;
+              respond(
+                'agent:set-connected:response',
+                await agentReporting.setConnected(agent, connected)
+              );
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
           case 'shell:resize': {
             const result = await shellManager.resizeShell(
               message.payload.sessionId,
@@ -330,13 +395,19 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
           }
 
           case 'shell:get-worktree-sessions': {
-            respond('shell:get-worktree-sessions:response', shellManager.getWorktreeSessionCounts());
+            respond(
+              'shell:get-worktree-sessions:response',
+              shellManager.getWorktreeSessionCounts()
+            );
             break;
           }
 
           case 'git:worktree:list': {
             try {
-              respond('git:worktree:list:response', await listWorktrees(message.payload.projectPath));
+              respond(
+                'git:worktree:list:response',
+                await listWorktrees(message.payload.projectPath)
+              );
             } catch (error) {
               respondError(error);
             }
@@ -435,9 +506,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
         }
       } catch (error) {
         console.error('WebSocket message error:', error);
-        ws.send(
-          JSON.stringify({ type: 'error', payload: { error: 'Failed to process message' } })
-        );
+        ws.send(JSON.stringify({ type: 'error', payload: { error: 'Failed to process message' } }));
       }
     });
 
@@ -448,6 +517,8 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
         authenticated,
         deviceId
       });
+      stopAgentUpdates();
+      stopHandoffUpdates();
       // Detach this connection's listeners but keep sessions alive so a
       // page reload or network blip does not kill running terminals.
       // Idle sessions are reaped separately by the session manager.

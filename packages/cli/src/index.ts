@@ -6,7 +6,12 @@
  * keep running server-side after the CLI exits.
  */
 import WebSocket from 'ws';
-import { WebSocketAdapter } from '@vibetree/core';
+import {
+  WebSocketAdapter,
+  type AgentStates,
+  type ProjectConfig,
+  type Worktree
+} from '@vibetree/core';
 
 // The shared adapter targets the browser WebSocket global; ws is API
 // compatible for the handler-property subset the adapter uses
@@ -59,7 +64,9 @@ async function api<T>(
   });
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as { error?: string };
-    throw new Error(body.error || `${init.method ?? 'GET'} ${path} failed: HTTP ${response.status}`);
+    throw new Error(
+      body.error || `${init.method ?? 'GET'} ${path} failed: HTTP ${response.status}`
+    );
   }
   return response.json() as Promise<T>;
 }
@@ -67,12 +74,6 @@ async function api<T>(
 function requireProject(flags: Flags): string {
   const project = flags.project || process.cwd();
   return project;
-}
-
-interface Worktree {
-  path: string;
-  branch?: string;
-  head: string;
 }
 
 function branchName(worktree: Worktree): string {
@@ -124,7 +125,7 @@ async function cmdWorktrees(sub: string, args: string[], flags: Flags): Promise<
 async function cmdStatus(flags: Flags): Promise<void> {
   const [shells, states] = await Promise.all([
     api<Array<{ id: string; worktreePath: string }>>(flags, '/api/shells'),
-    api<Record<string, { worktreePath: string; state: string }>>(flags, '/api/agent/states')
+    api<AgentStates>(flags, '/api/agent/states')
   ]);
   if (shells.length === 0) {
     console.log('no live sessions');
@@ -163,10 +164,10 @@ async function cmdRun(args: string[], flags: Flags): Promise<void> {
 
   let agentCommand = flags.agent;
   if (!agentCommand) {
-    const config = await api<{ agentCommand?: string }>(
+    const config = await api<ProjectConfig>(
       flags,
       `/api/projects/config?path=${encodeURIComponent(projectPath)}`
-    ).catch(() => ({}) as { agentCommand?: string });
+    ).catch(() => ({}) as ProjectConfig);
     agentCommand = config.agentCommand;
   }
 

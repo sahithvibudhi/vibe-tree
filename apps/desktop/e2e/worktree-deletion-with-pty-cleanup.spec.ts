@@ -134,7 +134,6 @@ test.describe('Worktree Deletion with PTY Cleanup', () => {
     await expect(deletePermanentlyButton).toBeVisible();
     await deletePermanentlyButton.click();
 
-
     // Check for either "Deleting Worktree" or "Deletion Complete" title
     const deletionDialog = page
       .locator('div')
@@ -403,9 +402,7 @@ test.describe('Worktree Deletion with PTY Cleanup', () => {
     await expect(page.locator('text=locked working tree').first()).toBeVisible();
 
     // Verify the error is shown in one of the deletion steps
-    const stepWithError = page
-      .locator('p.text-xs.text-red-500')
-      .filter({ hasText: /locked working tree/ });
+    const stepWithError = page.locator('[role="alert"]').filter({ hasText: /locked working tree/ });
     await expect(stepWithError.first()).toBeVisible();
 
     // Verify the close button is enabled even with errors

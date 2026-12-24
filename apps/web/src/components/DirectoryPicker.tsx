@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X, Folder, FolderGit2, ArrowUp } from 'lucide-react';
-import { listServerDirectory, type DirectoryListing } from '../services/fsBrowse';
+import type { DirectoryListing } from '@vibetree/core';
+import { listServerDirectory } from '../services/fsBrowse';
 import { SkeletonRows } from './Skeleton';
 
 interface DirectoryPickerProps {
@@ -54,7 +55,7 @@ export function DirectoryPicker({ open, onClose, onSelect }: DirectoryPickerProp
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
+      className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50"
       onClick={onClose}
     >
       <div

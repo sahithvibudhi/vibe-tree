@@ -128,7 +128,8 @@ export class ShellSessionManager {
     spawnFunction?: (shell: string, args: string[], options: unknown) => IPty,
     forceNew: boolean = false,
     terminalId?: string,
-    setLocaleVariables: boolean = true
+    setLocaleVariables: boolean = true,
+    getSessionEnv?: (sessionId: string) => Record<string, string>
   ): Promise<ShellStartResult> {
     const sessionId = this.generateSessionId(worktreePath, terminalId, forceNew);
 
@@ -151,6 +152,7 @@ export class ShellSessionManager {
 
       const shell = getDefaultShell();
       const options = getPtyOptions(worktreePath, cols, rows, setLocaleVariables);
+      Object.assign(options.env, getSessionEnv?.(sessionId));
       // Login shell so the user's PATH (nvm, homebrew, etc.) is available to AI CLIs
       const shellArgs = shell.includes('zsh') || shell.includes('bash') ? ['-l'] : [];
 

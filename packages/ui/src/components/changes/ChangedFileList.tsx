@@ -2,20 +2,20 @@ import type { KeyboardEvent } from 'react';
 import type { ChangedFile, ChangeKind } from '@vibetree/core';
 
 const KIND_BADGE: Record<ChangeKind, { letter: string; label: string; className: string }> = {
-  added: { letter: 'A', label: 'Added', className: 'text-green-600 dark:text-green-500' },
-  untracked: { letter: 'N', label: 'New file', className: 'text-green-600 dark:text-green-500' },
-  modified: { letter: 'M', label: 'Modified', className: 'text-blue-600 dark:text-blue-400' },
-  deleted: { letter: 'D', label: 'Deleted', className: 'text-red-600 dark:text-red-400' },
-  renamed: { letter: 'R', label: 'Renamed', className: 'text-amber-600 dark:text-amber-400' },
-  copied: { letter: 'C', label: 'Copied', className: 'text-cyan-600 dark:text-cyan-400' },
-  conflicted: { letter: '!', label: 'Conflict', className: 'text-red-600 dark:text-red-400' }
+  added: { letter: 'A', label: 'Added', className: 'text-working' },
+  untracked: { letter: 'N', label: 'New file', className: 'text-working' },
+  modified: { letter: 'M', label: 'Modified', className: 'text-muted-foreground' },
+  deleted: { letter: 'D', label: 'Deleted', className: 'text-destructive' },
+  renamed: { letter: 'R', label: 'Renamed', className: 'text-attention' },
+  copied: { letter: 'C', label: 'Copied', className: 'text-attention' },
+  conflicted: { letter: '!', label: 'Conflict', className: 'text-attention' }
 };
 
 export function LineCounts({ additions, deletions }: { additions: number; deletions: number }) {
   return (
-    <span className="font-mono text-[11px] tabular-nums whitespace-nowrap">
-      <span className="text-green-600 dark:text-green-500">+{additions}</span>{' '}
-      <span className="text-red-600 dark:text-red-400">-{deletions}</span>
+    <span className="font-mono text-xs tabular-nums whitespace-nowrap">
+      <span className="text-working">+{additions}</span>{' '}
+      <span className="text-destructive">-{deletions}</span>
     </span>
   );
 }
@@ -60,14 +60,14 @@ export function ChangedFileList({ files, selectedPath, onSelect }: ChangedFileLi
               >
                 {badge.letter}
               </span>
-              <span className="flex-1 min-w-0 flex items-baseline gap-1.5 text-[13px]">
+              <span className="flex-1 min-w-0 flex items-baseline gap-1.5 text-sm">
                 <span className="truncate">{file.path.slice(nameStart)}</span>
-                <span className="truncate flex-1 text-[11px] text-muted-foreground">
+                <span className="truncate flex-1 text-xs text-muted-foreground">
                   {file.path.slice(0, Math.max(nameStart - 1, 0))}
                 </span>
               </span>
               {file.binary ? (
-                <span className="text-[11px] text-muted-foreground">binary</span>
+                <span className="text-xs text-muted-foreground">binary</span>
               ) : (
                 <LineCounts additions={file.additions} deletions={file.deletions} />
               )}

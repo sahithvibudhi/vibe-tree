@@ -103,7 +103,10 @@ function App() {
               (result) => !result.valid
             );
             for (const result of invalidResults) {
-              addToast(`Could not load ${result.path}: ${result.error ?? 'not a git repository'}`, 'error');
+              addToast(
+                `Could not load ${result.path}: ${result.error ?? 'not a git repository'}`,
+                'error'
+              );
             }
           }
         } catch (error) {
@@ -195,7 +198,7 @@ function App() {
         <Toaster />
         <ShortcutsHelp open={showShortcuts} onClose={() => setShowShortcuts(false)} />
         {/* Header */}
-        <header className="h-12 border-b flex items-center justify-between px-3 flex-shrink-0">
+        <header className="h-[42px] border-b bg-chrome flex items-center justify-between px-3 flex-shrink-0">
           <div className="flex items-center gap-2">
             <h1 className="text-sm font-semibold tracking-tight">VibeTree</h1>
           </div>
@@ -236,14 +239,17 @@ function App() {
       <ShortcutsHelp open={showShortcuts} onClose={() => setShowShortcuts(false)} />
 
       {/* Header */}
-      <header className="h-12 border-b flex items-center justify-between px-3 flex-shrink-0">
+      <header className="h-[42px] border-b bg-chrome flex items-center justify-between px-3 flex-shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <h1 className="text-sm font-semibold tracking-tight">VibeTree</h1>
-          {(agentCounts.working > 0 || agentCounts.needsInput > 0) && (
-            <span className="text-[11px] text-muted-foreground truncate" data-testid="fleet-summary">
+          {(agentCounts.working > 0 || agentCounts['needs-input'] > 0) && (
+            <span
+              className="text-[11px] text-muted-foreground truncate"
+              data-testid="fleet-summary"
+            >
               {[
                 agentCounts.working > 0 ? `${agentCounts.working} working` : null,
-                agentCounts.needsInput > 0 ? `${agentCounts.needsInput} needs input` : null
+                agentCounts['needs-input'] > 0 ? `${agentCounts['needs-input']} needs input` : null
               ]
                 .filter(Boolean)
                 .join(' \u00b7 ')}
@@ -341,7 +347,7 @@ function App() {
                         if (tab === 'changes' && window.innerWidth < 768) {
                           setChangesMaximized(true);
                         }
-                        setSelectedTab(project.id, tab)
+                        setSelectedTab(project.id, tab);
                       }}
                     />
                   </div>
@@ -399,7 +405,9 @@ function App() {
                         {project.worktrees.map((worktree) => (
                           <button
                             key={worktree.path}
-                            onClick={() => useAppStore.getState().setSelectedWorktree(project.id, worktree.path)}
+                            onClick={() =>
+                              useAppStore.getState().setSelectedWorktree(project.id, worktree.path)
+                            }
                             className="w-full flex items-center justify-between gap-3 px-3 h-10 hover:bg-accent/50 transition-colors text-left"
                           >
                             <span className="font-mono text-xs truncate">

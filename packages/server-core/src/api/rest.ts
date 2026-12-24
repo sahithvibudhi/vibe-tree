@@ -78,7 +78,7 @@ export function setupRestRoutes(app: Express, services: Services) {
     }
   });
 
-  app.get('/api/auth/qr', async (req, res) => {
+  app.get('/api/auth/qr', authService.requireAuth, async (req, res) => {
     try {
       const result = await authService.generateQRCode(config.port);
       res.json(result);

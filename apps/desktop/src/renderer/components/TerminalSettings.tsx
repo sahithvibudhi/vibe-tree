@@ -11,7 +11,7 @@ import {
   DialogTrigger
 } from './ui/dialog';
 import { useToast } from './ui/use-toast';
-import type { TerminalSettings, TerminalSettingsUpdate } from '../types/terminal-settings';
+import type { TerminalSettings, TerminalSettingsUpdate } from '@vibetree/core';
 
 interface TerminalSettingsProps {
   trigger?: React.ReactNode;

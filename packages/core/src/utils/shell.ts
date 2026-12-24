@@ -152,7 +152,9 @@ export async function killPtyForce(ptyProcess: IPty): Promise<void> {
 
     // Send SIGKILL to force kill
     try {
-      if (process.platform !== 'win32') {
+      // kill(-0) targets our own process group and kill(-1) every process the
+      // user owns, so only signal a group that belongs to a spawned shell
+      if (process.platform !== 'win32' && pid > 1) {
         // Send SIGKILL to process group to ensure all processes are killed
         try {
           process.kill(-pid, 'SIGKILL');

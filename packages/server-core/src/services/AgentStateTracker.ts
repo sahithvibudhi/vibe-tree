@@ -1,13 +1,6 @@
-import { AgentActivityMonitor } from '@vibetree/core';
+import { AgentActivityMonitor, type AgentState, type AgentStates } from '@vibetree/core';
 
-export type AgentState = 'idle' | 'working' | 'needs-input' | 'done';
-
-export interface AgentStateEntry {
-  worktreePath: string;
-  state: AgentState;
-}
-
-type ChangeListener = (states: Record<string, AgentStateEntry>) => void;
+type ChangeListener = (states: AgentStates) => void;
 
 /**
  * Fleet view of what every terminal session's agent is doing, derived
@@ -16,11 +9,14 @@ type ChangeListener = (states: Record<string, AgentStateEntry>) => void;
  * completion or question means "done" or "needs-input"; sessions start
  * and stay "idle" until the user submits something, so replayed
  * scrollback can never look like activity.
+ *
+ * An agent that reports its own state wins: once it has, terminal output is
+ * ignored until its session ends.
  */
 export class AgentStateTracker {
   private sessions = new Map<
     string,
-    { monitor: AgentActivityMonitor; worktreePath: string; state: AgentState }
+    { monitor: AgentActivityMonitor; worktreePath: string; state: AgentState; reported?: boolean }
   >();
   private listeners = new Set<ChangeListener>();
 
@@ -41,9 +37,20 @@ export class AgentStateTracker {
     }
   }
 
+  /** Takes the latest state each reporting terminal's agent gave for itself */
+  setReported(states: Map<string, AgentState>): void {
+    this.sessions.forEach((session, sessionId) => {
+      const state = states.get(sessionId);
+      const stoppedReporting = session.reported && !state;
+      session.reported = state !== undefined;
+      if (state) this.transition(sessionId, state);
+      else if (stoppedReporting) this.transition(sessionId, 'idle');
+    });
+  }
+
   handleInput(sessionId: string, data: string): void {
     const session = this.sessions.get(sessionId);
-    if (!session) return;
+    if (!session || session.reported) return;
     if (data.includes('\r') || data.includes('\n')) {
       session.monitor.markUserInput();
       this.transition(sessionId, 'working');
@@ -52,14 +59,14 @@ export class AgentStateTracker {
 
   handleOutput(sessionId: string, data: string): void {
     const session = this.sessions.get(sessionId);
-    if (!session) return;
+    if (!session || session.reported) return;
     const event = session.monitor.processOutput(data);
     if (event === 'completed') this.transition(sessionId, 'done');
     else if (event === 'question') this.transition(sessionId, 'needs-input');
   }
 
-  getStates(): Record<string, AgentStateEntry> {
-    const states: Record<string, AgentStateEntry> = {};
+  getStates(): AgentStates {
+    const states: AgentStates = {};
     this.sessions.forEach((session, sessionId) => {
       states[sessionId] = { worktreePath: session.worktreePath, state: session.state };
     });
