@@ -2,12 +2,15 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { ClaudeConnection } from './claude-connection';
+import type { AgentConnector } from './connector';
+import { createConnectors } from './connectors';
 
-describe('ClaudeConnection', () => {
+describe.each([
+  { agent: 'claude', file: '.claude/settings.json' }
+] as const)('HookConnection for $agent', ({ agent, file }) => {
   let home: string;
   let settingsPath: string;
-  let connection: ClaudeConnection;
+  let connection: AgentConnector;
 
   const readSettings = () => JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
   const writeSettings = (content: string) => {
@@ -17,8 +20,8 @@ describe('ClaudeConnection', () => {
 
   beforeEach(() => {
     home = fs.mkdtempSync(path.join(os.tmpdir(), "vibetree o'home-"));
-    settingsPath = path.join(home, '.claude', 'settings.json');
-    connection = new ClaudeConnection(home, path.dirname(settingsPath));
+    settingsPath = path.join(home, file);
+    connection = createConnectors(home, {})[agent]!;
   });
   afterEach(() => fs.rmSync(home, { recursive: true, force: true }));
 
@@ -42,6 +45,18 @@ describe('ClaudeConnection', () => {
     await connection.connect();
     await connection.connect();
     expect(readSettings().hooks.Stop).toHaveLength(1);
+  });
+
+  it('refreshes hooks from an older version, but only when connected', async () => {
+    await connection.refresh();
+    expect(fs.existsSync(settingsPath)).toBe(false);
+
+    await connection.connect();
+    const current = readSettings();
+    const { SessionEnd: _, ...older } = current.hooks;
+    writeSettings(JSON.stringify({ hooks: older }));
+    await connection.refresh();
+    expect(readSettings()).toEqual(current);
   });
 
   it('leaves no settings file behind when there was nothing to remove', async () => {
