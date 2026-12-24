@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { AgentKind } from '@vibetree/core';
+import { Coconut } from '../character/Coconut';
+import { overallMood } from '../character/mood';
+import { PalmShade } from '../character/PalmShade';
 import { viewTasks } from './describe';
 import { NewTaskForm } from './NewTaskForm';
 import { TaskList } from './TaskList';
@@ -28,6 +31,7 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({ data, actions, default
     return () => clearInterval(timer);
   }, []);
 
+  const { mood, line } = overallMood(views);
   const selected = views.find(({ task }) => task.id === selectedId);
 
   return (
@@ -42,7 +46,7 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({ data, actions, default
           void run(() => actions.start(id));
         }}
       />
-      <main className="min-w-0 flex-1">
+      <main className="relative min-w-0 flex-1">
         {error && (
           <p role="alert" className="px-8 pt-4 text-sm text-destructive">
             {error}
@@ -52,6 +56,13 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({ data, actions, default
           <TaskPane key={selected.task.id} view={selected} actions={actions} />
         ) : (
           <div className="h-full overflow-y-auto px-8 py-6">
+            <PalmShade />
+            <div className="relative mb-6 flex items-center gap-4">
+              <Coconut mood={mood} size={88} />
+              <p className="max-w-sm font-display text-[21px] font-semibold leading-[26px]">
+                {line}
+              </p>
+            </div>
             <NewTaskForm
               projects={data.projects}
               agents={data.agents}
