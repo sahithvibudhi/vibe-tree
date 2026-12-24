@@ -13,7 +13,8 @@
   "npmRebuild": false,
   "mac": {
     "category": "public.app-category.developer-tools",
-    "hardenedRuntime": true,
+    "identity": "-",
+    "hardenedRuntime": false,
     "gatekeeperAssess": false,
     "icon": "../../assets/icons/VibeTree.png",
     "target": ["dmg", "zip"]

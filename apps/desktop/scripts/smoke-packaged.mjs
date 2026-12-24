@@ -9,19 +9,19 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const TIMEOUT_MS = 60_000;
 const READY = /\[EmbeddedServer\] Listening on/;
 const FAILED = /Uncaught Exception|Cannot find module/;
 
+// The Intel Mac app can be started on Apple Silicon through Rosetta
+const arch = process.argv[2] ?? process.arch;
+// Rosetta translates all of Electron before the first launch
+const TIMEOUT_MS = arch === process.arch ? 60_000 : 300_000;
 const releaseDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'release');
 
 const CANDIDATES = {
   linux: ['linux-unpacked/vibetree-desktop'],
   win32: ['win-unpacked/VibeTree.exe'],
-  darwin: [
-    `mac-${process.arch}/VibeTree.app/Contents/MacOS/VibeTree`,
-    'mac/VibeTree.app/Contents/MacOS/VibeTree'
-  ]
+  darwin: [`${arch === 'x64' ? 'mac' : `mac-${arch}`}/VibeTree.app/Contents/MacOS/VibeTree`]
 };
 
 const executable = (CANDIDATES[process.platform] ?? [])
@@ -29,7 +29,7 @@ const executable = (CANDIDATES[process.platform] ?? [])
   .find(existsSync);
 
 if (!executable) {
-  console.error(`No packaged app for ${process.platform}/${process.arch} in ${releaseDir}`);
+  console.error(`No packaged app for ${process.platform}/${arch} in ${releaseDir}`);
   process.exit(1);
 }
 
@@ -57,7 +57,7 @@ function finish(error) {
     console.error(`${output}\nPackaged app failed to start: ${error}`);
     process.exit(1);
   }
-  console.log('Packaged app started');
+  console.log(`Packaged app started after ${Math.round(performance.now() / 1000)}s`);
   process.exit(0);
 }
 
