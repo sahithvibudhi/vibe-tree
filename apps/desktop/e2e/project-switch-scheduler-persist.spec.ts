@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { ElectronApplication, Page, _electron as electron } from 'playwright';
 import { closeElectronApp } from './helpers/test-launcher';
 import path from 'path';
+import { countInTerminal, waitForCountInTerminal, waitForShellPrompt } from './helpers/terminal';
 import { createTestGitRepo, cleanupTestGitRepo } from './helpers/test-git-repo';
 
 test.describe('Project Switch Scheduler Persistence Test', () => {
@@ -77,13 +78,12 @@ test.describe('Project Switch Scheduler Persistence Test', () => {
 
     await setNextDialogPath(dummyRepoPath1);
     await openButton.click();
-    await page.waitForTimeout(3000);
 
     // Open terminal for first project
     const worktreeButton1 = page.locator('button[data-worktree-branch="main"]').first();
     await expect(worktreeButton1).toBeVisible({ timeout: 5000 });
     await worktreeButton1.click();
-    await page.waitForTimeout(3000);
+    await waitForShellPrompt(page);
 
     // Start a repeating scheduler on first project's terminal
     const schedulerButton = page.locator('button[title="Schedule Command"]').first();
@@ -106,24 +106,19 @@ test.describe('Project Switch Scheduler Persistence Test', () => {
 
     await expect(page.locator('text=Schedule Terminal Command')).not.toBeVisible({ timeout: 3000 });
 
-    // Verify scheduler is running (button should be blue)
-    await expect(schedulerButton).toHaveClass(/text-blue-500/, { timeout: 2000 });
+    // Verify scheduler is running (button should be on)
+    await expect(schedulerButton).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 });
 
-    // Wait for at least one execution
-    await page.waitForTimeout(2500);
-
-    // Verify the command executed
-    let terminalContent = await page.locator('.xterm-screen').first().textContent();
-    expect(terminalContent).toContain('Project 1 Scheduler');
+    await waitForCountInTerminal(page, 'Project 1 Scheduler', 1);
 
     // Open second project (this should create a new tab)
+    const runsBeforeSwitch = await countInTerminal(page, 'Project 1 Scheduler');
     const addProjectButton = page
       .locator('button[title="Add Project"]')
       .or(page.locator('button').filter({ has: page.locator('svg.lucide-plus') }))
       .first();
     await setNextDialogPath(dummyRepoPath2);
     await addProjectButton.click();
-    await page.waitForTimeout(3000);
 
     // Verify we now have two project tabs
     const projectTabs = page.locator('[role="tab"]');
@@ -137,21 +132,20 @@ test.describe('Project Switch Scheduler Persistence Test', () => {
     const project2Tab = page.locator(`[role="tab"]:has-text("${project2Name}")`);
     await expect(project2Tab).toHaveAttribute('data-state', 'active');
 
-    // Wait a bit to ensure project 1's scheduler continues running in the background
-    await page.waitForTimeout(3000);
-
     // Switch back to project 1
     const project1Name = path.basename(dummyRepoPath1);
     const project1Tab = page.locator(`[role="tab"]:has-text("${project1Name}")`);
     await project1Tab.click();
-    await page.waitForTimeout(2000);
 
     // Verify project 1 tab is now active
     await expect(project1Tab).toHaveAttribute('data-state', 'active');
 
-    // Check if scheduler is still running (button should still be blue)
+    await waitForCountInTerminal(page, 'Project 1 Scheduler', runsBeforeSwitch + 1);
+
     const schedulerButtonAfterSwitch = page.locator('button[title="Schedule Command"]').first();
-    await expect(schedulerButtonAfterSwitch).toHaveClass(/text-blue-500/, { timeout: 2000 });
+    await expect(schedulerButtonAfterSwitch).toHaveAttribute('aria-pressed', 'true', {
+      timeout: 2000
+    });
 
     // Verify more executions happened while we were on project 2
     terminalContent = await page.locator('.xterm-screen').first().textContent();
@@ -174,8 +168,6 @@ test.describe('Project Switch Scheduler Persistence Test', () => {
     await expect(page.locator('text=Schedule Terminal Command')).not.toBeVisible({ timeout: 3000 });
 
     // Verify scheduler stopped
-    await page.waitForTimeout(500);
-    const buttonClass = await schedulerButtonAfterSwitch.getAttribute('class');
-    expect(buttonClass).not.toContain('text-blue-500');
+    await expect(schedulerButtonAfterSwitch).toHaveAttribute('aria-pressed', 'false');
   });
 });

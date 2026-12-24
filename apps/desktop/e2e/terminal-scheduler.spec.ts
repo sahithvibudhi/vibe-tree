@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { ElectronApplication, Page, _electron as electron } from 'playwright';
 import { closeElectronApp } from './helpers/test-launcher';
+import { countInTerminal, waitForCountInTerminal, waitForShellPrompt } from './helpers/terminal';
 import { createTestGitRepo, cleanupTestGitRepo } from './helpers/test-git-repo';
 import path from 'path';
 
@@ -71,20 +72,12 @@ test.describe('Terminal Scheduler Test', () => {
     // Click the open button which will trigger the mocked dialog
     await openButton.click();
 
-    // Wait for worktree list to appear
-    await page.waitForTimeout(3000);
-
     // Try to find the worktree button using data attribute - in the dummy repo it should be main
     const worktreeButton = page.locator('button[data-worktree-branch="main"]');
 
-    const worktreeCount = await worktreeButton.count();
-    expect(worktreeCount).toBeGreaterThan(0);
-
     // Click the worktree button to open the terminal
     await worktreeButton.click();
-
-    // Wait for the terminal to load
-    await page.waitForTimeout(3000);
+    await waitForShellPrompt(page);
 
     // Find the terminal element
     const terminalSelectors = ['.xterm-screen', '.xterm', '.xterm-container'];
@@ -134,19 +127,11 @@ test.describe('Terminal Scheduler Test', () => {
     await expect(page.locator('text=Schedule Terminal Command')).not.toBeVisible({ timeout: 3000 });
 
     // Verify the scheduler button shows it's running (should have blue color or pulse animation)
-    await expect(schedulerButton).toHaveClass(/text-blue-500/, { timeout: 2000 });
+    await expect(schedulerButton).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 });
 
-    // Wait for the command to execute (1 second delay + buffer)
-    await page.waitForTimeout(2000);
+    await waitForCountInTerminal(page, 'Hello World', 1);
 
-    // Verify "Hello World" appears in the terminal output
-    const terminalContent = await page.locator('.xterm-screen').textContent();
-    expect(terminalContent).toContain('Hello World');
-
-    // Verify scheduler button is no longer running (one-time execution should stop)
-    await page.waitForTimeout(1000);
-    // For one-time execution, the button should not have the blue color after execution
-    // Note: This might take a moment to update
+    await expect(schedulerButton).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('should schedule repeating command and allow stopping', async () => {
@@ -176,19 +161,12 @@ test.describe('Terminal Scheduler Test', () => {
     // Click the open button which will trigger the mocked dialog
     await openButton.click();
 
-    // Wait for worktree list to appear
-    await page.waitForTimeout(3000);
-
     // Try to find the worktree button
     const worktreeButton = page.locator('button[data-worktree-branch="main"]');
-    const worktreeCount = await worktreeButton.count();
-    expect(worktreeCount).toBeGreaterThan(0);
 
     // Click the worktree button to open the terminal
     await worktreeButton.click();
-
-    // Wait for the terminal to load
-    await page.waitForTimeout(3000);
+    await waitForShellPrompt(page);
 
     // Find the scheduler button
     const schedulerButton = page.locator('button[title="Schedule Command"]');
@@ -218,17 +196,9 @@ test.describe('Terminal Scheduler Test', () => {
     await expect(page.locator('text=Schedule Terminal Command')).not.toBeVisible({ timeout: 3000 });
 
     // Verify the scheduler button shows it's running
-    await expect(schedulerButton).toHaveClass(/text-blue-500/, { timeout: 2000 });
+    await expect(schedulerButton).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 });
 
-    // Wait for at least 2 executions (2+ seconds)
-    await page.waitForTimeout(2500);
-
-    // Get terminal content
-    const terminalContent = await page.locator('.xterm-screen').textContent();
-
-    // Count occurrences of "Repeat Test" - should be at least 2
-    const occurrences = (terminalContent?.match(/Repeat Test/g) || []).length;
-    expect(occurrences).toBeGreaterThanOrEqual(2);
+    await waitForCountInTerminal(page, 'Repeat Test', 2);
 
     // Now stop the scheduler by clicking the scheduler button again
     await schedulerButton.click();
@@ -237,9 +207,7 @@ test.describe('Terminal Scheduler Test', () => {
     await expect(page.locator('text=Schedule Terminal Command')).toBeVisible({ timeout: 5000 });
 
     // Verify the "Scheduler is running" indicator is shown in the blue banner
-    await expect(
-      page.locator('.text-blue-900, .text-blue-100').filter({ hasText: 'Scheduler is running' })
-    ).toBeVisible();
+    await expect(page.getByText('Scheduler is running', { exact: true })).toBeVisible();
 
     // Click the Stop button
     const stopButton = page.locator('button', { hasText: 'Stop Scheduler' });
@@ -250,21 +218,14 @@ test.describe('Terminal Scheduler Test', () => {
     await expect(page.locator('text=Schedule Terminal Command')).not.toBeVisible({ timeout: 3000 });
 
     // Verify scheduler is no longer running
-    await page.waitForTimeout(500);
-    const buttonClass = await schedulerButton.getAttribute('class');
-    expect(buttonClass).not.toContain('text-blue-500');
+    await expect(schedulerButton).toHaveAttribute('aria-pressed', 'false');
 
-    // Wait a bit and verify no more "Repeat Test" is added
-    const contentBeforeWait = await page.locator('.xterm-screen').textContent();
-    const countBefore = (contentBeforeWait?.match(/Repeat Test/g) || []).length;
-
-    await page.waitForTimeout(2000);
-
-    const contentAfterWait = await page.locator('.xterm-screen').textContent();
-    const countAfter = (contentAfterWait?.match(/Repeat Test/g) || []).length;
-
-    // Count should be the same since scheduler is stopped
-    expect(countAfter).toBe(countBefore);
+    // Outlast two more intervals before counting again
+    await page.locator('.xterm-screen').click();
+    await page.keyboard.type('sleep 3; echo waited-$((40 + 2))\n');
+    const countAfterStop = await countInTerminal(page, 'Repeat Test');
+    await waitForCountInTerminal(page, 'waited-42', 1);
+    expect(await countInTerminal(page, 'Repeat Test')).toBe(countAfterStop);
   });
 
   test('should disable inputs when scheduler is running', async () => {
@@ -292,11 +253,10 @@ test.describe('Terminal Scheduler Test', () => {
     }, dummyRepoPath);
 
     await openButton.click();
-    await page.waitForTimeout(3000);
 
     const worktreeButton = page.locator('button[data-worktree-branch="main"]');
     await worktreeButton.click();
-    await page.waitForTimeout(3000);
+    await waitForShellPrompt(page);
 
     // Open scheduler dialog
     const schedulerButton = page.locator('button[title="Schedule Command"]');
@@ -314,9 +274,7 @@ test.describe('Terminal Scheduler Test', () => {
 
     const startButton = page.locator('button', { hasText: 'Start' });
     await startButton.click();
-
-    // Wait for dialog to close
-    await page.waitForTimeout(1000);
+    await expect(page.locator('text=Schedule Terminal Command')).not.toBeVisible();
 
     // Open dialog again while scheduler is running
     await schedulerButton.click();
@@ -340,8 +298,6 @@ test.describe('Terminal Scheduler Test', () => {
     // Stop the scheduler
     const stopButton = page.locator('button', { hasText: 'Stop Scheduler' });
     await stopButton.click();
-
-    await page.waitForTimeout(500);
   });
 
   test('should stop scheduler when terminal is closed', async () => {
@@ -366,12 +322,11 @@ test.describe('Terminal Scheduler Test', () => {
     }, dummyRepoPath);
 
     await openButton.click();
-    await page.waitForTimeout(3000);
 
     // Open terminal
     const worktreeButton = page.locator('button[data-worktree-branch="main"]');
     await worktreeButton.click();
-    await page.waitForTimeout(3000);
+    await waitForShellPrompt(page);
 
     // Start a repeating scheduler
     const schedulerButton = page.locator('button[title="Schedule Command"]');
@@ -391,15 +346,12 @@ test.describe('Terminal Scheduler Test', () => {
     const startButton = page.locator('button', { hasText: 'Start' });
     await startButton.click();
 
-    await page.waitForTimeout(1000);
-
     // Verify scheduler is running
-    await expect(schedulerButton).toHaveClass(/text-blue-500/, { timeout: 2000 });
+    await expect(schedulerButton).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 });
 
     // Split the terminal first to create a second terminal (so we can close one)
     const splitButton = page.locator('button[title="Split Terminal Vertically"]').first();
     await splitButton.click();
-    await page.waitForTimeout(2000);
 
     // Verify we now have 2 terminals
     const terminalHeaders = page.locator('.terminal-header');
@@ -409,9 +361,6 @@ test.describe('Terminal Scheduler Test', () => {
     const closeButtons = page.locator('button[title="Close Terminal"]');
     const firstCloseButton = closeButtons.first();
     await firstCloseButton.click();
-
-    // Wait for terminal to close
-    await page.waitForTimeout(2000);
 
     // Verify we now have only 1 terminal
     await expect(terminalHeaders).toHaveCount(1);

@@ -74,7 +74,11 @@ export function DeletionReportingDialog({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium">{step.message}</p>
-                    {step.error && <p className="text-xs text-destructive mt-1">{step.error}</p>}
+                    {step.error && (
+                      <p role="alert" className="text-xs text-destructive mt-1">
+                        {step.error}
+                      </p>
+                    )}
                   </div>
                 </div>
               ))}

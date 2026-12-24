@@ -1002,7 +1002,8 @@ export function ClaudeTerminal({
             variant="ghost"
             onClick={handleNotificationToggle}
             title={notificationsEnabled ? 'Disable Notifications' : 'Enable Notifications'}
-            className={`h-6 w-6 ${notificationsEnabled ? 'text-working' : ''}`}
+            aria-pressed={notificationsEnabled}
+            className="h-6 w-6 aria-pressed:text-working"
           >
             {notificationsEnabled ? (
               <Bell className="h-3.5 w-3.5" />
@@ -1015,7 +1016,8 @@ export function ClaudeTerminal({
             variant="ghost"
             onClick={() => setSchedulerDialogOpen(true)}
             title="Schedule Command"
-            className={`h-6 w-6 ${getSchedulerState()?.isRunning ? 'text-working' : ''}`}
+            aria-pressed={getSchedulerState()?.isRunning ?? false}
+            className="h-6 w-6 aria-pressed:text-working"
           >
             <Clock
               className={`h-3.5 w-3.5 ${getSchedulerState()?.isRunning ? 'animate-pulse' : ''}`}
