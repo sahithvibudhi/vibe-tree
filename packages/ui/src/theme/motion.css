@@ -90,6 +90,17 @@
   animation-duration: 12s;
 }
 
+.tree-grow {
+  stroke-dasharray: 1;
+  animation: tree-grow 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.tree-fruit {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: coco-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.2s backwards;
+}
+
 .motion-paused .coco *,
 .motion-paused .palm-frond {
   animation-play-state: paused !important;
@@ -97,7 +108,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .coco *,
-  .palm-frond {
+  .palm-frond,
+  .tree-grow,
+  .tree-fruit {
     animation: none !important;
     transition: none !important;
   }
@@ -229,6 +242,12 @@
   100% {
     transform: translate(8px, 78px) rotate(200deg);
     opacity: 0;
+  }
+}
+
+@keyframes tree-grow {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 

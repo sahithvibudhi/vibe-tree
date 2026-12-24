@@ -9,5 +9,5 @@ class NotificationSettingsManager extends SettingsStore<NotificationSettings> {
 
 export const notificationSettingsManager = new NotificationSettingsManager(
   'notification-settings.json',
-  { enabled: true }
+  { enabled: true, sounds: false }
 );

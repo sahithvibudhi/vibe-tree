@@ -10,6 +10,7 @@ import type {
   Task
 } from '@vibetree/core';
 import { viewTasks, type TaskProject, type TasksActions, type TasksData } from '@vibetree/ui';
+import { useTaskSounds } from '../hooks/useTaskSounds';
 import { useLive } from '../hooks/useLive';
 import { backend } from '../services/backend';
 import { useProjects } from './ProjectContext';
@@ -107,10 +108,12 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     [loadConnections]
   );
 
-  const needsYou = useMemo(
-    () => viewTasks(data).filter(({ group }) => group === 'needs-you').length,
+  const groups = useMemo(
+    () => new Map(viewTasks(data).map(({ task, group }) => [task.id, group])),
     [data]
   );
+  const needsYou = [...groups.values()].filter((group) => group === 'needs-you').length;
+  useTaskSounds(groups);
 
   const value = useMemo(() => ({ data, actions, needsYou }), [data, actions, needsYou]);
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;

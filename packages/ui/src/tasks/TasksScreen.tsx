@@ -3,6 +3,8 @@ import type { AgentKind } from '@vibetree/core';
 import { Coconut } from '../character/Coconut';
 import { overallMood } from '../character/mood';
 import { PalmShade } from '../character/PalmShade';
+import { DayCard } from '../daycard/DayCard';
+import { finishedToday } from '../daycard/finishedToday';
 import { viewTasks } from './describe';
 import { NewTaskForm } from './NewTaskForm';
 import { TaskList } from './TaskList';
@@ -32,6 +34,7 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({ data, actions, default
   }, []);
 
   const { mood, line } = overallMood(views);
+  const finished = finishedToday(views, now);
   const selected = views.find(({ task }) => task.id === selectedId);
 
   return (
@@ -76,6 +79,11 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({ data, actions, default
                 if (started && tasks.length === 1) setSelectedId(tasks[0].id);
               }}
             />
+            {finished > 0 && (
+              <div className="relative mt-8">
+                <DayCard key={finished} finished={finished} />
+              </div>
+            )}
           </div>
         )}
       </main>

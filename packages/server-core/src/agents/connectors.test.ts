@@ -22,7 +22,7 @@ describe.each([
   beforeEach(() => {
     home = fs.mkdtempSync(path.join(os.tmpdir(), "vibetree o'home-"));
     settingsPath = path.join(home, file);
-    connection = createConnectors(home, {})[agent]!;
+    connection = createConnectors(home, {}, async () => '2.1.335')[agent]!;
   });
   afterEach(() => fs.rmSync(home, { recursive: true, force: true }));
 
@@ -80,5 +80,31 @@ describe.each([
     await connection.connect();
     expect(fs.lstatSync(settingsPath).isSymbolicLink()).toBe(true);
     expect(JSON.parse(fs.readFileSync(dotfile, 'utf8')).hooks).toBeDefined();
+  });
+});
+
+describe('connecting an older Claude Code', () => {
+  let home: string;
+  beforeEach(() => (home = fs.mkdtempSync(path.join(os.tmpdir(), 'vibetree-older-'))));
+  afterEach(() => fs.rmSync(home, { recursive: true, force: true }));
+
+  const connector = (version: string | null) =>
+    createConnectors(home, {}, async () => version).claude;
+  const hookEvents = () =>
+    Object.keys(
+      JSON.parse(fs.readFileSync(path.join(home, '.claude/settings.json'), 'utf8')).hooks
+    );
+
+  it.each(['2.1.218', '2.1.99', null])('leaves out events %s may not know', async (version) => {
+    expect((await connector(version).connect()).connected).toBe(true);
+    expect(hookEvents()).toContain('Stop');
+    expect(hookEvents()).not.toContain('Interrupt');
+  });
+
+  it('repairs a setup that already has an unknown event', async () => {
+    await connector('2.1.335').connect();
+    expect(hookEvents()).toContain('Interrupt');
+    await connector('2.1.218').refresh();
+    expect(hookEvents()).not.toContain('Interrupt');
   });
 });

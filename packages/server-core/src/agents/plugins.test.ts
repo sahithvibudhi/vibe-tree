@@ -62,6 +62,7 @@ describe('agent plugins', () => {
     const current = fs.readFileSync(configPath, 'utf8');
     fs.writeFileSync(configPath, '// older');
     await reporting.start('127.0.0.1', (http.address() as AddressInfo).port);
+    await reporting.listConnections();
     expect(fs.readFileSync(configPath, 'utf8')).toBe(current);
   });
 
