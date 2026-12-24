@@ -1,5 +1,9 @@
 export interface AppSettings {
   hasSeenOnboarding: boolean;
+  /** Folders of the project tabs to reopen on launch, in tab order */
+  openProjects: string[];
+  /** Folder of the project tab in front, or null for Tasks */
+  frontProject: string | null;
 }
 
 export interface TerminalSettings {

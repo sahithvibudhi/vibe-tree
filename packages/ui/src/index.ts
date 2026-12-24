@@ -14,12 +14,12 @@ export { RollingNumber } from './controls/RollingNumber';
 export { SegmentedControl } from './controls/SegmentedControl';
 export type { SegmentedControlProps, SegmentedOption } from './controls/SegmentedControl';
 
-export { Onboarding } from './onboarding/Onboarding';
-export type { OnboardingProps } from './onboarding/Onboarding';
+export { Welcome } from './onboarding/Welcome';
+export type { WelcomeProps } from './onboarding/Welcome';
 
 export { TasksScreen } from './tasks/TasksScreen';
 export type { TasksScreenProps } from './tasks/TasksScreen';
-export { groupTasks, viewTasks } from './tasks/describe';
+export { baseName, groupTasks, viewTasks } from './tasks/describe';
 export type { TaskProject, TasksActions, TasksData } from './tasks/types';
 
 export { terminalThemes } from './theme/terminalThemes';

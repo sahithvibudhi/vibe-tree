@@ -46,9 +46,12 @@ function createWindow() {
 app.whenReady().then(async () => {
   terminalSettingsManager.initialize();
   appSettingsManager.initialize();
-  // The first-run onboarding dialog is modal and would block e2e clicks;
-  // suppress it in the test entry so specs exercise the app directly
+  // Specs start past the first run. Those sharing a profile also start with
+  // no projects, so one spec's tabs do not reopen in the next
   appSettingsManager.updateSettings({ hasSeenOnboarding: true });
+  if (!app.commandLine.hasSwitch('user-data-dir')) {
+    appSettingsManager.updateSettings({ openProjects: [], frontProject: null });
+  }
   await embeddedServer.start();
 
   // Failure-injection seam for e2e: shell/git traffic runs over WebSocket
