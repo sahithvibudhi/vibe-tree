@@ -21,6 +21,11 @@ if [ "$icon" = electron.icns ]; then
   exit 1
 fi
 
+if [ ! -f "$work/dmg/.background.tiff" ]; then
+  echo "The dmg window has no background picture" >&2
+  exit 1
+fi
+
 # Rejected until the app is notarized, so this only records the reason
 spctl --assess --type execute --verbose=4 "$app" || true
 echo "Downloaded copy is signed and has its icon: $icon"
