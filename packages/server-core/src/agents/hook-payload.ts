@@ -9,6 +9,7 @@ type PermissionDecision =
   | { behavior: 'allow'; updatedInput?: Record<string, unknown> };
 
 const QUESTION_TOOL = 'AskUserQuestion';
+const PLAN_TOOL = 'ExitPlanMode';
 /** Input fields that say what a tool call does, most telling first */
 const SUMMARY_FIELDS = ['command', 'plan', 'file_path', 'url', 'query'];
 /** Requests are sent again with every update, so a longer edit is left to the terminal */
@@ -52,10 +53,12 @@ function parseEdit(tool: string, input: unknown): ProposedEdit | undefined {
 function parseApproval({ tool, input }: ToolCall, cwd: string) {
   const file = isObject(input) ? text(input.file_path) : undefined;
   const edit = parseEdit(tool, input);
+  const isPlan = tool === PLAN_TOOL && isObject(input) && text(input.plan) !== undefined;
   return {
     kind: 'approval' as const,
     tool,
     summary: edit && file ? shortenPath(file, cwd) : summarize(input),
+    ...(isPlan && { isPlan }),
     ...(edit && { edit })
   };
 }

@@ -42,6 +42,8 @@ export interface AgentApprovalRequest extends AgentRequestBase {
   tool: string;
   /** The command, file or plan the agent wants approved */
   summary: string;
+  /** Set when the summary is a plan, which agents write in markdown */
+  isPlan?: boolean;
   edit?: ProposedEdit;
 }
 

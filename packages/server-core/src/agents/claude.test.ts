@@ -62,6 +62,21 @@ describe('claudeAdapter.parse', () => {
   });
 
   it.each([
+    ['ExitPlanMode', { plan: '1. Do it' }, true],
+    ['ExitPlanMode', {}, false],
+    ['mcp__trips__book', { plan: 'basic' }, false]
+  ])('marks only plans as plans: %s %o', (tool, input, isPlan) => {
+    const event = claudeAdapter.parse({
+      ...base,
+      hook_event_name: 'PermissionRequest',
+      tool_name: tool,
+      tool_input: input
+    });
+    const request = event?.type === 'request' ? event.request : undefined;
+    expect(request && 'isPlan' in request).toBe(isPlan);
+  });
+
+  it.each([
     ['Edit', { old_string: 'a', new_string: '' }, { before: 'a', after: '' }],
     [
       'Edit',
