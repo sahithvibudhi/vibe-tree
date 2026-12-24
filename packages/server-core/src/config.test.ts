@@ -35,6 +35,11 @@ describe('loadConfigFromEnv', () => {
     expect(config.defaultProjects).toEqual(['/a', '/b']);
   });
 
+  it('parses VIBETREE_ALLOWED_ORIGINS as a list', () => {
+    const config = loadConfigFromEnv({ VIBETREE_ALLOWED_ORIGINS: 'https://ui.example, ' });
+    expect(config.allowedOrigins).toEqual(['https://ui.example']);
+  });
+
   it('parses auth and numeric settings', () => {
     const config = loadConfigFromEnv({
       AUTH_REQUIRED: 'true',
