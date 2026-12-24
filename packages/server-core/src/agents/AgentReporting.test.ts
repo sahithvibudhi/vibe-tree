@@ -4,7 +4,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { WebSocket } from 'ws';
-import type { AgentKind, AgentSession, Handoff, IPty } from '@vibetree/core';
+import type { AgentConnection, AgentKind, AgentSession, Handoff, IPty } from '@vibetree/core';
 import { loadConfigFromEnv } from '../config';
 import { createVibeTreeServer, type VibeTreeServer } from '../server';
 
@@ -282,6 +282,20 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
       expect(reply).toMatchObject({ id: 1, result: params });
     }
   );
+
+  it('does not call an agent connected when its scripts cannot reach VibeTree', async () => {
+    const claude = async () =>
+      (await request<AgentConnection[]>('agent:list-connections')).find(
+        ({ agent }) => agent === 'claude'
+      );
+    expect(await claude()).toMatchObject({ connected: true });
+
+    fs.rmSync(path.join(home, '.vibetree', 'agent-hooks', 'endpoint'));
+    expect(await claude()).toMatchObject({ connected: false });
+    await expect(
+      request('agent:set-connected', { agent: 'claude', connected: true })
+    ).rejects.toThrow('did not reach VibeTree');
+  });
 
   it('lets hooks pass quietly once VibeTree is closed', async () => {
     await server.close();

@@ -13,7 +13,13 @@ import { handleMcpMessage } from './mcp';
 import { pluginAdapter } from './plugin-adapter';
 import { findWorktreeRoot } from './worktree-root';
 import { ReportTokens } from './report-token';
-import { installScripts, publishEndpoint, reporterDir, withdrawEndpoint } from './reporter';
+import {
+  checkScripts,
+  installScripts,
+  publishEndpoint,
+  reporterDir,
+  withdrawEndpoint
+} from './reporter';
 
 const REPORT_PATH = '/api/agent-reports';
 
@@ -31,6 +37,7 @@ export class AgentReporting {
   private readonly tokens = new ReportTokens();
   private readonly connections: Partial<Record<AgentKind, AgentConnector>>;
   private url: string | null = null;
+  private refreshed: Promise<void> = Promise.resolve();
 
   /** @param homeDir Where agent settings live. Omit to leave the user's files alone */
   constructor(private readonly homeDir?: string) {
@@ -45,11 +52,13 @@ export class AgentReporting {
     if (this.homeDir) {
       await publishEndpoint(this.homeDir, this.url, this.tokens.create());
       await installScripts(this.homeDir);
-      await this.refreshConnections();
+      // Not awaited: it can run the agent's CLI, and nothing else needs to wait for that
+      this.refreshed = this.refreshConnections();
     }
   }
 
   async stop(): Promise<void> {
+    await this.refreshed;
     this.sessions.dispose();
     this.handoffs.dispose();
     if (this.url && this.homeDir) {
@@ -65,14 +74,30 @@ export class AgentReporting {
         }
       : {};
 
-  listConnections(): Promise<AgentConnection[]> {
-    return Promise.all(Object.values(this.connections).map((connection) => connection.status()));
+  /** An agent counts as connected when it is set up and its scripts reach this server */
+  async listConnections(): Promise<AgentConnection[]> {
+    await this.refreshed;
+    return Promise.all(
+      Object.values(this.connections).map(async (connection) => {
+        const status = await connection.status();
+        if (!status.connected) return status;
+        const works = await this.check(status.agent).then(
+          () => true,
+          () => false
+        );
+        return { ...status, connected: works };
+      })
+    );
   }
 
-  setConnected(agent: AgentKind, connected: boolean): Promise<AgentConnection> {
+  async setConnected(agent: AgentKind, connected: boolean): Promise<AgentConnection> {
     const connection = this.connections[agent];
     if (!connection) throw new Error(`Connecting ${agent} is not supported yet`);
-    return connected ? connection.connect() : connection.disconnect();
+    await this.refreshed;
+    if (!connected) return connection.disconnect();
+    const status = await connection.connect();
+    await this.check(agent);
+    return status;
   }
 
   /** Mount before the API's own authentication: agents present a report token */
@@ -150,6 +175,10 @@ export class AgentReporting {
 
   private authenticate(req: Request): { terminalId?: string } | null {
     return this.tokens.verify(req.headers.authorization?.replace(/^Bearer /, ''));
+  }
+
+  private async check(agent: AgentKind): Promise<void> {
+    if (this.homeDir && this.url) await checkScripts(this.homeDir, agent);
   }
 
   private async refreshConnections(): Promise<void> {

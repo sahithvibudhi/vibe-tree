@@ -1,5 +1,9 @@
+import { execFile } from 'child_process';
 import fs from 'fs/promises';
 import path from 'path';
+import type { AgentKind } from '@vibetree/core';
+
+const CHECK_TIMEOUT_MS = 5000;
 
 /**
  * Finds the server for the scripts below. Terminals opened by VibeTree pass
@@ -72,6 +76,29 @@ export async function installScripts(homeDir: string): Promise<void> {
   await fs.mkdir(reporterDir(homeDir), { recursive: true });
   await fs.writeFile(reporterScript(homeDir), REPORT_SCRIPT, { mode: 0o755 });
   await fs.writeFile(mcpScript(homeDir), MCP_SCRIPT, { mode: 0o755 });
+}
+
+/** Asks the installed MCP server for its tools, as an agent does, and throws if it offers none */
+export function checkScripts(homeDir: string, agent: AgentKind): Promise<void> {
+  // The endpoint file is what counts, not the address of a VibeTree this one was started from
+  const { VIBETREE_REPORT_URL: _url, VIBETREE_REPORT_TOKEN: _token, ...env } = process.env;
+  return new Promise((resolve, reject) => {
+    const child = execFile(
+      'sh',
+      [mcpScript(homeDir), agent],
+      { timeout: CHECK_TIMEOUT_MS, env },
+      (error, stdout, stderr) => {
+        if (stdout.includes('"capabilities":{"tools"')) return resolve();
+        const reason = stderr.trim() || error?.message || 'it did not reach VibeTree';
+        reject(new Error(`The script agents report through does not work: ${reason}`));
+      }
+    );
+    child.stdin?.on('error', () => {});
+    const params = { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: {} };
+    child.stdin?.end(
+      `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params })}\n`
+    );
+  });
 }
 
 export function endpointFile(homeDir: string): string {
