@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Tasks format what agents write: replies, plans and review summaries show headings, lists, tables, code and links
+
 ## [0.4.0] - 2026-12-24
 
 ### Added

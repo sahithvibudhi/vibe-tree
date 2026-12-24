@@ -1,20 +1,32 @@
 import React, { useState } from 'react';
-import type { AgentAnswer, AgentQuestion, AgentRequest } from '@vibetree/core';
+import type {
+  AgentAnswer,
+  AgentApprovalRequest,
+  AgentQuestion,
+  AgentRequest
+} from '@vibetree/core';
 import { card, plainButton, primaryButton } from '../controls/styles';
+import { Markdown } from '../markdown/Markdown';
 import { EditPreview } from './EditPreview';
 import type { TasksActions } from './types';
 import { useAction } from '../controls/useAction';
 
-interface RequestCardProps extends Pick<TasksActions, 'answer'> {
+interface RequestCardProps extends Pick<TasksActions, 'answer' | 'openUrl'> {
   request: AgentRequest;
   agentName: string;
   onAnswerInTerminal: () => void;
+}
+
+function approvalTitle({ tool, edit, isPlan }: AgentApprovalRequest): string {
+  if (isPlan) return 'asks you to approve a plan';
+  return edit ? 'asks to change a file' : `asks to use ${tool}`;
 }
 
 export const RequestCard: React.FC<RequestCardProps> = ({
   request,
   agentName,
   answer,
+  openUrl,
   onAnswerInTerminal
 }) => {
   const [picked, setPicked] = useState<Record<string, string[]>>({});
@@ -56,10 +68,14 @@ export const RequestCard: React.FC<RequestCardProps> = ({
       ) : (
         <>
           <h2 className="text-[15px] font-semibold leading-6">
-            {agentName} {request.edit ? 'asks to change a file' : `asks to use ${request.tool}`}
+            {agentName} {approvalTitle(request)}
           </h2>
           {request.edit ? (
             <EditPreview file={request.summary} edit={request.edit} />
+          ) : request.isPlan ? (
+            <div className={`${card} mt-2 px-3.5 py-3`}>
+              <Markdown text={request.summary} openUrl={openUrl} />
+            </div>
           ) : (
             <pre
               className={`${card} mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words px-3.5 py-2.5 font-mono text-xs leading-relaxed`}

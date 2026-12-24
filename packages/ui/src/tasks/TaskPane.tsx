@@ -6,6 +6,7 @@ import { CopyButton } from '../controls/CopyButton';
 import { HoldButton } from '../controls/HoldButton';
 import { RollingNumber } from '../controls/RollingNumber';
 import { Spinner } from '../controls/Spinner';
+import { Markdown } from '../markdown/Markdown';
 import { formatTokens, type TaskView } from './describe';
 import { HandoffCard } from './HandoffCard';
 import { RequestCard } from './RequestCard';
@@ -36,6 +37,10 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
   const usage = session?.usage;
   // Until the agent's terminal exists, opening it would start a second, empty one
   const hasTerminal = task.worktreePath !== undefined && status !== 'starting';
+  const report =
+    (status === 'working' ? session?.headline : undefined) ??
+    session?.lastMessage ??
+    session?.headline;
   const canStart = status === 'later' || status === 'failed';
 
   return (
@@ -93,6 +98,7 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
               request={request}
               agentName={agentName}
               answer={actions.answer}
+              openUrl={actions.openUrl}
               onAnswerInTerminal={() => actions.openTerminal(task)}
             />
           ))}
@@ -129,17 +135,16 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
                 </button>
               )}
             </div>
-            {(task.error || session?.lastMessage || session?.headline) && (
-              <p
-                className={`select-text whitespace-pre-wrap break-words border-t px-3.5 py-3 text-sm leading-relaxed ${
-                  task.error ? 'text-destructive' : 'text-muted-foreground'
-                }`}
-              >
-                {task.error ??
-                  (status === 'working' ? session?.headline : undefined) ??
-                  session?.lastMessage ??
-                  session?.headline}
+            {task.error ? (
+              <p className="select-text whitespace-pre-wrap break-words border-t px-3.5 py-3 text-sm leading-relaxed text-destructive">
+                {task.error}
               </p>
+            ) : (
+              report && (
+                <div className="border-t px-3.5 py-3">
+                  <Markdown text={report} openUrl={actions.openUrl} />
+                </div>
+              )
             )}
           </section>
           {error && (

@@ -234,6 +234,19 @@ describe('a task that needs the user', () => {
     expect(request.getByText('return price * quantity;')).toBeInTheDocument();
   });
 
+  it('formats a plan and shows anything else as it is', () => {
+    const summary = '## Plan\n\n1. Add a **test**';
+    show(blockedBy({ ...approval, tool: 'ExitPlanMode', summary, isPlan: true }));
+    click(/^Task a.*Plan: Plan/);
+    expect(screen.getByText(/asks you to approve a plan/)).toBeInTheDocument();
+    expect(screen.getByText('test').tagName).toBe('STRONG');
+    cleanup();
+
+    show(blockedBy({ ...approval, summary: 'rm **/*.log **/*.tmp' }));
+    click(/^Task a/);
+    expect(screen.getByText('rm **/*.log **/*.tmp')).toBeInTheDocument();
+  });
+
   it('hands an approval back to the terminal', async () => {
     const { answer, openTerminal } = show(blockedBy(approval));
     click(/^Task a/);
@@ -306,6 +319,38 @@ describe('a task that is starting', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Task a/ }));
     expect(screen.queryByRole('button', { name: 'Open terminal' })).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Message Claude Code' })).toBeNull();
+  });
+});
+
+describe('what an agent wrote', () => {
+  it('formats its last reply and opens the links in it', () => {
+    const lastMessage = '**Done**: see [the fix](https://example.com/2)\n\n- Added a test';
+    const { openUrl } = show({
+      tasks: [started('a')],
+      states: states({ a: 'done' }),
+      sessions: [session('a', { state: 'done', lastMessage })]
+    });
+    click(/^Task a.*Done: see the fix/);
+    const reply = within(screen.getByRole('region', { name: 'Agent' }));
+    expect(reply.getByText('Done').tagName).toBe('STRONG');
+    expect(reply.getByRole('listitem')).toHaveTextContent('Added a test');
+    fireEvent.click(reply.getByRole('link', { name: 'the fix' }));
+    expect(openUrl).toHaveBeenCalledWith('https://example.com/2');
+  });
+
+  it('formats a review summary but not a message to send', () => {
+    const base = { agent: 'claude', worktreePath: '/code/web-a', createdAt: 1 } as const;
+    show({
+      tasks: [started('a')],
+      states: states({ a: 'done' }),
+      handoffs: [
+        { ...base, id: 'h1', kind: 'review', title: 'Prorate', summary: 'Check `cart.ts`' },
+        { ...base, id: 'h2', kind: 'message', to: 'Priya', body: 'It is **live**' }
+      ]
+    });
+    click(/^Task a/);
+    expect(screen.getByText('cart.ts').tagName).toBe('CODE');
+    expect(screen.getByText('It is **live**')).toBeInTheDocument();
   });
 });
 

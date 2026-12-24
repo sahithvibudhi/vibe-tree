@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Handoff } from '@vibetree/core';
 import { card, plainButton, primaryButton } from '../controls/styles';
+import { Markdown } from '../markdown/Markdown';
 import type { TasksActions } from './types';
 
 interface HandoffCardProps extends Pick<TasksActions, 'dismissHandoff' | 'openUrl'> {
@@ -22,9 +23,9 @@ export const HandoffCard: React.FC<HandoffCardProps> = ({ handoff, dismissHandof
       </h2>
       {handoff.kind === 'review' ? (
         handoff.summary && (
-          <p className="mt-1 max-w-[66ch] select-text whitespace-pre-wrap text-sm leading-normal text-muted-foreground">
-            {handoff.summary}
-          </p>
+          <div className="mt-1 max-w-[66ch] text-muted-foreground">
+            <Markdown text={handoff.summary} openUrl={openUrl} />
+          </div>
         )
       ) : (
         <p
