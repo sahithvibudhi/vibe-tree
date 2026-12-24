@@ -3,7 +3,7 @@ import { WebSocket } from 'ws';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { IPty } from '@vibetree/core';
+import type { IPty, Task } from '@vibetree/core';
 import { createVibeTreeServer, type VibeTreeServer } from '../server';
 import type { ServerConfig } from '../config';
 
@@ -241,6 +241,31 @@ describe('websocket API', () => {
     ws2.close();
   });
 
+  it('shares tasks with every client', async () => {
+    const [ws1, ws2] = await Promise.all([connect(port), connect(port)]);
+    const seen: string[][] = [];
+    ws2.on('message', (raw: Buffer) => {
+      const { type, payload } = JSON.parse(raw.toString());
+      if (type === 'task:changed') seen.push(payload.map((task: Task) => task.title));
+    });
+
+    const task = await request<Task>(ws1, 'task:create', {
+      title: 'Fix login',
+      projectPath: worktree,
+      agent: 'claude',
+      start: false
+    });
+    await request(ws1, 'task:update', { id: task.id, changes: { title: 'Fix sign in' } });
+    expect(await request<Task[]>(ws2, 'task:list', {})).toMatchObject([{ title: 'Fix sign in' }]);
+
+    await request(ws1, 'task:remove', { id: task.id });
+    const missing = await request(ws1, 'task:start', { id: task.id });
+    expect(missing.error).toBe('This task no longer exists');
+    expect(seen).toEqual([['Fix login'], ['Fix sign in'], []]);
+    ws1.close();
+    ws2.close();
+  });
+
   it('writes reach the pty', async () => {
     const ws = await connect(port);
     const start = await request(ws, 'shell:start', { worktreePath: worktree, terminalId: 't1' });
@@ -265,7 +290,12 @@ describe('websocket auth', () => {
   it('rejects unauthenticated messages when auth is required in production', async () => {
     const mock = createMockSpawn();
     server = createVibeTreeServer({
-      config: testConfig({ authRequired: true, nodeEnv: 'production', username: 'u', password: 'p' }),
+      config: testConfig({
+        authRequired: true,
+        nodeEnv: 'production',
+        username: 'u',
+        password: 'p'
+      }),
       spawn: mock.spawn
     });
     ({ port } = await server.listen());
@@ -283,7 +313,12 @@ describe('websocket auth', () => {
   it('accepts a valid session token', async () => {
     const mock = createMockSpawn();
     server = createVibeTreeServer({
-      config: testConfig({ authRequired: true, nodeEnv: 'production', username: 'u', password: 'p' }),
+      config: testConfig({
+        authRequired: true,
+        nodeEnv: 'production',
+        username: 'u',
+        password: 'p'
+      }),
       spawn: mock.spawn
     });
     ({ port } = await server.listen());

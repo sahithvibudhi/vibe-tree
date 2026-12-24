@@ -11,19 +11,20 @@ import {
 import { ShellManager } from '../services/ShellManager';
 import { AgentStateTracker } from '../services/AgentStateTracker';
 import { AgentReporting } from '../agents/AgentReporting';
+import type { TerminalSessions } from '../services/TerminalSessions';
+import { detectAgents } from '../agents/detect';
+import type { TaskRunner } from '../tasks/TaskRunner';
+import type { TaskStore } from '../tasks/TaskStore';
 import { AuthService } from '../auth/AuthService';
 import type { ServerConfig } from '../config';
-
-export interface SessionHooks {
-  onSessionStarted?: (info: { sessionId: string; worktreePath: string; isNew: boolean }) => void;
-  onSessionExited?: (sessionId: string) => void;
-}
 
 interface Services {
   shellManager: ShellManager;
   authService: AuthService;
   config: ServerConfig;
-  hooks?: SessionHooks;
+  terminals: TerminalSessions;
+  taskStore: TaskStore;
+  taskRunner: TaskRunner;
   agentStateTracker: AgentStateTracker;
   agentReporting: AgentReporting;
 }
@@ -35,7 +36,16 @@ interface WSMessage {
 }
 
 export function setupWebSocketHandlers(wss: WebSocketServer, services: Services) {
-  const { shellManager, authService, config, hooks, agentStateTracker, agentReporting } = services;
+  const {
+    shellManager,
+    authService,
+    config,
+    terminals,
+    taskStore,
+    taskRunner,
+    agentStateTracker,
+    agentReporting
+  } = services;
 
   function broadcastSessionsChanged() {
     const message = JSON.stringify({
@@ -58,18 +68,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
     });
   });
 
-  /**
-   * One server-level exit listener per session (listener id is stable) so
-   * exits are observed exactly once regardless of how many clients attach.
-   */
-  function watchSessionExit(sessionId: string) {
-    shellManager.addExitListener(sessionId, 'server:lifecycle', () => {
-      hooks?.onSessionExited?.(sessionId);
-      agentStateTracker.unregister(sessionId);
-      agentReporting.sessions.removeTerminal(sessionId);
-      broadcastSessionsChanged();
-    });
-  }
+  terminals.onChange(broadcastSessionsChanged);
 
   wss.on('connection', (ws: WebSocket, req) => {
     const connectionId = `conn-${uuidv4()}`;
@@ -165,6 +164,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
       }
     };
     const stopAgentUpdates = agentReporting.sessions.onChange(broadcast('agent:sessions-changed'));
+    const stopTaskUpdates = taskStore.onChange(broadcast('task:changed'));
     const stopHandoffUpdates = agentReporting.handoffs.onChange(
       broadcast('agent:handoffs-changed')
     );
@@ -240,52 +240,19 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
 
         switch (message.type) {
           case 'shell:start': {
-            const result = await shellManager.startShell(
-              message.payload.worktreePath,
-              message.payload.cols,
-              message.payload.rows,
-              message.payload.forceNew,
-              message.payload.terminalId
-            );
-
+            const result = await terminals.open(message.payload);
             let buffer: string | undefined;
             if (result.success && result.processId) {
               attachSessionForwarding(result.processId);
-
-              if (result.isNew) {
-                watchSessionExit(result.processId);
-                agentStateTracker.register(result.processId, message.payload.worktreePath);
-                const trackedId = result.processId;
-                shellManager.addOutputListener(
-                  trackedId,
-                  'server:agent-state',
-                  (data) => agentStateTracker.handleOutput(trackedId, data),
-                  true
-                );
-              } else {
-                buffer = shellManager.getBuffer(result.processId) ?? undefined;
-              }
-
-              hooks?.onSessionStarted?.({
-                sessionId: result.processId,
-                worktreePath: message.payload.worktreePath,
-                isNew: result.isNew === true
-              });
+              if (!result.isNew) buffer = shellManager.getBuffer(result.processId) ?? undefined;
             }
 
             respond('shell:start:response', { ...result, buffer });
-            if (result.success && result.isNew) {
-              broadcastSessionsChanged();
-            }
             break;
           }
 
           case 'shell:write': {
-            agentStateTracker.handleInput(message.payload.sessionId, message.payload.data);
-            const result = await shellManager.writeToShell(
-              message.payload.sessionId,
-              message.payload.data
-            );
+            const result = await terminals.write(message.payload.sessionId, message.payload.data);
             respond('shell:write:response', result);
             break;
           }
@@ -400,6 +367,68 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
             break;
           }
 
+          case 'task:list': {
+            try {
+              respond('task:list:response', taskStore.list());
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'task:create': {
+            try {
+              respond('task:create:response', taskRunner.create(message.payload));
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'task:start': {
+            try {
+              respond('task:start:response', taskRunner.start(message.payload.id));
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'task:send': {
+            try {
+              respond(
+                'task:send:response',
+                await taskRunner.send(message.payload.id, message.payload.message)
+              );
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'task:update': {
+            try {
+              respond(
+                'task:update:response',
+                taskRunner.update(message.payload.id, message.payload.changes)
+              );
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'task:remove': {
+            taskRunner.remove(message.payload.id);
+            respond('task:remove:response', { success: true });
+            break;
+          }
+
+          case 'agent:list': {
+            respond('agent:list:response', await detectAgents());
+            break;
+          }
+
           case 'git:worktree:list': {
             try {
               respond(
@@ -496,6 +525,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
       });
       stopAgentUpdates();
       stopHandoffUpdates();
+      stopTaskUpdates();
       // Detach this connection's listeners but keep sessions alive so a
       // page reload or network blip does not kill running terminals.
       // Idle sessions are reaped separately by the session manager.
