@@ -1,97 +1,79 @@
 <div align="center">
-  <img src="assets/icons/VibeTree.png" alt="VibeTree Logo" width="128" height="128">
+  <img src="assets/icons/VibeTree.png" alt="" width="112" height="112">
 
 # VibeTree
 
-**Run every AI coding agent in its own git worktree, in parallel.**
+**One screen for all your coding agents.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+VibeTree shows what's waiting on you across Claude Code, Codex, OpenCode and Pi.<br>
+Each task runs in its own git worktree.
+
 [![Release](https://img.shields.io/github/v/release/sahithvibudhi/vibe-tree)](https://github.com/sahithvibudhi/vibe-tree/releases)
 [![CI](https://github.com/sahithvibudhi/vibe-tree/actions/workflows/ci.yml/badge.svg)](https://github.com/sahithvibudhi/vibe-tree/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Works with Claude Code, OpenAI Codex CLI, Gemini CLI, Aider, opencode, and any other terminal program.
-
-[Website](https://sahithvibudhi.github.io/vibe-tree/) · [Docs](https://sahithvibudhi.github.io/vibe-tree/docs/) · [Demo](https://sahithvibudhi.github.io/vibe-tree/#demo) · [Download](https://github.com/sahithvibudhi/vibe-tree/releases/latest)
+[Download](https://github.com/sahithvibudhi/vibe-tree/releases/latest) · [Docs](https://sahithvibudhi.github.io/vibe-tree/docs/) · [Website](https://sahithvibudhi.github.io/vibe-tree/) · [Changelog](CHANGELOG.md)
 
 </div>
 
----
+![VibeTree running four Claude Code tasks: starting them, answering a question, allowing a command, then a terminal, a diff and the finished count](docs/screenshots/readme/demo.gif)
 
-VibeTree is mission control for parallel AI coding agents. Every task gets its own git worktree: an isolated checkout with its own branch and a persistent terminal. Run one agent per worktree, watch them all at once, review each branch's diff, and throw away failed experiments with one click. Use it as a desktop app, or run the server and drive your agents from any browser, including your phone.
+<p align="center"><sub>Four real Claude Code sessions, with the waiting cut out.</sub></p>
 
-![VibeTree Screenshot](assets/screenshot.png)
+Give each agent a task and carry on. VibeTree keeps every task in one list and puts the ones that need you at the top.
 
-## Why worktrees
+- **Start several tasks at once.** One line per task. Each gets its own branch, worktree and terminal, so agents never touch each other's files or your checkout.
+- **Answer from the list.** Allow a command or answer a question without looking for the right terminal.
+- **Review the whole branch.** Open the terminal or read every change since it left main, then mark the task done.
+- **See what got finished.** Tasks counts what you completed today.
 
-- Parallel agents do not stomp on each other: each works in its own checkout on its own branch
-- Every conversation maps to one reviewable diff; review and merge per branch
-- Failed experiment? Delete the worktree and its branch is gone with it
+| Answer from Tasks                                                                                    | Review the changes                                                              |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| ![Claude Code asks whether to refund or credit a removed seat](docs/screenshots/readme/question.png) | ![The diff of the webhook task since main](docs/screenshots/readme/changes.png) |
 
 ## Install
 
-### macOS
+Download VibeTree for macOS, Windows or Linux from the [latest release](https://github.com/sahithvibudhi/vibe-tree/releases/latest). On a Mac you can also use Homebrew:
 
 ```bash
-brew install --cask --no-quarantine sahithvibudhi/tap/vibetree
+brew install --cask sahithvibudhi/tap/vibetree
 ```
 
-Or download the dmg from the [latest release](https://github.com/sahithvibudhi/vibe-tree/releases/latest) (Intel and Apple Silicon). Builds are not yet notarized; approve the app once under System Settings, Privacy and Security, or use the brew command above.
+You need git and at least one agent installed.
 
-### Windows and Linux
+**macOS blocks the first launch** because the app isn't notarized by Apple yet. Try to open it once, then click **Open Anyway** in System Settings > Privacy & Security. If it says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/VibeTree.app`.
 
-Download the Setup exe, AppImage, or deb from the [latest release](https://github.com/sahithvibudhi/vibe-tree/releases/latest).
+## Agents
 
-### From source
+Tasks can start Claude Code, Codex, OpenCode and Pi. You can allow commands from Tasks for all of them except Pi, which doesn't ask, and answer questions for Claude Code and OpenCode. Codex and Pi ask theirs in the terminal.
+
+Any other terminal agent, such as Gemini CLI or Aider, runs in a worktree's terminal but doesn't appear in Tasks.
+
+## Browser and phone
+
+Run the server where your code is, then open the address or QR code it prints. You get worktrees, terminals and diffs. Tasks is only in the desktop app for now.
 
 ```bash
-pnpm install
-pnpm dev:desktop    # desktop app
-pnpm dev:all        # server + web; scan the QR code with your phone
+git clone https://github.com/sahithvibudhi/vibe-tree && cd vibe-tree
+pnpm install && pnpm build && pnpm start:server
 ```
 
-## Features
+Anyone on your network can open it until you [turn on a login](https://sahithvibudhi.github.io/vibe-tree/docs/server.html).
 
-| Feature | Description |
-| --- | --- |
-| Parallel worktrees | One isolated checkout, branch, and terminal per task |
-| Any agent CLI | It is a real terminal: claude, codex, gemini, aider, or plain shells |
-| Persistent sessions | Terminals keep running and scrollback survives reloads and reconnects |
-| Fleet status | See which agents are working, waiting, or done; a ding when one needs you |
-| Changes view | Review the diff beside the terminal and send a note back as the agent's next prompt |
-| Browser preview | Dev server URLs are detected and opened next to the terminal |
-| Lifecycle hooks | Run your own scripts when worktrees are created or removed |
-| Phone access | Installable web app with QR pairing; check the fleet from anywhere on your network |
+## More
 
-## Worktree hooks
-
-Executable scripts in your repository, using the same trust model as git hooks:
-
-```bash
-mkdir -p .vibetree/hooks
-printf '#!/bin/sh\nnpm install\n' > .vibetree/hooks/post-create
-chmod +x .vibetree/hooks/post-create
-```
-
-`post-create` runs in each new worktree; `pre-remove` runs before deletion and can never block it. See the [hooks docs](https://sahithvibudhi.github.io/vibe-tree/docs/hooks.html) for environment variables and examples.
-
-## Security
-
-- The desktop app embeds its server on 127.0.0.1 with a per-launch token; nothing is exposed to the network.
-- The standalone server binds the network so phones can reach it, and warns at startup when reachable without auth. Enable login with `AUTH_REQUIRED=true`, `VIBETREE_USERNAME`, and `VIBETREE_PASSWORD`. All options are in the [configuration docs](https://sahithvibudhi.github.io/vibe-tree/docs/config.html).
+- [Worktree hooks](https://sahithvibudhi.github.io/vibe-tree/docs/hooks.html): run your own script when a worktree is created or removed
+- [Command line](https://sahithvibudhi.github.io/vibe-tree/docs/cli.html) and [configuration](https://sahithvibudhi.github.io/vibe-tree/docs/config.html)
+- [Architecture](ARCHITECTURE.md) and [contributing](CONTRIBUTING.md)
 
 ## Development
 
 ```bash
 pnpm install
 pnpm dev:desktop   # desktop app
-pnpm dev:all       # server + web
-pnpm test:run      # unit tests
-pnpm --filter @vibetree/desktop test:e2e   # desktop e2e (Playwright)
-pnpm --filter @vibetree/web test:e2e       # web e2e (Playwright)
-pnpm typecheck && pnpm lint
+pnpm dev:all       # server and web app
+pnpm test:run && pnpm typecheck && pnpm lint
 ```
-
-Repo layout and design decisions live in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## License
 
