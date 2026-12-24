@@ -17,5 +17,7 @@ export { escapeShellPath } from './utils/shell-escape';
 export * from './utils/agent-activity';
 export * from './utils/agent-states';
 
+export * from './utils/worktree-list';
+
 // Version info
 export const VERSION = '0.0.1';
