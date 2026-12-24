@@ -290,6 +290,13 @@ describe('following up', () => {
     expect(screen.getByLabelText('Message Claude Code')).toHaveValue('Add a test');
   });
 
+  it('removes a finished task', () => {
+    const { remove } = show({ tasks: [started('a', { doneAt: 1 })] });
+    click(/^Task a/);
+    click('Hold to remove');
+    expect(remove).toHaveBeenCalledWith('a');
+  });
+
   it('marks a task done', () => {
     const { update } = show(finished);
     click(/^Task a/);

@@ -988,7 +988,7 @@ export function ClaudeTerminal({
   return (
     <div
       className={`claude-terminal-root flex-1 flex flex-col h-full overflow-hidden ${
-        isFocused ? 'ring-1 ring-inset ring-foreground/25' : ''
+        isFocused && canClose ? 'ring-1 ring-inset ring-foreground/25' : ''
       }`}
       onFocusCapture={() => setIsFocused(true)}
       onBlurCapture={(e) => {

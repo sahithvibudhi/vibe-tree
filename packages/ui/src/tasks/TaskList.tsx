@@ -1,7 +1,7 @@
 import React from 'react';
 import { formatAge, GROUP_NAMES, groupTasks, type TaskView } from './describe';
 import { StatusIcon } from './StatusIcon';
-import { plainButton } from './styles';
+import { plainButton } from '../controls/styles';
 
 interface TaskListProps {
   views: TaskView[];

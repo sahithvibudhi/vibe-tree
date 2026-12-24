@@ -7,9 +7,10 @@ import { backend } from '../services/backend';
 interface GitDiffViewProps {
   worktreePath: string;
   theme?: 'light' | 'dark';
+  toolbar?: HTMLElement | null;
 }
 
-export function GitDiffView({ worktreePath, theme }: GitDiffViewProps) {
+export function GitDiffView({ worktreePath, theme, toolbar }: GitDiffViewProps) {
   const source = useMemo<ChangesSource>(
     () => ({
       getChangeSet: (scope) => backend.git.changeSet(worktreePath, scope),
@@ -18,5 +19,5 @@ export function GitDiffView({ worktreePath, theme }: GitDiffViewProps) {
     [worktreePath]
   );
 
-  return <ChangesView key={worktreePath} source={source} theme={theme} />;
+  return <ChangesView key={worktreePath} source={source} theme={theme} toolbar={toolbar} />;
 }

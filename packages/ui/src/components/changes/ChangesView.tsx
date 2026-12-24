@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import type { DiffScope } from '@vibetree/core';
 import { Columns2, RefreshCw, Rows2, Send } from 'lucide-react';
-import { ChangedFileList, LineCounts } from './ChangedFileList';
+import { Select } from '../../controls/Select';
+import { iconButton } from '../../controls/styles';
+import { ChangedFileList, FileKind, LineCounts } from './ChangedFileList';
 import { FileDiff } from './FileDiff';
 import type { DiffLayout } from './FileDiff';
 import { useChangeSet, useFileDiff } from './useChangeSet';
@@ -13,7 +16,7 @@ const LAYOUT_KEY = 'vibetree:diff-layout';
 const SIDE_BY_SIDE_MIN_WIDTH = 800;
 
 const SCOPES: { value: DiffScope; label: string }[] = [
-  { value: 'branch', label: 'Branch' },
+  { value: 'branch', label: 'All changes' },
   { value: 'unstaged', label: 'Unstaged' },
   { value: 'staged', label: 'Staged' }
 ];
@@ -29,9 +32,6 @@ function storedLayout(): DiffLayout | null {
   return value === 'unified' || value === 'split' ? value : null;
 }
 
-const iconButton =
-  'p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent rounded transition-colors disabled:opacity-50';
-
 export interface ChangesViewProps {
   /** Must keep its identity between renders; a new source reloads everything. */
   source: ChangesSource;
@@ -39,13 +39,16 @@ export interface ChangesViewProps {
   /** Delivers a note to the agent and resolves to whether it was sent. Omit to hide notes. */
   onSendNote?: (note: string) => Promise<boolean>;
   headerActions?: ReactNode;
+  /** Where to put the controls instead of a header of their own. Null while it mounts */
+  toolbar?: HTMLElement | null;
 }
 
 export function ChangesView({
   source,
   theme = 'light',
   onSendNote,
-  headerActions
+  headerActions,
+  toolbar
 }: ChangesViewProps) {
   const [scope, setScope] = useState<DiffScope>('branch');
   const [selectedPath, setSelectedPath] = useState<string>();
@@ -107,61 +110,53 @@ export function ChangesView({
     );
   };
 
+  const controls = (
+    <div className="flex items-center gap-1">
+      <Select
+        quiet
+        aria-label="Show"
+        value={scope}
+        onChange={(event) => setScope(event.target.value as DiffScope)}
+      >
+        {SCOPES.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </Select>
+      <button
+        type="button"
+        onClick={toggleLayout}
+        className={iconButton}
+        title={layoutLabel}
+        aria-label={layoutLabel}
+      >
+        {layout === 'split' ? <Rows2 className="h-4 w-4" /> : <Columns2 className="h-4 w-4" />}
+      </button>
+      <button
+        type="button"
+        onClick={refresh}
+        disabled={refreshing}
+        className={iconButton}
+        title="Refresh changes"
+        aria-label="Refresh changes"
+      >
+        <RefreshCw className="h-4 w-4" />
+      </button>
+      {headerActions}
+    </div>
+  );
+
   return (
     <div ref={containerRef} className="flex-1 flex flex-col h-full min-w-0" data-testid="changes">
-      <div className="min-h-9 px-3 py-1 border-b flex flex-wrap items-center justify-between gap-x-2 gap-y-1 flex-shrink-0 bg-background">
-        <div className="flex items-center gap-2 min-w-0 text-xs text-muted-foreground">
-          <span className="whitespace-nowrap">
-            {files.length} {files.length === 1 ? 'file' : 'files'}
-          </span>
-          <LineCounts {...totals} />
-          {changeSet?.baseBranch && <span className="truncate">since {changeSet.baseBranch}</span>}
+      {toolbar === undefined ? (
+        <div className="flex h-10 flex-none items-center justify-between border-b pl-3 pr-2">
+          <h2 className="text-sm font-semibold">Changes</h2>
+          {controls}
         </div>
-        <div className="flex items-center gap-1">
-          <div className="flex items-center gap-0.5 rounded-md bg-muted p-0.5">
-            {SCOPES.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={scope === value}
-                title={value === 'branch' ? 'Commits and uncommitted work' : undefined}
-                onClick={() => setScope(value)}
-                className={`px-2.5 h-6 text-xs font-medium rounded transition-colors ${
-                  scope === value
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={toggleLayout}
-            className={iconButton}
-            title={layoutLabel}
-            aria-label={layoutLabel}
-          >
-            {layout === 'split' ? (
-              <Rows2 className="h-3.5 w-3.5" />
-            ) : (
-              <Columns2 className="h-3.5 w-3.5" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={refreshing}
-            className={iconButton}
-            title="Refresh changes"
-            aria-label="Refresh changes"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-          </button>
-          {headerActions}
-        </div>
-      </div>
+      ) : (
+        toolbar && createPortal(controls, toolbar)
+      )}
 
       {error && (
         <p role="alert" className="px-3 py-1.5 border-b text-xs text-destructive">
@@ -176,8 +171,17 @@ export function ChangesView({
       ) : (
         <div className={`flex-1 flex min-h-0 ${wide ? 'flex-row' : 'flex-col'}`}>
           <div
-            className={`overflow-auto flex-shrink-0 ${wide ? 'w-72 border-r' : 'max-h-48 border-b'}`}
+            className={`overflow-auto flex-shrink-0 ${wide ? 'w-64 border-r' : 'max-h-48 border-b'}`}
           >
+            <p className="flex items-baseline gap-2 whitespace-nowrap px-3 pb-1 pt-2.5 text-xs text-muted-foreground">
+              <span>
+                {files.length} {files.length === 1 ? 'file' : 'files'}
+              </span>
+              <LineCounts {...totals} />
+              {changeSet?.baseBranch && (
+                <span className="truncate">since {changeSet.baseBranch}</span>
+              )}
+            </p>
             <ChangedFileList
               files={files}
               selectedPath={selected.path}
@@ -185,6 +189,10 @@ export function ChangesView({
             />
           </div>
           <div className="flex-1 flex flex-col min-w-0 min-h-0">
+            <div className="flex flex-none items-baseline gap-2 border-b px-3 py-2 text-xs">
+              <h3 className="min-w-0 truncate font-mono">{selected.path}</h3>
+              <FileKind kind={selected.kind} />
+            </div>
             {onSendNote && (
               <div className="border-b px-3 h-11 flex items-center gap-2 flex-shrink-0">
                 <input

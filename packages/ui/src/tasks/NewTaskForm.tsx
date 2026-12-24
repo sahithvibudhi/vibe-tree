@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { parseTaskTitles, type AgentKind, type Task } from '@vibetree/core';
+import { Spinner } from '../controls/Spinner';
 import { ConnectAgent } from './ConnectAgent';
-import { Select } from './Select';
-import { card, plainButton, primaryButton } from './styles';
+import { Select } from '../controls/Select';
+import { card, plainButton, primaryButton } from '../controls/styles';
 import type { TasksActions, TasksData } from './types';
 import { useAction } from './useAction';
 
@@ -111,6 +112,7 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
               Save for later
             </button>
             <button type="submit" disabled={!canSave || !agent} className={primaryButton}>
+              {busy && <Spinner />}
               {titles.length > 1 ? `Start ${titles.length} tasks` : 'Start task'}
             </button>
           </div>

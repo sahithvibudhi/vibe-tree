@@ -75,6 +75,16 @@ describe('ChangesView', () => {
     expect(fileButton(/b\.ts/)).toBeInTheDocument();
   });
 
+  it('puts its controls in the toolbar it is given', async () => {
+    const toolbar = document.body.appendChild(document.createElement('div'));
+    const source = createSource({ branch: [changed('a.ts')] });
+    const { container } = render(<ChangesView source={source} toolbar={toolbar} />);
+    await screen.findByText(/a\.ts body/);
+    expect(within(toolbar).getByLabelText('Show')).toBeInTheDocument();
+    expect(within(container).queryByLabelText('Show')).not.toBeInTheDocument();
+    toolbar.remove();
+  });
+
   it('moves the selection with the arrow keys', async () => {
     render(<ChangesView source={createSource({ branch: [changed('a.ts'), changed('b.ts')] })} />);
     await screen.findByText(/a\.ts body/);
@@ -90,10 +100,10 @@ describe('ChangesView', () => {
     render(<ChangesView source={source} />);
     await screen.findByText(/a\.ts body/);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Staged' }));
+    fireEvent.change(screen.getByLabelText('Show'), { target: { value: 'staged' } });
     expect(await screen.findByText(/c\.ts body/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Unstaged' }));
+    fireEvent.change(screen.getByLabelText('Show'), { target: { value: 'unstaged' } });
     expect(await screen.findByText('No unstaged changes')).toBeInTheDocument();
   });
 
