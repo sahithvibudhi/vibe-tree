@@ -7,7 +7,10 @@ import type { AgentSession, AgentState } from '@vibetree/core';
 import { TaskRunner } from './TaskRunner';
 import { TaskStore } from './TaskStore';
 
-describe('TaskRunner', () => {
+// `git worktree add` can take seconds on a busy machine
+const START_TIMEOUT_MS = 10_000;
+
+describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
   let root: string;
   let projectPath: string;
   let store: TaskStore;
@@ -17,6 +20,7 @@ describe('TaskRunner', () => {
 
   const git = (...args: string[]) => execFileSync('git', args, { cwd: projectPath });
   const opened = vi.fn();
+  const waitForStart = (check: () => void) => vi.waitFor(check, { timeout: START_TIMEOUT_MS });
 
   beforeEach(() => {
     root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vibetree-runner-')));
@@ -62,7 +66,7 @@ describe('TaskRunner', () => {
 
   async function startTask(title = 'Fix login') {
     const { id } = runner.create({ title, projectPath, agent: 'claude', start: true });
-    await vi.waitFor(() => {
+    await waitForStart(() => {
       const task = store.get(id);
       expect(task.sessionId ?? task.error).toBeTruthy();
     });
@@ -84,7 +88,7 @@ describe('TaskRunner', () => {
       agent: 'claude',
       start: true
     });
-    await vi.waitFor(() => expect(store.get(id).sessionId).toBe('session'));
+    await waitForStart(() => expect(store.get(id).sessionId).toBe('session'));
 
     const worktreePath = path.join(root, 'app-say-hi-to-users-team');
     expect(store.get(id)).toMatchObject({ branch: 'say-hi-to-users-team', worktreePath });
@@ -109,7 +113,7 @@ describe('TaskRunner', () => {
     expect(failed.error).toBe('No terminals left');
 
     runner.start(failed.id);
-    await vi.waitFor(() => expect(store.get(failed.id).sessionId).toBe('session'));
+    await waitForStart(() => expect(store.get(failed.id).sessionId).toBe('session'));
     expect(store.get(failed.id)).toMatchObject({ branch: 'fix-login', error: undefined });
   });
 
