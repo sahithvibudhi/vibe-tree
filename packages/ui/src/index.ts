@@ -6,6 +6,7 @@ export { BranchLine } from './components/BranchLine';
 export type { BranchLineProps } from './components/BranchLine';
 
 export { Coconut } from './character/Coconut';
+export { PalmShade } from './character/PalmShade';
 export { pauseMotionInBackground } from './character/pauseMotion';
 export type { Mood } from './character/mood';
 
