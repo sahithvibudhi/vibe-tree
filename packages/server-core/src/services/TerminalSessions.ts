@@ -64,10 +64,11 @@ export class TerminalSessions {
     this.shellManager.addExitListener(sessionId, 'server:lifecycle', () => {
       this.hooks?.onSessionExited?.(sessionId);
       this.agentStateTracker.unregister(sessionId);
-      this.agentReporting.sessions.removeTerminal(sessionId);
+      this.agentReporting.removeTerminal(sessionId);
       this.notifyChanged();
     });
     this.agentStateTracker.register(sessionId, worktreePath);
+    this.agentReporting.addTerminal(sessionId, worktreePath);
     this.shellManager.addOutputListener(
       sessionId,
       'server:agent-state',
