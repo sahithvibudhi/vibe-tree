@@ -30,6 +30,7 @@
     "react-dom": "^18.2.0"
   },
   "dependencies": {
+    "@git-diff-view/react": "^0.0.30",
     "@vibetree/core": "workspace:^",
     "@xterm/addon-fit": "^0.10.0",
     "@xterm/addon-search": "^0.16.0-beta.118",
@@ -37,7 +38,8 @@
     "@xterm/addon-unicode11": "^0.8.0",
     "@xterm/addon-web-links": "^0.11.0",
     "@xterm/xterm": "5.6.0-beta.118",
-    "clsx": "^2.1.0"
+    "clsx": "^2.1.0",
+    "lucide-react": "^0.309.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.8.0",

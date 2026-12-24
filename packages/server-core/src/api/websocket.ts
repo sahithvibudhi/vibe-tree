@@ -5,6 +5,8 @@ import {
   getGitStatus,
   getGitDiff,
   getGitDiffStaged,
+  getChangeSet,
+  getFileDiff,
   addWorktree,
   removeWorktree
 } from '@vibetree/core';
@@ -467,6 +469,27 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
                 message.payload.filePath
               );
               respond('git:diff:staged:response', { diff });
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'git:changes': {
+            try {
+              const { worktreePath, scope } = message.payload;
+              respond('git:changes:response', await getChangeSet(worktreePath, scope));
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'git:file-diff': {
+            try {
+              const { worktreePath, scope, file } = message.payload;
+              const diff = await getFileDiff(worktreePath, scope, file);
+              respond('git:file-diff:response', { diff });
             } catch (error) {
               respondError(error);
             }

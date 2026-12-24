@@ -440,6 +440,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@git-diff-view/react':
+        specifier: ^0.0.30
+        version: 0.0.30(react-dom@18.3.1)(react@18.3.1)
       '@vibetree/core':
         specifier: workspace:^
         version: link:../core
@@ -464,6 +467,9 @@ importers:
       clsx:
         specifier: ^2.1.0
         version: 2.1.1
+      lucide-react:
+        specifier: ^0.309.0
+        version: 0.309.0(react@18.3.1)
       react:
         specifier: ^18.2.0
         version: 18.3.1

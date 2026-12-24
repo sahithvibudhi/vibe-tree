@@ -19,6 +19,7 @@ import type {
   WorktreeRemoveResult,
   IDE
 } from '../types';
+import type { ChangedFile, ChangeSet, DiffScope } from '../types/diff';
 
 type EventHandler = (data: any) => void;
 
@@ -280,15 +281,15 @@ export class WebSocketAdapter extends BaseAdapter {
     return this.sendMessage('git:status', { worktreePath });
   }
 
-  async getGitDiff(worktreePath: string, filePath?: string): Promise<string> {
-    const result = await this.sendMessage<{ diff: string }>('git:diff', { worktreePath, filePath });
-    return result.diff;
+  async getChangeSet(worktreePath: string, scope: DiffScope): Promise<ChangeSet> {
+    return this.sendMessage('git:changes', { worktreePath, scope });
   }
 
-  async getGitDiffStaged(worktreePath: string, filePath?: string): Promise<string> {
-    const result = await this.sendMessage<{ diff: string }>('git:diff:staged', {
+  async getFileDiff(worktreePath: string, scope: DiffScope, file: ChangedFile): Promise<string> {
+    const result = await this.sendMessage<{ diff: string }>('git:file-diff', {
       worktreePath,
-      filePath
+      scope,
+      file
     });
     return result.diff;
   }

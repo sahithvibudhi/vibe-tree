@@ -2,6 +2,7 @@
 
 // Export all types (types are safe for browser)
 export * from './types';
+export * from './types/diff';
 
 // Export adapter interfaces (these are just interfaces/classes with no Node.js deps)
 export { CommunicationAdapter, BaseAdapter } from './adapters/CommunicationAdapter';
