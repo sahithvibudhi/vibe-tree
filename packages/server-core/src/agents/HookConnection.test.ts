@@ -6,7 +6,8 @@ import type { AgentConnector } from './connector';
 import { createConnectors } from './connectors';
 
 describe.each([
-  { agent: 'claude', file: '.claude/settings.json' }
+  { agent: 'claude', file: '.claude/settings.json' },
+  { agent: 'codex', file: '.codex/hooks.json' }
 ] as const)('HookConnection for $agent', ({ agent, file }) => {
   let home: string;
   let settingsPath: string;

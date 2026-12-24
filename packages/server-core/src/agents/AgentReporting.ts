@@ -2,6 +2,7 @@ import express, { type Express } from 'express';
 import type { AgentConnection, AgentKind } from '@vibetree/core';
 import { AgentSessionStore } from './AgentSessionStore';
 import { claudeAdapter } from './claude';
+import { codexAdapter } from './codex';
 import type { AgentConnector } from './connector';
 import { createConnectors } from './connectors';
 import type { AgentAdapter, AgentEvent } from './events';
@@ -12,7 +13,8 @@ import { publishEndpoint, withdrawEndpoint } from './reporter';
 const REPORT_PATH = '/api/agent-reports';
 
 const ADAPTERS: Partial<Record<AgentKind, AgentAdapter>> = {
-  claude: claudeAdapter
+  claude: claudeAdapter,
+  codex: codexAdapter
 };
 
 /** Receives reports from coding agents and manages which agents send them */
@@ -88,6 +90,13 @@ export class AgentReporting {
         res.status(204).end();
         if (event.type === 'finished') await this.updateUsage(adapter, event);
         return;
+      }
+
+      if (adapter.hidesPromptWhileAsking && !source.terminalId) {
+        // Whoever started this agent elsewhere is waiting for its prompt there
+        const { sessionId, cwd } = event;
+        this.sessions.apply({ sessionId, cwd, type: 'waiting' }, origin);
+        return res.status(204).end();
       }
 
       if (res.destroyed) return;

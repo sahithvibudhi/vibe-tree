@@ -4,17 +4,22 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { WebSocket } from 'ws';
-import type { AgentSession, IPty } from '@vibetree/core';
+import type { AgentKind, AgentSession, IPty } from '@vibetree/core';
 import { loadConfigFromEnv } from '../config';
 import { createVibeTreeServer, type VibeTreeServer } from '../server';
 
 const TOKEN = 'embedded-token';
 
 /** Runs the installed hook the way an agent does: payload in, decision out */
-function runHook(home: string, payload: object, env: Record<string, string> = {}): Promise<string> {
+function runHook(
+  home: string,
+  payload: object,
+  env: Record<string, string> = {},
+  agent: AgentKind = 'claude'
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const script = path.join(home, '.vibetree', 'agent-hooks', 'report.sh');
-    const child = spawn('sh', [script, 'claude'], { env: { PATH: process.env.PATH, ...env } });
+    const child = spawn('sh', [script, agent], { env: { PATH: process.env.PATH, ...env } });
     let output = '';
     child.stdout.on('data', (data) => (output += data));
     child.on('error', reject);
@@ -57,6 +62,7 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
     repo = path.join(home, 'repo');
     fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
     vi.stubEnv('CLAUDE_CONFIG_DIR', '');
+    vi.stubEnv('CODEX_HOME', '');
 
     server = createVibeTreeServer({
       config: { ...loadConfigFromEnv({}), host: '127.0.0.1', port: 0, staticToken: TOKEN },
@@ -136,6 +142,27 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
     await runHook(home, hook('PostToolUse', call));
     expect(await hookOutput).toBe('');
     expect(sessions[0]).toMatchObject({ state: 'working', requests: [] });
+  });
+
+  it('holds a Codex approval only in VibeTree terminals, where its own prompt is hidden', async () => {
+    const approval = hook('PermissionRequest', {
+      tool_name: 'Bash',
+      tool_input: { command: 'make' }
+    });
+    expect(await runHook(home, approval, {}, 'codex')).toBe('');
+    expect(await request<AgentSession[]>('agent:list-sessions')).toMatchObject([
+      { agent: 'codex', state: 'needs-input', requests: [] }
+    ]);
+
+    await request('shell:start', { worktreePath: repo });
+    const { VIBETREE_REPORT_URL, VIBETREE_REPORT_TOKEN } = terminalEnv;
+    const env = { VIBETREE_REPORT_URL, VIBETREE_REPORT_TOKEN };
+    const hookOutput = runHook(home, approval, env, 'codex');
+    await vi.waitFor(() => expect(sessions[0]?.requests).toHaveLength(1));
+
+    const requestId = sessions[0].requests[0].id;
+    await request('agent:answer', { requestId, answer: { behavior: 'ask-in-terminal' } });
+    expect(await hookOutput).toBe('');
   });
 
   it('accepts reports only with a report token, which opens nothing else', async () => {
