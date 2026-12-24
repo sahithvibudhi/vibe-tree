@@ -1,21 +1,25 @@
 import type { KeyboardEvent } from 'react';
 import type { ChangedFile, ChangeKind } from '@vibetree/core';
 
-const KIND_BADGE: Record<ChangeKind, { letter: string; label: string; className: string }> = {
+const KINDS: Record<ChangeKind, { letter: string; label: string; className: string }> = {
   added: { letter: 'A', label: 'Added', className: 'text-working' },
-  untracked: { letter: 'N', label: 'New file', className: 'text-working' },
+  untracked: { letter: 'N', label: 'New', className: 'text-working' },
   modified: { letter: 'M', label: 'Modified', className: 'text-muted-foreground' },
   deleted: { letter: 'D', label: 'Deleted', className: 'text-destructive' },
-  renamed: { letter: 'R', label: 'Renamed', className: 'text-attention' },
-  copied: { letter: 'C', label: 'Copied', className: 'text-attention' },
+  renamed: { letter: 'R', label: 'Renamed', className: 'text-muted-foreground' },
+  copied: { letter: 'C', label: 'Copied', className: 'text-muted-foreground' },
   conflicted: { letter: '!', label: 'Conflict', className: 'text-attention' }
 };
 
+export function FileKind({ kind }: { kind: ChangeKind }) {
+  return <span className={`flex-none ${KINDS[kind].className}`}>{KINDS[kind].label}</span>;
+}
+
 export function LineCounts({ additions, deletions }: { additions: number; deletions: number }) {
   return (
-    <span className="font-mono text-xs tabular-nums whitespace-nowrap">
-      <span className="text-working">+{additions}</span>{' '}
-      <span className="text-destructive">-{deletions}</span>
+    <span className="inline-flex flex-none gap-1 whitespace-nowrap text-xs tabular-nums">
+      {additions > 0 && <span className="text-working">+{additions}</span>}
+      {deletions > 0 && <span className="text-destructive">−{deletions}</span>}
     </span>
   );
 }
@@ -38,9 +42,9 @@ export function ChangedFileList({ files, selectedPath, onSelect }: ChangedFileLi
   };
 
   return (
-    <ul className="p-1.5 space-y-0.5" aria-label="Changed files" onKeyDown={moveSelection}>
+    <ul className="space-y-px p-1.5" aria-label="Changed files" onKeyDown={moveSelection}>
       {files.map((file) => {
-        const badge = KIND_BADGE[file.kind];
+        const kind = KINDS[file.kind];
         const nameStart = file.path.lastIndexOf('/') + 1;
         const selected = file.path === selectedPath;
         return (
@@ -50,19 +54,13 @@ export function ChangedFileList({ files, selectedPath, onSelect }: ChangedFileLi
               aria-current={selected}
               title={file.oldPath ? `${file.oldPath} → ${file.path}` : file.path}
               onClick={() => onSelect(file.path)}
-              className={`w-full flex items-center gap-2 px-2 h-7 rounded text-left transition-colors hover:bg-muted/50 ${
-                selected ? 'bg-muted' : ''
+              className={`flex h-7 w-full items-center gap-2 rounded-md px-1.5 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                selected ? 'bg-accent' : 'hover:bg-muted'
               }`}
             >
-              <span
-                className={`font-mono text-xs w-3 text-center flex-shrink-0 ${badge.className}`}
-                title={badge.label}
-              >
-                {badge.letter}
-              </span>
-              <span className="flex-1 min-w-0 flex items-baseline gap-1.5 text-sm">
-                <span className="truncate">{file.path.slice(nameStart)}</span>
-                <span className="truncate flex-1 text-xs text-muted-foreground">
+              <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+                <span className="max-w-full flex-none truncate">{file.path.slice(nameStart)}</span>
+                <span className="min-w-0 truncate text-xs text-muted-foreground">
                   {file.path.slice(0, Math.max(nameStart - 1, 0))}
                 </span>
               </span>
@@ -71,6 +69,12 @@ export function ChangedFileList({ files, selectedPath, onSelect }: ChangedFileLi
               ) : (
                 <LineCounts additions={file.additions} deletions={file.deletions} />
               )}
+              <span
+                className={`w-3 flex-none text-center text-xs font-medium ${kind.className}`}
+                title={kind.label}
+              >
+                {kind.letter}
+              </span>
             </button>
           </li>
         );
