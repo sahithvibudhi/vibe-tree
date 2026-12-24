@@ -15,7 +15,7 @@ export function summarize(input: unknown): string {
   return JSON.stringify(input);
 }
 
-function parseQuestions(input: unknown): AgentQuestion[] {
+export function parseQuestions(input: unknown): AgentQuestion[] {
   if (!isObject(input) || !Array.isArray(input.questions)) return [];
   return input.questions.filter(isObject).map((question) => ({
     question: text(question.question) ?? '',
