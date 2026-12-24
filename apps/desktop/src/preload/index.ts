@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import type { Theme } from '@vibetree/core';
+import type { TelemetryStatus, Theme } from '@vibetree/core';
 
 /**
  * Native-only bridge. Shell and git traffic goes over WebSocket to the
@@ -59,6 +59,16 @@ const api = {
   appSettings: {
     get: () => ipcRenderer.invoke('app-settings:get'),
     update: (updates: Record<string, unknown>) => ipcRenderer.invoke('app-settings:update', updates)
+  },
+  telemetry: {
+    get: (): Promise<TelemetryStatus> => ipcRenderer.invoke('telemetry:get'),
+    setConsent: (granted: boolean): Promise<TelemetryStatus> =>
+      ipcRenderer.invoke('telemetry:set-consent', granted),
+    onChanged: (callback: (status: TelemetryStatus) => void) => {
+      const listener = (_: unknown, status: TelemetryStatus) => callback(status);
+      ipcRenderer.on('telemetry:changed', listener);
+      return () => ipcRenderer.removeListener('telemetry:changed', listener);
+    }
   },
   terminalSettings: {
     get: () => ipcRenderer.invoke('terminal-settings:get'),

@@ -7,13 +7,14 @@ import { notificationSettingsManager } from './notification-settings';
 import { notificationManager } from './notification-manager';
 import { createMenu } from './menu';
 import { setTitleBarTheme } from './title-bar';
+import type { Telemetry } from './telemetry';
 import type { Theme } from '@vibetree/core';
 import fs from 'fs';
 import { execSync } from 'child_process';
 import * as os from 'os';
 import * as path from 'path';
 
-export function registerIpcHandlers(mainWindow: BrowserWindow | null) {
+export function registerIpcHandlers(mainWindow: BrowserWindow | null, telemetry: Telemetry) {
   // Theme handling
   ipcMain.handle('theme:get', () => {
     return nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
@@ -108,6 +109,12 @@ export function registerIpcHandlers(mainWindow: BrowserWindow | null) {
 
   ipcMain.handle('app-settings:update', (_, updates) => {
     return appSettingsManager.updateSettings(updates);
+  });
+
+  ipcMain.handle('telemetry:get', () => telemetry.getStatus());
+
+  ipcMain.handle('telemetry:set-consent', (_, granted: unknown) => {
+    return telemetry.setConsent(granted === true);
   });
 
   // Terminal settings handlers

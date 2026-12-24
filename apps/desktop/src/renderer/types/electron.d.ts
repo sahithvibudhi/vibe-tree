@@ -7,6 +7,7 @@ import type {
   NotificationSettingsUpdate,
   RecentProject,
   SchedulerHistoryEntry,
+  TelemetryStatus,
   TerminalSettings,
   TerminalSettingsUpdate
 } from '@vibetree/core';
@@ -49,6 +50,11 @@ export interface ElectronAPI {
   appSettings: {
     get: () => Promise<AppSettings>;
     update: (updates: Partial<AppSettings>) => Promise<AppSettings>;
+  };
+  telemetry: {
+    get: () => Promise<TelemetryStatus>;
+    setConsent: (granted: boolean) => Promise<TelemetryStatus>;
+    onChanged: (callback: (status: TelemetryStatus) => void) => () => void;
   };
   terminalSettings: {
     get: () => Promise<TerminalSettings>;

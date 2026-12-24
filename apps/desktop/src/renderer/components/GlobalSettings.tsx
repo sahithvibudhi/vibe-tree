@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent } from './ui/dialog';
 import { Settings, Bell } from 'lucide-react';
+import { GeneralSettingsTab } from './GeneralSettingsTab';
 import { NotificationSettingsTab } from './NotificationSettingsTab';
 
 type SettingsTab = 'general' | 'notifications';
@@ -22,21 +23,6 @@ export function GlobalSettings() {
     { id: 'general' as const, label: 'General', icon: Settings },
     { id: 'notifications' as const, label: 'Notifications', icon: Bell }
   ];
-
-  const renderGeneralTab = () => (
-    <div className="space-y-6">
-      <div>
-        <h3 className="text-sm font-semibold mb-1">General Settings</h3>
-        <p className="text-sm text-muted-foreground">Configure general application settings.</p>
-      </div>
-
-      <div className="p-4 border rounded-lg bg-muted/30">
-        <p className="text-sm text-muted-foreground text-center">
-          General settings will be available in future updates.
-        </p>
-      </div>
-    </div>
-  );
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -73,7 +59,7 @@ export function GlobalSettings() {
 
           {/* Content */}
           <div className="flex-1 p-6 overflow-y-auto">
-            {activeTab === 'general' && renderGeneralTab()}
+            {activeTab === 'general' && <GeneralSettingsTab />}
             {activeTab === 'notifications' && (
               <NotificationSettingsTab isVisible={open && activeTab === 'notifications'} />
             )}

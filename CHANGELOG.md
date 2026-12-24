@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- The desktop app asks once whether it may share anonymous usage: active minutes, terminals open, app version and system. Nothing is sent unless you agree. Turn it off in Settings, which sends one last "turned off" event, or with `VIBETREE_TELEMETRY=0` or `DO_NOT_TRACK=1`
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

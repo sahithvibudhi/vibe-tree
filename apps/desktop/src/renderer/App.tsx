@@ -12,6 +12,7 @@ import { TasksTab } from './components/TasksTab';
 import { ListChecks, Plus, X } from 'lucide-react';
 import { GlobalTerminalSettings } from './components/GlobalTerminalSettings';
 import { GlobalSettings } from './components/GlobalSettings';
+import { TelemetryPrompt } from './components/TelemetryPrompt';
 import { WelcomePage } from './components/WelcomePage';
 import {
   Dialog,
@@ -248,6 +249,7 @@ function AppContent() {
       <Toaster />
       <GlobalTerminalSettings />
       <GlobalSettings />
+      {firstRun === false && <TelemetryPrompt />}
 
       <Dialog open={projectToClose !== null} onOpenChange={(open) => !open && cancelCloseProject()}>
         <DialogContent>

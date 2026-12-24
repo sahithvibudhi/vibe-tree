@@ -8,6 +8,7 @@ import { notificationSettingsManager } from './notification-settings';
 import { notificationManager } from './notification-manager';
 import './ide-detector';
 import { registerIpcHandlers } from './ipc-handlers';
+import { createAppTelemetry } from './app-telemetry';
 import { createMenu } from './menu';
 import { quitManager } from './quit-manager';
 import { titleBarOptions } from './title-bar';
@@ -85,13 +86,15 @@ app.whenReady().then(async () => {
 
   createWindow();
   createMenu(mainWindow);
-  registerIpcHandlers(mainWindow);
+  const telemetry = createAppTelemetry();
+  registerIpcHandlers(mainWindow, telemetry);
+  telemetry.start();
 
   notificationManager.initialize(mainWindow);
 
   quitManager.initialize(mainWindow);
   quitManager.options.onQuitConfirmed = async () => {
-    await embeddedServer.cleanup();
+    await Promise.all([embeddedServer.cleanup(), telemetry.stop()]);
   };
 
   const autoOpenProject = process.env.AUTO_OPEN_PROJECT;
