@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { execFileSync, spawn } from 'child_process';
 import fs from 'fs';
+import { createServer } from 'http';
+import type { AddressInfo } from 'net';
 import os from 'os';
 import path from 'path';
 import { WebSocket } from 'ws';
@@ -282,6 +284,19 @@ describe.skipIf(process.platform === 'win32')('agent reporting', () => {
       expect(reply).toMatchObject({ id: 1, result: params });
     }
   );
+
+  it('answers agents when VibeTree is stuck', async () => {
+    const stuck = createServer(() => {});
+    await new Promise<void>((resolve) => stuck.listen(0, '127.0.0.1', resolve));
+    const { port } = stuck.address() as AddressInfo;
+    const endpoint = path.join(home, '.vibetree', 'agent-hooks', 'endpoint');
+    fs.writeFileSync(endpoint, `http://127.0.0.1:${port}\ntoken\n`);
+
+    const { result } = await callMcp(home, repo, 'initialize', { protocolVersion: '2025-06-18' });
+    expect(result.capabilities).toEqual({});
+    stuck.closeAllConnections();
+    stuck.close();
+  }, 10_000);
 
   it('does not call an agent connected when its scripts cannot reach VibeTree', async () => {
     const claude = async () =>
