@@ -1,6 +1,6 @@
 # VibeTree documentation
 
-Run AI coding agents in parallel, one isolated git worktree each. Desktop app, web app, and CLI. MIT licensed, no cloud component. Usage is shared only if the user agrees. Website: https://sahithvibudhi.github.io/vibe-tree/ GitHub: https://github.com/sahithvibudhi/vibe-tree
+Run AI coding agents in parallel, one isolated git worktree each. Desktop app, web app, and CLI. MIT licensed, no cloud component, no telemetry. Website: https://sahithvibudhi.github.io/vibe-tree/ GitHub: https://github.com/sahithvibudhi/vibe-tree
 
 
 ## Getting started

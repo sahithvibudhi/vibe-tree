@@ -75,10 +75,6 @@ pnpm dev:all       # server and web app
 pnpm test:run && pnpm typecheck && pnpm lint
 ```
 
-## Telemetry
-
-The desktop app asks once whether it may share anonymous usage, and sends nothing unless you agree. See [what is sent and how to turn it off](https://sahithvibudhi.github.io/vibe-tree/docs/telemetry.html).
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
