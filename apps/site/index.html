@@ -139,7 +139,7 @@ Ask me before you use sudo, and don't change any other settings.</pre><button cl
   <div class="wrap">
     <h2>Questions</h2>
     <div id="faq">
-      <details open><summary>Where does my code go?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>VibeTree runs on your computer and has no cloud service. Your agents still talk to their own providers.</p></details>
+      <details open><summary>Where does my code go?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>VibeTree runs on your computer and has no cloud service. Your agents still talk to their own providers. The desktop app asks once whether it may share <a href="docs/telemetry.html">anonymous usage</a>, and never sends code or prompts.</p></details>
       <details><summary>Is it free?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. It's open source under the MIT license. You use the agents and subscriptions you already have.</p></details>
       <details><summary>Why does my Mac block it?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>Apple hasn't notarized it yet. Try to open it once, then click Open Anyway in System Settings > Privacy &amp; Security. If it says the app is damaged, run <code>xattr -dr com.apple.quarantine /Applications/VibeTree.app</code>.</p></details>
       <details><summary>What is a worktree?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>A second folder for the same git repository, on its own branch. VibeTree makes one for each task, so agents can work at the same time without overwriting each other.</p></details>
@@ -185,7 +185,7 @@ Ask me before you use sudo, and don't change any other settings.</pre><button cl
       "name": "Where does my code go?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "VibeTree runs on your computer and has no cloud service. Your agents still talk to their own providers."
+        "text": "VibeTree runs on your computer and has no cloud service. Your agents still talk to their own providers. The desktop app asks once whether it may share anonymous usage, and never sends code or prompts."
       }
     },
     {

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telemetry - VibeTree Docs</title>
+<meta name="description" content="What VibeTree sends if you choose to share usage, and every way to turn it off.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://sahithvibudhi.github.io/vibe-tree/docs/telemetry.html">
+<meta name="theme-color" content="#eff3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sahithvibudhi.github.io/vibe-tree/docs/telemetry.html">
+<meta property="og:site_name" content="VibeTree">
+<meta property="og:title" content="Telemetry - VibeTree Docs">
+<meta property="og:description" content="What VibeTree sends if you choose to share usage, and every way to turn it off.">
+<meta property="og:image" content="https://sahithvibudhi.github.io/vibe-tree/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<div class="layout">
+<aside>
+<a class="wordmark" href="../index.html"><span class="glyph">&gt;_</span>VibeTree</a>
+<p class="group">Start</p>
+<a class="item" href="index.html">Getting started</a>
+<a class="item" href="server.html">Run the server anywhere</a>
+<p class="group">Reference</p>
+<a class="item" href="cli.html">CLI</a>
+<a class="item" href="hooks.html">Worktree hooks</a>
+<a class="item" href="config.html">Configuration</a>
+<a class="item active" href="telemetry.html">Telemetry</a>
+<p class="group">Help</p>
+<a class="item" href="troubleshooting.html">Troubleshooting</a>
+</aside>
+<main>
+
+<p class="crumb">docs / telemetry</p>
+<h1>Telemetry</h1>
+<p class="lead">The desktop app asks once whether it may share anonymous usage. Nothing is sent unless you choose Share.</p>
+
+<h2>What is sent</h2>
+<p>A small summary when you quit VibeTree, and once more when the date changes while it is open. This is all of it:</p>
+<pre><code>{
+  "event": "usage",
+  "distinct_id": "a random ID made on your machine",
+  "uuid": "a random ID for this summary",
+  "timestamp": "2026-01-05T12:00:00Z",
+  "properties": {
+    "$process_person_profile": false,
+    "$geoip_disable": true,
+    "app_version": "0.4.0",
+    "os": "darwin",
+    "arch": "arm64",
+    "active_minutes": 90,
+    "max_parallel_terminals": 4
+  }
+}</code></pre>
+<p>The timestamp holds only the date; the time is always noon. An active minute is one where VibeTree is in front and the computer was used in the last five minutes. The project's public PostHog key goes along with each summary.</p>
+<p>If you turn sharing off later, one last event called <code>telemetry_off</code> is sent, with the same random ID, version and system but no usage. It lets us tell opting out apart from no longer using VibeTree. Choosing No thanks when first asked sends nothing.</p>
+<p>We use it to learn how many people use VibeTree, for how long, and whether they come back.</p>
+
+<h2>What is never sent</h2>
+<p>Code, prompts, terminal output, commands, file paths, repository or branch names, emails, usernames, or anything from your agents' accounts.</p>
+
+<h2>Turn it off</h2>
+<table>
+<tr><th>How</th><th>What happens</th></tr>
+<tr><td>Settings, General, Share anonymous usage</td><td>Sends one last event, then stops. The random ID and any unsent summary are deleted from your machine.</td></tr>
+<tr><td>VIBETREE_TELEMETRY=0</td><td>Never sends or asks, whatever the setting says.</td></tr>
+<tr><td>DO_NOT_TRACK=1</td><td>The same.</td></tr>
+</table>
+<p>An app opened from the Dock or a start menu may not see variables set in your shell. Use the setting there.</p>
+
+<h2>Where it goes</h2>
+<p>To <a href="https://posthog.com">PostHog</a>, on its servers in the US, with IP addresses discarded. The web app, the standalone server, the CLI and development builds send nothing. The code is in <a href="https://github.com/sahithvibudhi/vibe-tree/blob/main/apps/desktop/src/main/posthog.ts">posthog.ts</a> and <a href="https://github.com/sahithvibudhi/vibe-tree/blob/main/apps/desktop/src/main/telemetry.ts">telemetry.ts</a>.</p>
+
+<div class="pager">
+<a href="config.html"><span class="dir">previous</span>Configuration</a>
+<a href="troubleshooting.html" style="text-align:right"><span class="dir">next</span>Troubleshooting</a>
+</div>
+</main>
+</div>
+</body>
+</html>
