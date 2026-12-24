@@ -1,0 +1,11 @@
+{
+  "name": "@vibetree/site",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 4173",
+    "test": "node --test --watch",
+    "test:run": "node --test"
+  }
+}

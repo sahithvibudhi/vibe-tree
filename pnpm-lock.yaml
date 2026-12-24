@@ -236,6 +236,8 @@ importers:
         specifier: ^5.3.3
         version: 5.9.2
 
+  apps/site: {}
+
   apps/web:
     dependencies:
       '@git-diff-view/react':
