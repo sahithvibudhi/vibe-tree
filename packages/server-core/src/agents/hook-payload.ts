@@ -1,0 +1,77 @@
+import type { AgentQuestion } from '@vibetree/core';
+import type { AgentEvent, ToolCall } from './events';
+import { isObject, text } from './json';
+
+const QUESTION_TOOL = 'AskUserQuestion';
+/** Input fields that say what a tool call does, most telling first */
+const SUMMARY_FIELDS = ['command', 'plan', 'file_path', 'url', 'query'];
+
+export function summarize(input: unknown): string {
+  if (!isObject(input)) return '';
+  for (const field of SUMMARY_FIELDS) {
+    const value = text(input[field]);
+    if (value) return value;
+  }
+  return JSON.stringify(input);
+}
+
+function parseQuestions(input: unknown): AgentQuestion[] {
+  if (!isObject(input) || !Array.isArray(input.questions)) return [];
+  return input.questions.filter(isObject).map((question) => ({
+    question: text(question.question) ?? '',
+    header: text(question.header),
+    multiSelect: question.multiSelect === true,
+    options: (Array.isArray(question.options) ? question.options : [])
+      .filter(isObject)
+      .map((option) => ({
+        label: text(option.label) ?? '',
+        description: text(option.description)
+      }))
+  }));
+}
+
+/** Reads the payload Claude Code and Codex pass to their hooks */
+export function parseHook(payload: unknown): AgentEvent | null {
+  if (!isObject(payload)) return null;
+  const sessionId = text(payload.session_id);
+  const cwd = text(payload.cwd);
+  if (!sessionId || !cwd) return null;
+
+  const base = { sessionId, cwd, transcriptPath: text(payload.transcript_path) };
+  const call: ToolCall = { tool: text(payload.tool_name) ?? '', input: payload.tool_input };
+
+  switch (payload.hook_event_name) {
+    case 'SessionStart':
+      return { ...base, type: 'started' };
+    case 'UserPromptSubmit':
+      return { ...base, type: 'working', prompt: text(payload.prompt) ?? '' };
+    case 'PermissionRequest':
+      return {
+        ...base,
+        type: 'request',
+        call,
+        request:
+          call.tool === QUESTION_TOOL
+            ? { kind: 'question', questions: parseQuestions(call.input) }
+            : { kind: 'approval', tool: call.tool, summary: summarize(call.input) }
+      };
+    case 'PostToolUse':
+    case 'PostToolUseFailure':
+      return { ...base, type: 'tool-finished', call };
+    case 'Stop':
+      return { ...base, type: 'finished', message: text(payload.last_assistant_message) };
+    case 'StopFailure':
+      return { ...base, type: 'failed', message: text(payload.last_assistant_message) };
+    case 'Interrupt':
+      return { ...base, type: 'interrupted' };
+    case 'SessionEnd':
+      return { ...base, type: 'ended' };
+    default:
+      return null;
+  }
+}
+
+/** The reply that settles a PermissionRequest hook */
+export function permissionDecision(decision: object): unknown {
+  return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision } };
+}
