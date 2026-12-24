@@ -1,15 +1,21 @@
 import { ReactNode } from 'react';
 import { Button } from './ui/button';
 import { Moon, Sun, PanelLeft } from 'lucide-react';
+import type { Theme } from '@vibetree/core';
 
 const IS_MAC = navigator.platform.toUpperCase().includes('MAC');
 
 interface TitleBarProps {
-  theme: 'light' | 'dark';
+  theme: Theme;
   onThemeToggle: () => void;
   onToggleSidebar?: () => void;
   children?: ReactNode;
 }
+
+/** 8px clear of the OS window controls, or of the window edge when there are none */
+const PADDING_LEFT = IS_MAC ? 78 : 'calc(env(titlebar-area-x, 0px) + 8px)';
+const PADDING_RIGHT =
+  'calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px)';
 
 const noDrag = { WebkitAppRegion: 'no-drag' } as React.CSSProperties;
 
@@ -17,16 +23,20 @@ const noDrag = { WebkitAppRegion: 'no-drag' } as React.CSSProperties;
  * Single compact titlebar in the Linear/Slack style: it is the window drag
  * region and carries the project tabs and window-level controls, instead
  * of a banner header stacked above separate tab rows. On macOS the left
- * padding clears the inset traffic lights; on Windows/Linux the right
- * padding clears the titleBarOverlay window controls.
+ * padding clears the inset traffic lights; on Windows/Linux the
+ * padding follows the measured area of the window controls.
  */
 export function TitleBar({ theme, onThemeToggle, onToggleSidebar, children }: TitleBarProps) {
   return (
     <div
-      className={`h-[42px] border-b bg-chrome flex items-center gap-1.5 flex-shrink-0 select-none ${
-        IS_MAC ? 'pl-[78px] pr-2' : 'pl-2 pr-[140px]'
-      }`}
-      style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
+      className="h-[42px] border-b bg-chrome flex items-center gap-1.5 flex-shrink-0 select-none"
+      style={
+        {
+          WebkitAppRegion: 'drag',
+          paddingLeft: PADDING_LEFT,
+          paddingRight: PADDING_RIGHT
+        } as React.CSSProperties
+      }
       data-testid="titlebar"
     >
       {/* The brand lives in the OS chrome (menu bar, dock, window title);
@@ -58,7 +68,7 @@ export function TitleBar({ theme, onThemeToggle, onToggleSidebar, children }: Ti
         variant="ghost"
         onClick={onThemeToggle}
         title="Toggle theme"
-        className="h-6 w-6 text-muted-foreground"
+        className="h-6 w-6 flex-none text-muted-foreground"
         style={noDrag}
       >
         {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}

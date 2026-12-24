@@ -9,6 +9,7 @@ import './ide-detector';
 import { registerIpcHandlers } from './ipc-handlers';
 import { createMenu } from './menu';
 import { quitManager } from './quit-manager';
+import { titleBarOptions } from './title-bar';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -18,7 +19,7 @@ function createWindow() {
     height: 800,
     minWidth: 800,
     minHeight: 600,
-    titleBarStyle: 'hiddenInset',
+    ...titleBarOptions(nativeTheme.shouldUseDarkColors ? 'dark' : 'light'),
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#000000' : '#ffffff',
     icon: path.join(__dirname, '../../assets/icons/VibeTree.png'),
     webPreferences: {
