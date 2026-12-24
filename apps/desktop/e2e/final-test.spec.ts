@@ -52,8 +52,7 @@ test.describe('VibeTree Desktop App', () => {
     // Verify the folder icon is present in the button
     await expect(page.locator('button:has-text("Open Project Folder") svg')).toBeVisible();
 
-    // Take a screenshot for visual verification
-    await page.screenshot({ path: 'test-success-screenshot.png', fullPage: true });
+    await page.screenshot({ path: test.info().outputPath('project-selector.png'), fullPage: true });
   });
 
   test('should trigger file dialog when clicking open project folder', async () => {
