@@ -60,7 +60,7 @@ describe('QuitManager', () => {
       );
 
       expect(result).toBe(true);
-      expect(app.quit).toHaveBeenCalled();
+      await vi.waitFor(() => expect(app.quit).toHaveBeenCalled());
       expect(quitManager.getIsQuitting()).toBe(true);
     });
 
@@ -89,7 +89,7 @@ describe('QuitManager', () => {
 
       expect(dialog.showMessageBoxSync).not.toHaveBeenCalled();
       expect(result).toBe(true);
-      expect(app.quit).toHaveBeenCalled();
+      await vi.waitFor(() => expect(app.quit).toHaveBeenCalled());
       expect(quitManager.getIsQuitting()).toBe(true);
     });
 
@@ -159,6 +159,20 @@ describe('QuitManager', () => {
       beforeQuit(after);
       closeWindow(after);
       expect(after.preventDefault).not.toHaveBeenCalled();
+    });
+
+    it('quits anyway when cleanup never ends', async () => {
+      vi.useFakeTimers();
+      onQuitConfirmed.mockReturnValue(new Promise(() => {}));
+
+      const quitting = quitManager.confirmQuit();
+      await vi.advanceTimersByTimeAsync(4000);
+      expect(app.quit).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1000);
+      await quitting;
+
+      expect(app.quit).toHaveBeenCalledTimes(1);
+      vi.useRealTimers();
     });
 
     it('still quits when cleanup fails', async () => {

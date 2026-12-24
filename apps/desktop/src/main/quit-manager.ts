@@ -6,6 +6,10 @@ export interface QuitManagerOptions {
   onQuitCancelled?: () => void;
 }
 
+// Terminals are killed first and take well under a second. This only bounds
+// what comes after, so a request that never ends cannot keep the app open
+const CLEANUP_TIMEOUT_MS = 5000;
+
 export class QuitManager {
   private isQuitting = false;
   private readyToQuit = false;
@@ -43,7 +47,7 @@ export class QuitManager {
   }
 
   /**
-   * Keeps the app open until onQuitConfirmed settles. Electron must not tear
+   * Keeps the app open until onQuitConfirmed settles or times out. Electron must not tear
    * down while a terminal is alive: node-pty aborts the process when a shell
    * exits after the runtime has started closing.
    */
@@ -94,10 +98,18 @@ export class QuitManager {
   async confirmQuit() {
     if (this.isQuitting) return;
     this.isQuitting = true;
+    let timer: NodeJS.Timeout | undefined;
     try {
-      await this.options.onQuitConfirmed?.();
+      await Promise.race([
+        this.options.onQuitConfirmed?.(),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('timed out')), CLEANUP_TIMEOUT_MS);
+        })
+      ]);
     } catch (error) {
       console.error('Cleanup before quitting failed:', error);
+    } finally {
+      clearTimeout(timer);
     }
     this.readyToQuit = true;
     app.quit();
