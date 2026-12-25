@@ -3,8 +3,16 @@ import { agentCommand } from './catalog';
 
 describe('agentCommand', () => {
   it.each([
-    ['claude', `claude "$(cat /p)"`, `claude --continue "$(cat /p)"`],
-    ['codex', `codex "$(cat /p)"`, `codex resume --last "$(cat /p)"`],
+    [
+      'claude',
+      `CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude "$(cat /p)"`,
+      `CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude --continue "$(cat /p)"`
+    ],
+    [
+      'codex',
+      `codex -c tools.update_plan.enabled=true "$(cat /p)"`,
+      `codex -c tools.update_plan.enabled=true resume --last "$(cat /p)"`
+    ],
     ['opencode', `opencode --prompt "$(cat /p)"`, `opencode --continue --prompt "$(cat /p)"`],
     ['pi', `pi "$(cat /p)"`, `pi --continue "$(cat /p)"`]
   ] as const)('starts and resumes %s', (kind, start, resume) => {
@@ -18,9 +26,9 @@ describe('agentCommand', () => {
     );
   });
 
-  it('reads the prompt with PowerShell on Windows', () => {
+  it('uses PowerShell syntax on Windows', () => {
     expect(agentCommand('claude', 'start', "C:\\it's\\p.txt", 'win32')).toBe(
-      `claude "$(Get-Content -Raw -LiteralPath 'C:\\it''s\\p.txt')"`
+      `$env:CLAUDE_CODE_ENABLE_TODO_TOOLS='1'; claude "$(Get-Content -Raw -LiteralPath 'C:\\it''s\\p.txt')"`
     );
   });
 });

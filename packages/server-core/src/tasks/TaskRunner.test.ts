@@ -97,7 +97,7 @@ describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
     expect(fs.existsSync(path.join(worktreePath, '.git'))).toBe(true);
     expect(opened).toHaveBeenCalledWith({ worktreePath, terminalId: `task-${id}` });
     expect(written).toEqual([
-      expect.stringMatching(/^clear; claude "\$\(cat .*\.txt\)"\r$/)
+      expect.stringMatching(/^clear; CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude "\$\(cat .*\.txt\)"\r$/)
     ]);
     expect(prompt(id)).toBe(`Say "hi" to $USER's team`);
   });
@@ -161,7 +161,7 @@ describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
       const { id } = await startTask();
       await runner.send(id, 'Go on');
       expect(written).toEqual([
-        expect.stringMatching(/^clear; claude --continue /)
+        expect.stringMatching(/^clear; CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude --continue /)
       ]);
     });
 
@@ -174,7 +174,7 @@ describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
       await runner.send(id, '- one more thing');
 
       expect(written).toEqual([
-        expect.stringMatching(/^claude --continue /)
+        expect.stringMatching(/^CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude --continue /)
       ]);
       expect(prompt(id)).toBe(' - one more thing');
       expect(store.get(id).doneAt).toBeUndefined();
