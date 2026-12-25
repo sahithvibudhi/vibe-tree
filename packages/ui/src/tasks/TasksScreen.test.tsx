@@ -220,11 +220,25 @@ describe('the task list', () => {
     expect(titles('web')).toEqual([]);
   });
 
-  it('keeps the selected task in sight when its project is folded', () => {
-    show({ tasks: [task('a'), task('b')] });
-    click(/^Task a/);
+  it('hides finished tasks when folded, even the selected one', () => {
+    show({ tasks: [started('old', { doneAt: 1 })] });
+    click('1 done');
+    click(/^Task old/);
+    click('1 done');
+    expect(titles('web')).toEqual([]);
+    expect(button('1 done')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('folds everything in a project, including the selected and finished tasks', () => {
+    show({ tasks: [task('a'), started('old', { doneAt: 1 })] });
+    click('1 done');
+    click(/^Task old/);
     click('web');
-    expect(titles('web')).toEqual(['Task a']);
+    expect(titles('web')).toEqual([]);
+    expect(screen.queryByRole('button', { name: '1 done' })).toBeNull();
+
+    click('web');
+    expect(titles('web')).toEqual(['Task a', 'Task old']);
   });
 
   it('tucks finished tasks away until asked', () => {

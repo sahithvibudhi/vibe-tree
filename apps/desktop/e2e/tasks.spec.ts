@@ -76,12 +76,18 @@ test.describe('Tasks', () => {
     await page.getByTestId('tasks-button').click();
     await row('ask before testing', 'Needs you').click();
     await page.getByRole('button', { name: 'Mark done' }).click();
-    await expect(row('ask before testing', 'Done')).toBeVisible();
+    const finished = row('ask before testing', 'Done');
+    const doneFold = page.getByRole('button', { name: '1 done' });
+    await expect(finished).toBeHidden();
+    await doneFold.click();
+    await finished.click();
+    await doneFold.click();
+    await expect(finished).toBeHidden();
 
-    await page.getByRole('button', { name: 'New task' }).click();
-    await expect(row('ask before testing', 'Done')).toBeHidden();
-    await page.getByRole('button', { name: '1 done' }).click();
-    await expect(row('ask before testing', 'Done')).toBeVisible();
+    await doneFold.click();
+    await page.getByRole('button', { name: new RegExp(`^${path.basename(repoPath)}`) }).click();
+    await expect(doneFold).toBeHidden();
+    await expect(finished).toBeHidden();
   });
 
   test('keeps tasks for later across a restart', async () => {
