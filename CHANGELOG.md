@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Tasks show each step on the agent's own list, and how many are done, for Claude Code, Codex and OpenCode
+- Tasks keep their history: what you asked, which steps got done and what the agent replied, also after a restart
+
 ### Changed
 - Tasks format what agents write: replies, plans and review summaries show headings, lists, tables, code and links
 - Tasks are listed under their project, with what needs you first. Projects fold, and finished tasks are tucked away under each one

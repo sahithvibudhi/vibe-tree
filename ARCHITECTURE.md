@@ -75,9 +75,11 @@ Agents tell VibeTree what they are doing through their own hooks, so the app doe
 - **Finding the server**: terminals opened by VibeTree carry the address and a token in their environment. Agents started elsewhere read them from `~/.vibetree/agent-hooks/endpoint`, which exists only while the server runs.
 - **Report tokens** can only report. Each one names its terminal, which ties the agent to it.
 - **`AgentAdapter`** translates one agent's payloads into shared events. `AgentSessionStore` applies them and broadcasts `agent:sessions-changed`.
+- **Steps** come from the list an agent keeps for itself: `TaskCreate`/`TaskUpdate` calls in Claude Code, `update_plan` in Codex and `todo.updated` in OpenCode. `steps.ts` turns them into one shape. Claude Code and Codex leave these tools out by default on current versions, so `catalog.ts` switches them on for the agents that tasks start. Pi has no such list.
+- **Turns**: each message to an agent starts an `AgentTurn` with its prompt, steps and reply. An unfinished list carries over to the next turn. `TaskHistory` keeps the turns of each task in `task-history/<task id>.json` next to `tasks.json`, served by `task:history`.
 - **Approvals and questions** hold the hook's request open. The user can answer in VibeTree (`agent:answer`) or in the terminal, and whichever comes first wins. Codex hides its own prompt until its hook returns, so VibeTree holds a Codex request only in its own terminals, and `ask-in-terminal` hands it back.
 
-Sessions are kept in memory. Terminals whose agent does not report still use output detection (`AgentStateTracker`).
+Sessions are kept in memory; only a task's turns are saved. Terminals whose agent does not report still use output detection (`AgentStateTracker`).
 
 ## Authentication
 
