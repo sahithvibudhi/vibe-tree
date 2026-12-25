@@ -17,6 +17,7 @@ import { AgentReporting } from '../agents/AgentReporting';
 import type { TerminalSessions } from '../services/TerminalSessions';
 import { detectAgents } from '../agents/detect';
 import { readGitHubStatus } from '../github/status';
+import type { TaskHistory } from '../tasks/TaskHistory';
 import type { TaskRunner } from '../tasks/TaskRunner';
 import type { TaskStore } from '../tasks/TaskStore';
 import { AuthService } from '../auth/AuthService';
@@ -28,6 +29,7 @@ interface Services {
   config: ServerConfig;
   terminals: TerminalSessions;
   taskStore: TaskStore;
+  taskHistory: TaskHistory;
   taskRunner: TaskRunner;
   agentStateTracker: AgentStateTracker;
   agentReporting: AgentReporting;
@@ -46,6 +48,7 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
     config,
     terminals,
     taskStore,
+    taskHistory,
     taskRunner,
     agentStateTracker,
     agentReporting
@@ -374,6 +377,18 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
           case 'task:list': {
             try {
               respond('task:list:response', taskStore.list());
+            } catch (error) {
+              respondError(error);
+            }
+            break;
+          }
+
+          case 'task:history': {
+            try {
+              respond(
+                'task:history:response',
+                taskHistory.list(taskStore.get(message.payload.id).id)
+              );
             } catch (error) {
               respondError(error);
             }

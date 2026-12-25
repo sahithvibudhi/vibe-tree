@@ -14,6 +14,7 @@ import {
 import { agentCommand } from '../agents/catalog';
 import type { TerminalSessions } from '../services/TerminalSessions';
 import { branchNameFor } from './branch-name';
+import type { TaskHistory } from './TaskHistory';
 import type { TaskStore } from './TaskStore';
 
 const PROMPT_TIMEOUT_MS = 2000;
@@ -22,6 +23,7 @@ export interface TaskRunnerServices {
   /** Folder for the prompts agents read when they start */
   promptDir: string;
   store: TaskStore;
+  history: Pick<TaskHistory, 'remove'>;
   terminals: Pick<TerminalSessions, 'open' | 'write'>;
   /** Resolves once the shell has printed something, or after the timeout */
   waitForOutput: (sessionId: string, timeoutMs: number) => Promise<void>;
@@ -79,6 +81,7 @@ export class TaskRunner {
 
   remove(id: string): void {
     this.services.store.remove(id);
+    this.services.history.remove(id);
     fs.rmSync(path.join(this.services.promptDir, `${id}.txt`), { force: true });
   }
 

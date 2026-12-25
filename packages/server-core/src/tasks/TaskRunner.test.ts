@@ -20,6 +20,7 @@ describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
 
   const git = (...args: string[]) => execFileSync('git', args, { cwd: projectPath });
   const opened = vi.fn();
+  const forget = vi.fn();
   const waitForStart = (check: () => void) => vi.waitFor(check, { timeout: START_TIMEOUT_MS });
 
   beforeEach(() => {
@@ -45,6 +46,7 @@ describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
     opened.mockReset().mockResolvedValue({ success: true, processId: 'session', isNew: true });
     runner = new TaskRunner({
       store,
+      history: { remove: forget },
       promptDir: path.join(root, 'prompts'),
       terminals: {
         open: opened,
@@ -94,7 +96,9 @@ describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
     expect(store.get(id)).toMatchObject({ branch: 'say-hi-to-users-team', worktreePath });
     expect(fs.existsSync(path.join(worktreePath, '.git'))).toBe(true);
     expect(opened).toHaveBeenCalledWith({ worktreePath, terminalId: `task-${id}` });
-    expect(written).toEqual([expect.stringMatching(/^clear; claude "\$\(cat .*\.txt\)"\r$/)]);
+    expect(written).toEqual([
+      expect.stringMatching(/^clear; claude "\$\(cat .*\.txt\)"\r$/)
+    ]);
     expect(prompt(id)).toBe(`Say "hi" to $USER's team`);
   });
 
@@ -156,7 +160,9 @@ describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
     it('clears a new terminal before resuming in it', async () => {
       const { id } = await startTask();
       await runner.send(id, 'Go on');
-      expect(written).toEqual([expect.stringMatching(/^clear; claude --continue /)]);
+      expect(written).toEqual([
+        expect.stringMatching(/^clear; claude --continue /)
+      ]);
     });
 
     it('reopens a stopped agent in its terminal, keeping what is there', async () => {
@@ -167,7 +173,9 @@ describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
 
       await runner.send(id, '- one more thing');
 
-      expect(written).toEqual([expect.stringMatching(/^claude --continue /)]);
+      expect(written).toEqual([
+        expect.stringMatching(/^claude --continue /)
+      ]);
       expect(prompt(id)).toBe(' - one more thing');
       expect(store.get(id).doneAt).toBeUndefined();
     });
@@ -182,6 +190,7 @@ describe('TaskRunner', { timeout: 2 * START_TIMEOUT_MS }, () => {
   it('forgets a removed task and its prompt', async () => {
     const { id } = await startTask();
     runner.remove(id);
+    expect(forget).toHaveBeenCalledWith(id);
     expect(store.list()).toEqual([]);
     expect(fs.existsSync(path.join(root, 'prompts', `${id}.txt`))).toBe(false);
   });
