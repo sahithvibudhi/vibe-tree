@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Stand-in for Claude Code that reports over the same hooks. A prompt with
-// "ask" in it asks for permission first.
+// "ask" in it asks for permission first, and one with "steps" keeps a list.
 const prompt = process.argv.slice(2).join(' ');
 
 async function report(event) {
@@ -24,6 +24,25 @@ async function turn(text) {
       tool_input: { command: 'npm test' }
     });
     console.log(answer.includes('"allow"') ? 'tests allowed' : 'tests denied');
+  }
+  if (/\bsteps\b/.test(text)) {
+    for (const [id, subject] of [
+      ['1', 'Read the code'],
+      ['2', 'Write the fix']
+    ]) {
+      await report({
+        hook_event_name: 'PostToolUse',
+        tool_name: 'TaskCreate',
+        tool_input: { subject },
+        tool_response: { task: { id, subject } }
+      });
+    }
+    await report({
+      hook_event_name: 'PostToolUse',
+      tool_name: 'TaskUpdate',
+      tool_input: { taskId: '1', status: 'completed' },
+      tool_response: { success: true, taskId: '1' }
+    });
   }
   await report({ hook_event_name: 'Stop', last_assistant_message: `Finished: ${text}` });
 }

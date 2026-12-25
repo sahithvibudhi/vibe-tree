@@ -12,6 +12,7 @@ import {
   type TaskStatus
 } from '@vibetree/core';
 import { firstMarkdownLine } from '../markdown/firstLine';
+import { stepProgress } from './turns';
 import type { TaskProject, TasksData } from './types';
 
 export const GROUP_NAMES: Record<TaskGroup, string> = {
@@ -78,7 +79,10 @@ function summarize(
       return (session && requestSummary(session)) ?? `${name} is waiting in its terminal`;
     case 'working':
       return (
-        handoffSummary(handoffs) ?? firstMarkdownLine(session?.headline) ?? `${name} is working`
+        handoffSummary(handoffs) ??
+        stepProgress(session?.turn?.steps) ??
+        firstMarkdownLine(session?.headline) ??
+        `${name} is working`
       );
     case 'finished':
       return (

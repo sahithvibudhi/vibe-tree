@@ -5,6 +5,7 @@ import type {
   AgentKind,
   AgentSession,
   AgentStates,
+  AgentTurn,
   GitHubStatus,
   Handoff,
   KnownAgent,
@@ -127,6 +128,7 @@ export const backend = {
   },
   tasks: {
     list: async (): Promise<Task[]> => (await getAdapter()).listTasks(),
+    history: async (id: string): Promise<AgentTurn[]> => (await getAdapter()).getTaskHistory(id),
     create: async (task: NewTask): Promise<Task> => (await getAdapter()).createTask(task),
     start: async (id: string): Promise<Task> => (await getAdapter()).startTask(id),
     send: async (id: string, message: string): Promise<Task> =>

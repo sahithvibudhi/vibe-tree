@@ -64,7 +64,7 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({
           </p>
         )}
         {selected ? (
-          <TaskPane key={selected.task.id} view={selected} actions={actions} />
+          <TaskPane key={selected.task.id} view={selected} now={now} actions={actions} />
         ) : (
           <div className="h-full overflow-y-auto px-8 py-6">
             <PalmShade />

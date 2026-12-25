@@ -26,6 +26,7 @@ vi.mock('../services/backend', () => {
     backend: {
       tasks: {
         list: vi.fn(async () => []),
+        history: async () => [],
         onChanged: (callback: typeof server.pushTasks) => {
           server.pushTasks = callback;
           return () => {};

@@ -4,6 +4,7 @@ import type {
   AgentKind,
   AgentSession,
   AgentStates,
+  AgentTurn,
   Handoff,
   KnownAgent,
   NewTask,
@@ -32,6 +33,8 @@ export interface TasksActions {
   send: (id: string, message: string) => Promise<unknown>;
   update: (id: string, changes: TaskUpdate) => Promise<unknown>;
   remove: (id: string) => Promise<unknown>;
+  /** The task's turns, oldest first */
+  loadHistory: (id: string) => Promise<AgentTurn[]>;
   answer: (requestId: string, answer: AgentAnswer) => Promise<{ success: boolean }>;
   dismissHandoff: (id: string) => Promise<unknown>;
   connectAgent: (agent: AgentKind) => Promise<unknown>;
