@@ -88,9 +88,6 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
   selectedId,
   ...rowProps
 }) => {
-  // The open task keeps its row, so it never disappears from under the user
-  const visible = (views: TaskView[], all: boolean) =>
-    all ? views : views.filter(({ task }) => task.id === selectedId);
   const rows = (views: TaskView[]) =>
     views.map((view) => (
       <TaskRow
@@ -120,19 +117,23 @@ const ProjectSection: React.FC<ProjectSectionProps> = ({
           )}
         </button>
       </h2>
-      {rows(visible(open, expanded))}
-      {expanded && done.length > 0 && (
-        <button
-          type="button"
-          aria-expanded={doneExpanded}
-          onClick={onToggleDone}
-          className={`${foldButton} h-8 text-xs text-muted-foreground`}
-        >
-          <Chevron open={doneExpanded} />
-          {done.length} done
-        </button>
+      {expanded && (
+        <div className="pl-3">
+          {rows(open)}
+          {done.length > 0 && (
+            <button
+              type="button"
+              aria-expanded={doneExpanded}
+              onClick={onToggleDone}
+              className={`${foldButton} h-8 text-xs text-muted-foreground`}
+            >
+              <Chevron open={doneExpanded} />
+              {done.length} done
+            </button>
+          )}
+          {doneExpanded && <div className="pl-3">{rows(done)}</div>}
+        </div>
       )}
-      {rows(visible(done, expanded && doneExpanded))}
     </section>
   );
 };
