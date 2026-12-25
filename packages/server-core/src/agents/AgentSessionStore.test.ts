@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type { AgentQuestion } from '@vibetree/core';
+import type { AgentQuestion, AgentStepStatus } from '@vibetree/core';
 import { AgentSessionStore } from './AgentSessionStore';
 import type { ToolCall } from './events';
 
@@ -145,5 +145,62 @@ describe('AgentSessionStore', () => {
     store.setUsage('s1', { ...usage });
     expect(listener).not.toHaveBeenCalled();
     expect(session().usage).toEqual(usage);
+  });
+
+  describe('turns', () => {
+    const prompt = (text: string) =>
+      store.apply({ ...event, type: 'working', prompt: text }, origin);
+    const plan = (...statuses: AgentStepStatus[]) =>
+      store.apply(
+        {
+          ...event,
+          type: 'resumed',
+          steps: {
+            type: 'replace',
+            steps: statuses.map((status, index) => ({ title: `Step ${index + 1}`, status }))
+          }
+        },
+        origin
+      );
+    const statuses = () => session().turn?.steps.map(({ status }) => status);
+
+    it('collects the prompt, steps and reply of a turn', () => {
+      prompt('improve it');
+      plan('completed', 'completed');
+      store.apply({ ...event, type: 'finished', message: 'Improved' }, origin);
+      expect(session().turn).toMatchObject({ prompt: 'improve it', reply: 'Improved' });
+      expect(statuses()).toEqual(['completed', 'completed']);
+    });
+
+    it('carries over a list until everything on it is done', () => {
+      prompt('improve it');
+      plan('completed', 'pending');
+      const first = session().turn;
+      prompt('continue');
+      expect(session().turn?.id).not.toBe(first?.id);
+      expect(session().turn?.reply).toBeUndefined();
+      expect(statuses()).toEqual(['completed', 'pending']);
+
+      plan('completed', 'completed');
+      prompt('now something else');
+      expect(statuses()).toEqual([]);
+    });
+
+    it('picks up the list of a task it resumes', () => {
+      const steps = [{ id: '4', title: 'Four', status: 'pending' as const }];
+      store = new AgentSessionStore((terminalId) =>
+        terminalId === 'terminal-1' ? { id: 'old', startedAt: 1, steps } : undefined
+      );
+      prompt('continue');
+      const change = { type: 'update' as const, id: '4', status: 'completed' as const };
+      store.apply({ ...event, type: 'resumed', steps: change }, origin);
+      expect(statuses()).toEqual(['completed']);
+    });
+
+    it('starts a turn for an agent that was already at work', () => {
+      plan('in-progress');
+      expect(session().turn?.prompt).toBeUndefined();
+      expect(statuses()).toEqual(['in-progress']);
+    });
   });
 });

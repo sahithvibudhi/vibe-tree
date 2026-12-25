@@ -63,6 +63,29 @@ export type AgentAnswer =
   /** Closes the request here and leaves it to the agent's own prompt */
   | { behavior: 'ask-in-terminal' };
 
+export type AgentStepStatus = 'pending' | 'in-progress' | 'completed';
+
+/** One entry of the list an agent keeps while it works through something longer */
+export interface AgentStep {
+  id: string;
+  title: string;
+  status: AgentStepStatus;
+  /** Epoch milliseconds */
+  completedAt?: number;
+}
+
+/** One message to an agent, and what came of it */
+export interface AgentTurn {
+  id: string;
+  /** Epoch milliseconds */
+  startedAt: number;
+  /** Missing when the agent was already at work when it first reported */
+  prompt?: string;
+  reply?: string;
+  /** The agent's whole list, with what it finished in earlier turns while the list was open */
+  steps: AgentStep[];
+}
+
 export interface AgentSession {
   id: string;
   agent: AgentKind;
@@ -79,6 +102,8 @@ export interface AgentSession {
   /** What the agent says it is working on */
   headline?: string;
   lastMessage?: string;
+  /** The latest turn. Earlier ones are in the task's history */
+  turn?: AgentTurn;
   usage?: TokenUsage;
   requests: AgentRequest[];
 }

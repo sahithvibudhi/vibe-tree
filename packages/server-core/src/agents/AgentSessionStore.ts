@@ -6,9 +6,11 @@ import type {
   AgentRequest,
   AgentSession,
   AgentState,
+  AgentTurn,
   TokenUsage
 } from '@vibetree/core';
 import type { AgentEvent, NewAgentRequest, ToolCall } from './events';
+import { applyStepChange } from './steps';
 
 type ChangeListener = (sessions: AgentSession[]) => void;
 
@@ -33,6 +35,9 @@ export class AgentSessionStore {
   private sessions = new Map<string, AgentSession>();
   private pending = new Map<string, PendingRequest>();
   private listeners = new Set<ChangeListener>();
+
+  /** @param lastTurnIn What happened last in a terminal's task, for an agent that resumes it */
+  constructor(private readonly lastTurnIn?: (terminalId: string) => AgentTurn | undefined) {}
 
   list(): AgentSession[] {
     return [...this.sessions.values()];
@@ -64,6 +69,7 @@ export class AgentSessionStore {
       case 'working':
         this.closeRequests(session);
         session.lastPrompt = event.prompt;
+        this.startTurn(session, event.prompt);
         session.state = 'working';
         break;
       case 'waiting':
@@ -88,6 +94,11 @@ export class AgentSessionStore {
         break;
     }
     if (event.usage) session.usage = event.usage;
+    if (event.steps) {
+      const { steps } = session.turn ?? this.startTurn(session);
+      const changed = applyStepChange(steps, event.steps, Date.now());
+      this.updateTurn(session, { steps: changed });
+    }
     this.touch(session);
   }
 
@@ -175,6 +186,27 @@ export class AgentSessionStore {
     this.closeRequests(session);
     session.state = state;
     session.lastMessage = message ?? session.lastMessage;
+    if (message) this.updateTurn(session, { reply: message });
+  }
+
+  /** An unfinished list carries over, since the next message is often just "continue" */
+  private startTurn(session: AgentSession, prompt?: string): AgentTurn {
+    const previous =
+      session.turn ?? (session.terminalId ? this.lastTurnIn?.(session.terminalId) : undefined);
+    const steps = previous?.steps ?? [];
+    const isOpen = steps.some(({ status }) => status !== 'completed');
+    session.turn = {
+      id: randomUUID(),
+      startedAt: Date.now(),
+      prompt,
+      steps: isOpen ? steps : []
+    };
+    return session.turn;
+  }
+
+  /** Replaces the turn instead of changing it, so whoever keeps turns can tell which are new */
+  private updateTurn(session: AgentSession, changes: Partial<AgentTurn>): void {
+    if (session.turn) session.turn = { ...session.turn, ...changes };
   }
 
   private closeRequests(

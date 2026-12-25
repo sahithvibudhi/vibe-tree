@@ -211,6 +211,26 @@ describe('agent plugins', () => {
       await asked;
     });
 
+    it("reports the session's to-do list, but not a subagent's", async () => {
+      await prompt('main', 'improve it');
+      const todos = [
+        { content: 'One', status: 'completed', priority: 'high' },
+        { content: 'Two', status: 'in_progress', priority: 'low' },
+        { content: 'Three', status: 'cancelled', priority: 'low' }
+      ];
+      await emit('todo.updated', { sessionID: 'main', todos });
+      await emit('todo.updated', { sessionID: 'child', todos: [] });
+      expect(session()).toMatchObject({
+        state: 'working',
+        turn: {
+          steps: [
+            { title: 'One', status: 'completed' },
+            { title: 'Two', status: 'in-progress' }
+          ]
+        }
+      });
+    });
+
     it('removes its sessions when OpenCode closes', async () => {
       await prompt('main', 'fix it');
       await hooks.dispose();
