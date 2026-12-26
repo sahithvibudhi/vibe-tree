@@ -33,7 +33,31 @@ Give each agent a task and carry on. VibeTree keeps every task in one list and p
 
 ## Install
 
-Download VibeTree for macOS, Windows or Linux from the [latest release](https://github.com/sahithvibudhi/vibe-tree/releases/latest). On a Mac you can also use Homebrew:
+**Let your agent do it.** Paste this into Claude Code, Codex, OpenCode, Pi or any agent that can run commands on your computer:
+
+```text
+Install VibeTree on this computer for me. It's a free, open source desktop app that shows all my coding agents on one screen: https://github.com/sahithvibudhi/vibe-tree
+
+1. Check that git is installed. If VibeTree is already installed, tell me its version and ask before you replace it.
+
+2. On a Mac with Homebrew, run:
+   brew install --cask sahithvibudhi/tap/vibetree
+
+   Otherwise, download the right file from
+https://github.com/sahithvibudhi/vibe-tree/releases/latest
+   and check its SHA-256 against the one GitHub lists for it.
+   - Mac: the arm64 .dmg for Apple silicon, x64 for Intel
+   - Windows: the Setup .exe
+   - Linux (x86-64 only): the .deb, or the .AppImage
+
+3. Open VibeTree. It isn't notarized by Apple yet, so a Mac may block it the first time. If so, tell me to click Open Anyway in System Settings > Privacy & Security. Let me do that myself, and don't turn off any protection.
+
+4. Tell me which of these agents I have: Claude Code, Codex, OpenCode, Pi. Then tell me to open a git project in VibeTree and start a task.
+
+Ask me before you use sudo, and don't change any other settings.
+```
+
+**Or do it yourself.** Download VibeTree for macOS, Windows or Linux from the [latest release](https://github.com/sahithvibudhi/vibe-tree/releases/latest). On a Mac you can also use Homebrew:
 
 ```bash
 brew install --cask sahithvibudhi/tap/vibetree
@@ -48,6 +72,8 @@ You need git and at least one agent installed.
 Tasks can start Claude Code, Codex, OpenCode and Pi. You can allow commands from Tasks for all of them except Pi, which doesn't ask, and answer questions for Claude Code and OpenCode. Codex and Pi ask theirs in the terminal.
 
 Any other terminal agent, such as Gemini CLI or Aider, runs in a worktree's terminal but doesn't appear in Tasks.
+
+Not sure you need it? See [when to use VibeTree, and when to use something else](https://sahithvibudhi.github.io/vibe-tree/docs/compare.html).
 
 ## Browser and phone
 
