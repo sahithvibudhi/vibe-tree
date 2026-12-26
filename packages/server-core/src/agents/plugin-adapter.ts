@@ -2,6 +2,7 @@ import type { AgentQuestion, TokenUsage } from '@vibetree/core';
 import type { AgentAdapter, AgentEvent } from './events';
 import { parseQuestions, summarize } from './hook-payload';
 import { count, isObject, text } from './json';
+import { parseStepList } from './steps';
 
 function parseUsage(value: unknown): TokenUsage | undefined {
   if (!isObject(value)) return undefined;
@@ -34,6 +35,8 @@ function parse(payload: unknown): AgentEvent | null {
       return { ...base, type: payload.type, message };
     case 'working':
       return { ...base, type: 'working', prompt: text(payload.prompt) ?? '' };
+    case 'steps':
+      return { ...base, type: 'resumed', steps: parseStepList(payload.steps, 'content') };
     case 'approval': {
       const tool = text(payload.tool) ?? '';
       return {

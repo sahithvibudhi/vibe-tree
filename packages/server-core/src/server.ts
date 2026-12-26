@@ -12,6 +12,7 @@ import { ShellManager, type PtySpawn, type ShellSettings } from './services/Shel
 import { AgentStateTracker } from './services/AgentStateTracker';
 import { AgentReporting } from './agents/AgentReporting';
 import { TerminalSessions, type SessionHooks } from './services/TerminalSessions';
+import { TaskHistory } from './tasks/TaskHistory';
 import { TaskRunner } from './tasks/TaskRunner';
 import { TaskStore } from './tasks/TaskStore';
 import { AuthService } from './auth/AuthService';
@@ -68,7 +69,13 @@ export function createVibeTreeServer(options: CreateServerOptions): VibeTreeServ
     res.status(403).json({ error: 'Origin not allowed' });
   });
 
-  const agentReporting = new AgentReporting(homeDir);
+  const taskStore = new TaskStore(dataDir && path.join(dataDir, 'tasks.json'));
+  const taskHistory = new TaskHistory(dataDir && path.join(dataDir, 'task-history'));
+  const agentReporting = new AgentReporting(homeDir, (terminalId) => {
+    const task = taskStore.list().find(({ sessionId }) => sessionId === terminalId);
+    return task && taskHistory.list(task.id).at(-1);
+  });
+  agentReporting.sessions.onChange((sessions) => taskHistory.record(taskStore.list(), sessions));
   agentReporting.mount(app);
 
   app.use('/api', cors(), authService.requireStaticToken);
@@ -95,9 +102,9 @@ export function createVibeTreeServer(options: CreateServerOptions): VibeTreeServ
   );
 
   const terminals = new TerminalSessions(shellManager, agentStateTracker, agentReporting, hooks);
-  const taskStore = new TaskStore(dataDir && path.join(dataDir, 'tasks.json'));
   const taskRunner = new TaskRunner({
     store: taskStore,
+    history: taskHistory,
     terminals,
     promptDir: path.join(dataDir ?? path.join(os.tmpdir(), 'vibetree'), 'prompts'),
     waitForOutput: (sessionId, timeoutMs) => shellManager.waitForOutput(sessionId, timeoutMs),
@@ -118,6 +125,7 @@ export function createVibeTreeServer(options: CreateServerOptions): VibeTreeServ
     config,
     terminals,
     taskStore,
+    taskHistory,
     taskRunner,
     agentStateTracker,
     agentReporting

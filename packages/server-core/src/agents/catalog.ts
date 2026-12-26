@@ -5,6 +5,8 @@ export interface AgentCli {
   name: string;
   command: string;
   installUrl: string;
+  /** Turns on the step list, which newer models leave out by default */
+  stepList?: { env?: Record<string, string>; options?: string };
   /** Arguments that open the agent with a first prompt */
   start: (prompt: string) => string;
   /** Arguments that pick up the folder's last conversation with a new prompt */
@@ -17,6 +19,7 @@ export const AGENT_CLIS: AgentCli[] = [
     name: 'Claude Code',
     command: 'claude',
     installUrl: 'https://code.claude.com/docs/en/setup',
+    stepList: { env: { CLAUDE_CODE_ENABLE_TODO_TOOLS: '1' } },
     start: (prompt) => prompt,
     resume: (prompt) => `--continue ${prompt}`
   },
@@ -25,6 +28,7 @@ export const AGENT_CLIS: AgentCli[] = [
     name: 'Codex',
     command: 'codex',
     installUrl: 'https://developers.openai.com/codex/cli/',
+    stepList: { options: '-c tools.update_plan.enabled=true' },
     start: (prompt) => prompt,
     resume: (prompt) => `resume --last ${prompt}`
   },
@@ -58,9 +62,14 @@ export function agentCommand(
 ): string {
   const cli = AGENT_CLIS.find((candidate) => candidate.kind === kind);
   if (!cli) throw new Error(`Unknown agent: ${kind}`);
-  const read =
-    platform === 'win32'
-      ? `Get-Content -Raw -LiteralPath '${promptFile.replace(/'/g, "''")}'`
-      : `cat ${escapeShellPath(promptFile)}`;
-  return `${cli.command} ${cli[mode](`"$(${read})"`)}`;
+  const isWindows = platform === 'win32';
+  const { env = {}, options } = cli.stepList ?? {};
+  const variables = Object.entries(env).map(([name, value]) =>
+    isWindows ? `$env:${name}='${value}';` : `${name}=${value}`
+  );
+  const read = isWindows
+    ? `Get-Content -Raw -LiteralPath '${promptFile.replace(/'/g, "''")}'`
+    : `cat ${escapeShellPath(promptFile)}`;
+  const args = cli[mode](`"$(${read})"`);
+  return [...variables, cli.command, options, args].filter(Boolean).join(' ');
 }

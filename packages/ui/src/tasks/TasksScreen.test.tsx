@@ -5,6 +5,8 @@ import type {
   AgentRequest,
   AgentSession,
   AgentState,
+  AgentStep,
+  AgentTurn,
   Handoff,
   Task
 } from '@vibetree/core';
@@ -50,7 +52,11 @@ const states = (entries: Record<string, AgentState>) =>
     ])
   );
 
-function show(changes: Partial<TasksData> = {}, defaultAgent?: AgentKind) {
+function show(
+  changes: Partial<TasksData> = {},
+  defaultAgent?: AgentKind,
+  history: AgentTurn[] = []
+) {
   const actions = {
     create: vi.fn<TasksActions['create']>(async (tasks) =>
       tasks.map(({ title }, index) => task(`new-${index}`, { title }))
@@ -59,6 +65,7 @@ function show(changes: Partial<TasksData> = {}, defaultAgent?: AgentKind) {
     send: vi.fn(async () => {}),
     update: vi.fn(async () => {}),
     remove: vi.fn(async () => {}),
+    loadHistory: vi.fn(async () => history),
     answer: vi.fn(async () => ({ success: true })),
     dismissHandoff: vi.fn(async () => {}),
     connectAgent: vi.fn(async () => {}),
@@ -416,6 +423,65 @@ describe('what an agent wrote', () => {
     click(/^Task a/);
     expect(screen.getByText('cart.ts').tagName).toBe('CODE');
     expect(screen.getByText('It is **live**')).toBeInTheDocument();
+  });
+});
+
+describe('steps and history', () => {
+  const step = (id: string, status: AgentStep['status'], completedAt?: number): AgentStep => ({
+    id,
+    title: `Step ${id}`,
+    status,
+    completedAt
+  });
+  const first: AgentTurn = {
+    id: 't1',
+    startedAt: 10,
+    prompt: 'Improve the cart',
+    reply: 'Two are **done**',
+    steps: [step('1', 'completed', 11), step('2', 'completed', 12), step('3', 'pending')]
+  };
+  const second: AgentTurn = {
+    id: 't2',
+    startedAt: 20,
+    prompt: 'Go on',
+    steps: [...first.steps.slice(0, 2), step('3', 'in-progress')]
+  };
+  const working = {
+    tasks: [started('a')],
+    states: states({ a: 'working' }),
+    sessions: [session('a', { turn: second, lastMessage: first.reply })]
+  };
+
+  it('shows the state of each step while the agent works', () => {
+    show(working);
+    click(/^Task a.*2 of 3 done: Step 3/);
+    const agent = within(screen.getByRole('region', { name: 'Agent' }));
+    expect(agent.getByText('2 of 3 done')).toBeInTheDocument();
+    const icons = agent.getAllByRole('img').map((icon) => icon.getAttribute('aria-label'));
+    expect(icons).toEqual(['Done', 'Done', 'In progress']);
+    expect(agent.queryByText(/Two are/)).toBeNull();
+  });
+
+  it('keeps earlier turns with what each one finished', async () => {
+    show(working, undefined, [first, second]);
+    click(/^Task a/);
+    const earlier = within(await screen.findByRole('region', { name: 'Earlier' }));
+    expect(earlier.getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(earlier.getByRole('button', { name: /Improve the cart 2 steps done/ }));
+    expect(earlier.getAllByRole('img', { name: 'Done' })).toHaveLength(2);
+    expect(earlier.queryByText('Step 3')).toBeNull();
+    expect(earlier.getByText('done').tagName).toBe('STRONG');
+  });
+
+  it('still shows everything once the task is done and its agent is gone', async () => {
+    const last = { ...second, reply: 'All three done', steps: [step('3', 'completed', 21)] };
+    show({ tasks: [started('a', { doneAt: Date.now() })] }, undefined, [first, last]);
+    click('1 done');
+    click(/^Task a/);
+    const agent = within(screen.getByRole('region', { name: 'Agent' }));
+    expect(await agent.findByText('All three done')).toBeInTheDocument();
+    expect(agent.getByText('1 of 1 done')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Improve the cart/ })).toBeInTheDocument();
   });
 });
 

@@ -8,14 +8,18 @@ import { RollingNumber } from '../controls/RollingNumber';
 import { Spinner } from '../controls/Spinner';
 import { Markdown } from '../markdown/Markdown';
 import { formatTokens, type TaskView } from './describe';
+import { EarlierTurns } from './EarlierTurns';
 import { HandoffCard } from './HandoffCard';
 import { RequestCard } from './RequestCard';
 import { field, plainButton, primaryButton } from '../controls/styles';
+import { StepList } from './StepList';
+import { countDone, useTurns } from './turns';
 import type { TasksActions } from './types';
 import { useAction } from '../controls/useAction';
 
 interface TaskPaneProps {
   view: TaskView;
+  now: number;
   actions: TasksActions;
 }
 
@@ -30,17 +34,20 @@ const STATUS_LINE: Record<TaskStatus, (agent: string) => string> = {
   done: () => 'Done'
 };
 
-export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
+export const TaskPane: React.FC<TaskPaneProps> = ({ view, now, actions }) => {
   const { task, status, session, handoffs, projectName, agentName } = view;
   const { busy, error, run } = useAction();
+  const { current, earlier } = useTurns(task.id, session?.turn, actions.loadHistory);
+  const steps = current?.steps ?? [];
   const requests = session?.requests ?? [];
   const usage = session?.usage;
   // Until the agent's terminal exists, opening it would start a second, empty one
   const hasTerminal = task.worktreePath !== undefined && status !== 'starting';
+  const lastReply = current ? current.reply : session?.lastMessage;
   const report =
-    (status === 'working' ? session?.headline : undefined) ??
-    session?.lastMessage ??
-    session?.headline;
+    status === 'working'
+      ? (session?.headline ?? lastReply)
+      : (lastReply ?? session?.lastMessage ?? session?.headline);
   const canStart = status === 'later' || status === 'failed';
 
   return (
@@ -125,6 +132,11 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
                   </span>
                 )}
               </p>
+              {steps.length > 0 && (
+                <span className="flex-none text-xs tabular-nums text-muted-foreground">
+                  {countDone(steps)} of {steps.length} done
+                </span>
+              )}
               {hasTerminal && (
                 <button
                   type="button"
@@ -135,6 +147,11 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
                 </button>
               )}
             </div>
+            {steps.length > 0 && (
+              <div className="border-t px-3.5 py-3">
+                <StepList steps={steps} active={status === 'working'} />
+              </div>
+            )}
             {task.error ? (
               <p className="select-text whitespace-pre-wrap break-words border-t px-3.5 py-3 text-sm leading-relaxed text-destructive">
                 {task.error}
@@ -147,6 +164,7 @@ export const TaskPane: React.FC<TaskPaneProps> = ({ view, actions }) => {
               )
             )}
           </section>
+          <EarlierTurns turns={earlier} now={now} openUrl={actions.openUrl} />
           {error && (
             <p role="alert" className="mt-3 text-sm text-destructive">
               {error}

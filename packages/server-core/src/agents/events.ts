@@ -4,6 +4,7 @@ import type {
   AgentQuestionRequest,
   TokenUsage
 } from '@vibetree/core';
+import type { StepChange } from './steps';
 
 /** A tool call, used to notice that a request was already answered in the terminal */
 export interface ToolCall {
@@ -19,6 +20,7 @@ export type AgentEvent = {
   cwd: string;
   transcriptPath?: string;
   usage?: TokenUsage;
+  steps?: StepChange;
 } & (
   | { type: 'started' }
   | { type: 'working'; prompt: string }

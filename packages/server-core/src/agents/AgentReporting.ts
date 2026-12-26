@@ -1,5 +1,5 @@
 import express, { type Express, type Request } from 'express';
-import type { AgentConnection, AgentKind } from '@vibetree/core';
+import type { AgentConnection, AgentKind, AgentTurn } from '@vibetree/core';
 import path from 'path';
 import type { AgentConnector } from './AgentConnector';
 import { AgentSessionStore } from './AgentSessionStore';
@@ -32,7 +32,7 @@ const ADAPTERS: Record<AgentKind, AgentAdapter> = {
 
 /** Receives reports from coding agents and manages which agents send them */
 export class AgentReporting {
-  readonly sessions = new AgentSessionStore();
+  readonly sessions: AgentSessionStore;
   readonly handoffs: HandoffStore;
   private readonly tokens = new ReportTokens();
   private readonly connections: Partial<Record<AgentKind, AgentConnector>>;
@@ -40,8 +40,15 @@ export class AgentReporting {
   private url: string | null = null;
   private refreshed: Promise<void> = Promise.resolve();
 
-  /** @param homeDir Where agent settings live. Omit to leave the user's files alone */
-  constructor(private readonly homeDir?: string) {
+  /**
+   * @param homeDir Where agent settings live. Omit to leave the user's files alone
+   * @param lastTurnIn What happened last in a terminal's task
+   */
+  constructor(
+    private readonly homeDir?: string,
+    lastTurnIn?: (terminalId: string) => AgentTurn | undefined
+  ) {
+    this.sessions = new AgentSessionStore(lastTurnIn);
     this.handoffs = new HandoffStore(homeDir && path.join(homeDir, '.vibetree', 'handoffs.json'));
     this.connections = homeDir ? createConnectors(homeDir) : {};
   }

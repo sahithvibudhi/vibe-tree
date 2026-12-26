@@ -1,7 +1,7 @@
 import fs from 'fs';
-import path from 'path';
 import { randomUUID } from 'crypto';
 import type { Task } from '@vibetree/core';
+import { writeJsonFile } from './json-file';
 
 type ChangeListener = (tasks: Task[]) => void;
 
@@ -68,10 +68,6 @@ export class TaskStore {
   }
 
   private save(tasks: Task[]): void {
-    if (!this.file) return;
-    fs.mkdirSync(path.dirname(this.file), { recursive: true });
-    const temporary = `${this.file}.tmp`;
-    fs.writeFileSync(temporary, JSON.stringify({ tasks }, null, 2));
-    fs.renameSync(temporary, this.file);
+    if (this.file) writeJsonFile(this.file, { tasks });
   }
 }

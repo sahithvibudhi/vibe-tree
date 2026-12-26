@@ -36,6 +36,19 @@ describe('claudeAdapter.parse', () => {
       { type: 'tool-finished', call: { tool: 'Bash', input: { command: 'ls' } } }
     ],
     [
+      {
+        hook_event_name: 'PostToolUse',
+        tool_name: 'TaskUpdate',
+        tool_input: { taskId: '1', status: 'completed' },
+        tool_response: { success: true, taskId: '1', updatedFields: ['status'] }
+      },
+      {
+        type: 'tool-finished',
+        call: { tool: 'TaskUpdate', input: { taskId: '1', status: 'completed' } },
+        steps: { type: 'update', id: '1', title: undefined, status: 'completed' }
+      }
+    ],
+    [
       { hook_event_name: 'Stop', last_assistant_message: 'All done.' },
       { type: 'finished', message: 'All done.' }
     ],

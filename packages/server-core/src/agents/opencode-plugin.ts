@@ -68,6 +68,10 @@ export const VibeTree = async ({ client }) => {
     'session.idle': ({ sessionID }) => finish(sessionID),
     'session.deleted': ({ info }) =>
       info.parentID ? null : report({ type: 'ended', sessionId: info.id, cwd: info.directory }),
+    'todo.updated': async ({ sessionID, todos }) => {
+      const session = await identify(sessionID)
+      if (session?.sessionId === sessionID) await report({ ...session, type: 'steps', steps: todos })
+    },
     'permission.asked': (asked) =>
       ask(
         asked,

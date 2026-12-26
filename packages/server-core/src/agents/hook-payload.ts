@@ -3,6 +3,7 @@ import path from 'path';
 import type { AgentAnswer, AgentQuestion, ProposedEdit } from '@vibetree/core';
 import type { AgentEvent, ToolCall } from './events';
 import { isObject, text } from './json';
+import { parseStepCall } from './steps';
 
 type PermissionDecision =
   | Exclude<AgentAnswer, { behavior: 'allow' }>
@@ -103,7 +104,10 @@ export function parseHook(payload: unknown): AgentEvent | null {
             ? { kind: 'question', questions: parseQuestions(call.input) }
             : parseApproval(call, cwd)
       };
-    case 'PostToolUse':
+    case 'PostToolUse': {
+      const steps = parseStepCall(call.tool, call.input, payload.tool_response);
+      return { ...base, type: 'tool-finished', call, ...(steps && { steps }) };
+    }
     case 'PostToolUseFailure':
       return { ...base, type: 'tool-finished', call };
     case 'Stop':

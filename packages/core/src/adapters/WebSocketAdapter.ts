@@ -5,6 +5,7 @@ import type {
   AgentKind,
   AgentSession,
   AgentStates,
+  AgentTurn,
   GitHubStatus,
   Handoff,
   KnownAgent,
@@ -245,6 +246,11 @@ export class WebSocketAdapter extends BaseAdapter {
 
   async listTasks(): Promise<Task[]> {
     return this.sendMessage('task:list', {});
+  }
+
+  /** The task's turns, oldest first */
+  async getTaskHistory(id: string): Promise<AgentTurn[]> {
+    return this.sendMessage('task:history', { id });
   }
 
   onTasksChanged(callback: (tasks: Task[]) => void): () => void {

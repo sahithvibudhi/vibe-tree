@@ -90,6 +90,27 @@ test.describe('Tasks', () => {
     await expect(finished).toBeHidden();
   });
 
+  test('keeps the steps and earlier turns of a task across a restart', async () => {
+    test.setTimeout(90000);
+    await addTask('fix it in steps', 'Start task');
+    const agent = page.getByRole('region', { name: 'Agent' });
+    await expect(agent.getByText('1 of 2 done')).toBeVisible({ timeout: 20000 });
+    await page.getByLabel('Message Claude Code').fill('go on');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(agent.getByText('Finished: go on')).toBeVisible();
+
+    await closeElectronApp(app);
+    await launch();
+    await row('fix it in steps', 'Paused').click();
+    await expect(
+      page.getByRole('region', { name: 'Agent' }).getByText('Finished: go on')
+    ).toBeVisible();
+    await page.getByRole('button', { name: /^fix it in steps 1 step done/ }).click();
+    const earlier = page.getByRole('region', { name: 'Earlier' });
+    await expect(earlier.getByText('Read the code')).toBeVisible();
+    await expect(earlier.getByText('Write the fix')).toBeHidden();
+  });
+
   test('keeps tasks for later across a restart', async () => {
     test.setTimeout(90000);
     await addTask('fix the login\nwrite the docs', 'Save for later');

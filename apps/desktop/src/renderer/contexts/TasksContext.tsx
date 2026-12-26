@@ -127,6 +127,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       send: backend.tasks.send,
       update: backend.tasks.update,
       remove: backend.tasks.remove,
+      loadHistory: backend.tasks.history,
       answer: backend.agents.answer,
       dismissHandoff: backend.agents.dismissHandoff,
       connectAgent: async (agent) => {
