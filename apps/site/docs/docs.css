@@ -211,6 +211,11 @@ td:first-child {
   font-size: 14px;
   color: var(--text);
 }
+.compare td:first-child {
+  font-family: var(--sans);
+  font-size: inherit;
+  font-weight: 600;
+}
 .note {
   background: var(--butter);
   border-radius: 10px;
@@ -302,5 +307,30 @@ td:first-child {
   }
   table {
     font-size: 15px;
+  }
+  .compare thead {
+    display: none;
+  }
+  .compare tr {
+    display: block;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .compare td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .compare td:first-child {
+    font-size: 17px;
+  }
+  .compare td:nth-child(2)::before {
+    content: 'Runs on: ';
+  }
+  .compare td:nth-child(3)::before {
+    content: 'Agents: ';
+  }
+  .compare td:nth-child(4)::before {
+    content: 'Choose it when: ';
   }
 }

@@ -44,6 +44,10 @@ test('the install steps use the same Homebrew command everywhere', () => {
   }
 });
 
+test('the README has the same install prompt as the site', () => {
+  assert.ok(read('../../README.md').includes(prompt));
+});
+
 test('the prompt tells the agent to leave security warnings to the person', () => {
   assert.match(prompt, /don't turn off any protection/);
   assert.doesNotMatch(prompt, /xattr/);

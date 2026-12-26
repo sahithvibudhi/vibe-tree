@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When to use VibeTree, and alternatives - VibeTree Docs</title>
+<meta name="description" content="When VibeTree fits, and when plain terminals, Claude Code's agent view, Claude Squad, Conductor or Paradev fit better.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://sahithvibudhi.github.io/vibe-tree/docs/compare.html">
+<meta name="theme-color" content="#eff3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sahithvibudhi.github.io/vibe-tree/docs/compare.html">
+<meta property="og:site_name" content="VibeTree">
+<meta property="og:title" content="When to use VibeTree, and alternatives">
+<meta property="og:description" content="When VibeTree fits, and when plain terminals, Claude Code's agent view, Claude Squad, Conductor or Paradev fit better.">
+<meta property="og:image" content="https://sahithvibudhi.github.io/vibe-tree/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<div class="layout">
+<aside>
+<a class="wordmark" href="../index.html"><span class="glyph">&gt;_</span>VibeTree</a>
+<p class="group">Start</p>
+<a class="item" href="index.html">Getting started</a>
+<a class="item active" href="compare.html">When to use it</a>
+<a class="item" href="server.html">Run the server anywhere</a>
+<p class="group">Reference</p>
+<a class="item" href="cli.html">CLI</a>
+<a class="item" href="hooks.html">Worktree hooks</a>
+<a class="item" href="config.html">Configuration</a>
+<a class="item" href="telemetry.html">Telemetry</a>
+<p class="group">Help</p>
+<a class="item" href="troubleshooting.html">Troubleshooting</a>
+</aside>
+<main>
+
+<p class="crumb">docs / when to use it</p>
+<h1>When to use VibeTree</h1>
+<p class="lead">VibeTree is for running several coding agents at once and answering them from one list. If that isn't your day, something simpler may suit you better.</p>
+
+<h2>Use VibeTree if</h2>
+<ul>
+<li>you keep losing track of which terminal is waiting for you</li>
+<li>you use more than one of Claude Code, Codex, OpenCode and Pi</li>
+<li>you want a desktop app on Windows or Linux as well as macOS</li>
+</ul>
+
+<h2>Skip it if</h2>
+<ul>
+<li>you run one agent at a time, because a terminal is enough</li>
+<li>you want to open and merge pull requests inside the app</li>
+<li>you mostly work from a phone, because Tasks is only in the desktop app for now</li>
+<li>you need agents kept away from the rest of your computer. A worktree separates files, and it isn't a sandbox</li>
+</ul>
+
+<h2>How it compares</h2>
+<table class="compare">
+<thead><tr><th>Tool</th><th>Runs on</th><th>Agents</th><th>Choose it when</th></tr></thead>
+<tbody>
+<tr><td>VibeTree</td><td>macOS, Windows, Linux</td><td>Claude Code, Codex, OpenCode, Pi</td><td>You mix agents and want to answer them from one list</td></tr>
+<tr><td>Plain terminals</td><td>Anywhere</td><td>Any</td><td>You run one or two agents and don't mind switching</td></tr>
+<tr><td><a href="https://code.claude.com/docs/en/agent-view">Claude Code agent view</a></td><td>Your terminal</td><td>Claude Code</td><td>Claude Code is the only agent you use</td></tr>
+<tr><td><a href="https://github.com/smtg-ai/claude-squad">Claude Squad</a></td><td>Your terminal, with tmux and gh</td><td>Claude Code, Codex, Gemini, Aider and others</td><td>You want to stay in the terminal and use the keyboard</td></tr>
+<tr><td><a href="https://www.conductor.build/docs">Conductor</a></td><td>macOS</td><td>Claude Code, Codex, Cursor, OpenCode and others</td><td>You're on a Mac and want to open and merge pull requests in the app</td></tr>
+<tr><td><a href="https://github.com/paradevai/paradev">Paradev</a></td><td>macOS, Linux (experimental), and phones</td><td>Any command line agent</td><td>You want pull requests, a browser preview and a phone app in one place</td></tr>
+</tbody>
+</table>
+<p>All of them can give each task its own git worktree. In plain terminals you make it yourself with <code>git worktree add</code>. Agents listed for VibeTree are the ones that appear in Tasks; any other terminal agent runs in a worktree's terminal.</p>
+<p>Checked against each project's own documentation on December 26, 2026. If something is out of date, <a href="https://github.com/sahithvibudhi/vibe-tree/issues">tell us</a>.</p>
+
+<div class="pager">
+<a href="index.html"><span class="dir">previous</span>Getting started</a>
+<a href="server.html" style="text-align:right"><span class="dir">next</span>Run the server anywhere</a>
+</div>
+</main>
+</div>
+</body>
+</html>

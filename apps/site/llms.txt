@@ -7,6 +7,7 @@ VibeTree gives every agent its own git worktree: an isolated checkout with its o
 ## Docs
 
 - [Getting started](https://sahithvibudhi.github.io/vibe-tree/docs/): install on macOS, Windows, or Linux, open a project, create a worktree, launch an agent
+- [When to use it](https://sahithvibudhi.github.io/vibe-tree/docs/compare.html): when VibeTree fits, and when plain terminals, Claude Code agent view, Claude Squad, Conductor or Paradev fit better
 - [Run the server anywhere](https://sahithvibudhi.github.io/vibe-tree/docs/server.html): standalone server on a VM or home server, auth, phone pairing, remote access
 - [CLI](https://sahithvibudhi.github.io/vibe-tree/docs/cli.html): the vibetree command line client, commands, flags
 - [Worktree hooks](https://sahithvibudhi.github.io/vibe-tree/docs/hooks.html): post-create and pre-remove scripts, environment variables

@@ -678,6 +678,41 @@ nav a:not(.brand):hover {
   animation: pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s backwards;
 }
 
+.how ol {
+  list-style: none;
+  counter-reset: step;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 3vw, 44px);
+}
+.how li {
+  counter-increment: step;
+}
+.how li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: var(--butter);
+  color: var(--on-butter);
+  font:
+    700 22px Gabarito,
+    sans-serif;
+}
+.how li p {
+  color: var(--soft);
+  margin-top: 6px;
+  max-width: 44ch;
+}
+.real {
+  padding-top: 0;
+}
+
 .shot {
   display: block;
   width: 100%;
@@ -1208,6 +1243,7 @@ footer a:hover {
   }
   .cols,
   .duo,
+  .how ol,
   .own {
     grid-template-columns: minmax(0, 1fr);
   }

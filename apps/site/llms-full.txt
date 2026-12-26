@@ -44,6 +44,38 @@ The sidebar shows each worktree's state while agents run: a green dot for a live
 
 Switch to the Changes view to see the diff beside the terminal. Click a file and send a note straight back to the agent as its next prompt. When the work is good, commit and push from the same terminal.
 
+## When to use VibeTree
+
+VibeTree is for running several coding agents at once and answering them from one list. If that isn't your day, something simpler may suit you better.
+
+### Use VibeTree if
+
+- you keep losing track of which terminal is waiting for you
+- you use more than one of Claude Code, Codex, OpenCode and Pi
+- you want a desktop app on Windows or Linux as well as macOS
+
+### Skip it if
+
+- you run one agent at a time, because a terminal is enough
+- you want to open and merge pull requests inside the app
+- you mostly work from a phone, because Tasks is only in the desktop app for now
+- you need agents kept away from the rest of your computer. A worktree separates files, and it isn't a sandbox
+
+### How it compares
+
+| Tool | Runs on | Agents | Choose it when |
+|---|---|---|---|
+| VibeTree | macOS, Windows, Linux | Claude Code, Codex, OpenCode, Pi | You mix agents and want to answer them from one list |
+| Plain terminals | Anywhere | Any | You run one or two agents and don't mind switching |
+| Claude Code agent view | Your terminal | Claude Code | Claude Code is the only agent you use |
+| Claude Squad | Your terminal, with tmux and gh | Claude Code, Codex, Gemini, Aider and others | You want to stay in the terminal and use the keyboard |
+| Conductor | macOS | Claude Code, Codex, Cursor, OpenCode and others | You're on a Mac and want to open and merge pull requests in the app |
+| Paradev | macOS, Linux (experimental), and phones | Any command line agent | You want pull requests, a browser preview and a phone app in one place |
+
+All of them can give each task its own git worktree. In plain terminals you make it yourself with `git worktree add`. Agents listed for VibeTree are the ones that appear in Tasks; any other terminal agent runs in a worktree's terminal.
+
+Checked against each project's own documentation on December 26, 2026. If something is out of date, tell us.
+
 ## Run the server anywhere
 
 The desktop app embeds the VibeTree server. You can also run the same server standalone on a VM, a home server, or a spare machine, and use VibeTree from any browser or phone.
