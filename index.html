@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeTree - One screen for all your coding agents</title>
+<meta name="description" content="See which of your coding agents needs you, and answer from one list. Works with Claude Code, Codex, OpenCode and Pi, each task in its own git worktree. Free and open source.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://sahithvibudhi.github.io/vibe-tree/">
+<meta name="theme-color" content="#a9bcab" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#23392e" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sahithvibudhi.github.io/vibe-tree/">
+<meta property="og:site_name" content="VibeTree">
+<meta property="og:title" content="VibeTree - One screen for all your coding agents">
+<meta property="og:description" content="See which of your coding agents needs you, and answer from one list. Works with Claude Code, Codex, OpenCode and Pi, each task in its own git worktree. Free and open source.">
+<meta property="og:image" content="https://sahithvibudhi.github.io/vibe-tree/social-card.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/Gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/InstrumentSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="stars"></div>
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="brand" href="#top"><img src="favicon.svg" width="30" height="30" alt="">VibeTree</a>
+      <a class="wide" href="#try">Try it</a>
+      <a href="#install">Install</a>
+      <a href="docs/">Docs</a>
+      <a class="gh" href="https://github.com/sahithvibudhi/vibe-tree"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></svg>GitHub</a>
+    </nav>
+    <div class="stage">
+      <div class="pitch">
+        <h1>One screen for all your coding agents</h1>
+        <p>Give each agent a task and carry on. VibeTree puts the ones that need you at the top, so you can answer without hunting for the right terminal.</p>
+        <div class="paste">
+          <pre aria-hidden="true">Install VibeTree on this computer for me. It's a free, open source desktop app that shows all my coding agents on one screen: https://github.com/sahithvibudhi/vibe-tree</pre>
+          <div><a href="#install">Read all of it</a><button class="btn" data-copy id="copy-hero"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy install prompt</span></button></div>
+        </div>
+        <p class="or for-desk">Paste it into your agent and it installs VibeTree for you. Or <a href="https://github.com/sahithvibudhi/vibe-tree/releases/latest" id="download">download it yourself</a>.</p>
+        <p class="or for-hand">VibeTree runs on your computer. Send yourself this prompt, then paste it into your agent there.</p>
+      </div>
+    </div>
+  </div>
+  <button class="sun" id="sun" aria-label="Switch between day and night"></button>
+  <svg class="hills" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90Q300-10 640 70T1200 20V250H0z" fill="var(--far)"/><path d="M0 165Q420 90 1200 160V251H0z" fill="var(--near)"/></svg>
+  <svg class="scene" viewBox="0 0 620 560" aria-hidden="true" id="scene"></svg>
+  <div class="host" id="host"></div>
+</header>
+
+<main>
+<section class="play band" id="try">
+  <div class="wrap">
+    <h2>Go on, answer them</h2>
+    <p class="lead">Four agents are on it and three want something. This is how Tasks works in the app, with sample tasks.</p>
+    <div class="app" id="app">
+      <div class="bar"><span class="tab"><svg class="i" viewBox="0 0 24 24"><path d="M3 6l2 2 3-4M3 13l2 2 3-4M3 20l2 2 3-4M12 6h9M12 13h9M12 20h9"/></svg>Tasks <span class="count" id="count"></span></span><span class="proj">acme-shop</span><button class="again" id="again">Start over</button></div>
+      <div class="cols"><div class="list" id="list"></div><div class="pane" id="pane" aria-live="polite"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="how band" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <ol>
+      <li><h3>Write a line per task</h3><p>Open a git project and say what you want done. Each task gets its own branch and worktree, and your agent starts on it.</p></li>
+      <li><h3>Answer what's waiting</h3><p>Tasks that need you move to the top. Allow a command or answer a question there, and the agent carries on.</p></li>
+      <li><h3>Review and mark it done</h3><p>Read every line the task changed since it left main. Ask for more if it isn't right.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band real">
+  <div class="wrap">
+    <div class="film">
+      <div>
+        <h2>Now with real agents</h2>
+        <p class="lead">Four Claude Code sessions in one repository, with the waiting cut out. Each has its own branch, folder and terminal, so they never touch each other's files or yours.</p>
+      </div>
+      <video class="shot" id="film" src="demo.mp4" poster="demo-poster.jpg" width="1202" height="752" muted loop playsinline controls preload="metadata" aria-label="VibeTree running four Claude Code tasks: starting them, answering a question, allowing a command, then a terminal, a diff and the finished count"></video>
+    </div>
+    <div class="duo">
+      <div><img class="shot" id="shot-changes" src="changes.webp" width="1600" height="1000" loading="lazy" alt="The Changes screen with every line the webhook task added since main"><h3>Read the whole branch</h3><p>See everything a task changed since it left main, committed or not, before you mark it done.</p></div>
+      <div><img class="shot" id="shot-terminal" src="terminal.webp" width="1600" height="1000" loading="lazy" alt="Claude Code running in a worktree's own terminal"><h3>Open the terminal any time</h3><p>Every agent is still its normal self in a normal terminal. Type to it whenever you like.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="install band" id="install">
+  <div class="wrap">
+    <div class="give">
+      <div>
+        <h2>Ask your agent to install it</h2>
+        <p class="lead">Paste this into Claude Code, Codex, OpenCode, Pi or any agent that can run commands on your computer. It asks before using your password, and leaves security warnings to you.</p>
+        <button class="btn" data-copy id="copy-full"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy install prompt</span></button>
+        <div id="helper"></div>
+      </div>
+      <div class="sheet" id="sheet"><pre id="prompt">Install VibeTree on this computer for me. It's a free, open source desktop app that shows all my coding agents on one screen: https://github.com/sahithvibudhi/vibe-tree
+
+1. Check that git is installed. If VibeTree is already installed, tell me its version and ask before you replace it.
+
+2. On a Mac with Homebrew, run:
+   brew install --cask sahithvibudhi/tap/vibetree
+
+   Otherwise, download the right file from
+https://github.com/sahithvibudhi/vibe-tree/releases/latest
+   and check its SHA-256 against the one GitHub lists for it.
+   - Mac: the arm64 .dmg for Apple silicon, x64 for Intel
+   - Windows: the Setup .exe
+   - Linux (x86-64 only): the .deb, or the .AppImage
+
+3. Open VibeTree. It isn't notarized by Apple yet, so a Mac may block it the first time. If so, tell me to click Open Anyway in System Settings > Privacy & Security. Let me do that myself, and don't turn off any protection.
+
+4. Tell me which of these agents I have: Claude Code, Codex, OpenCode, Pi. Then tell me to open a git project in VibeTree and start a task.
+
+Ask me before you use sudo, and don't change any other settings.</pre><button class="btn plain" id="show-all">Show the whole prompt</button></div>
+    </div>
+    <div class="own">
+      <div><h3>Mac</h3><p>Apple silicon and Intel. <a href="https://github.com/sahithvibudhi/vibe-tree/releases/latest">Download the .dmg</a> or use Homebrew:</p><code>brew install --cask sahithvibudhi/tap/vibetree</code></div>
+      <div><h3>Windows</h3><p>64-bit. <a href="https://github.com/sahithvibudhi/vibe-tree/releases/latest">Download the Setup .exe</a> and run it.</p></div>
+      <div><h3>Linux</h3><p>x86-64. <a href="https://github.com/sahithvibudhi/vibe-tree/releases/latest">Download the .deb or .AppImage</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="agents">
+  <div class="wrap">
+    <h2>Bring the agents you already use</h2>
+    <table>
+      <thead><tr><th scope="col">Agent</th><th scope="col">Start tasks</th><th scope="col">Allow commands</th><th scope="col">Answer questions</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Claude Code</th><td><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><span class="yes">Yes</span></td><td><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><span class="yes">Yes</span></td><td><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><span class="yes">Yes</span></td></tr>
+        <tr><th scope="row">OpenCode</th><td><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><span class="yes">Yes</span></td><td><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><span class="yes">Yes</span></td><td><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><span class="yes">Yes</span></td></tr>
+        <tr><th scope="row">Codex</th><td><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><span class="yes">Yes</span></td><td><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><span class="yes">Yes</span></td><td class="no">In its terminal</td></tr>
+        <tr><th scope="row">Pi</th><td><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><span class="yes">Yes</span></td><td class="no">Doesn't ask</td><td class="no">In its terminal</td></tr>
+      </tbody>
+    </table>
+    <p class="after">Any other terminal agent, such as Gemini CLI or Aider, runs in a worktree's terminal but doesn't appear in Tasks.</p>
+    <p class="after">Not sure you need it? See <a href="docs/compare.html">when to use VibeTree, and when to use something else</a>.</p>
+  </div>
+</section>
+
+<section class="faq band">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div id="faq">
+      <details open><summary>Where does my code go?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>VibeTree runs on your computer and has no cloud service. Your agents still talk to their own providers. The desktop app asks once whether it may share <a href="docs/telemetry.html">anonymous usage</a>, and never sends code or prompts.</p></details>
+      <details><summary>Is it free?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. It's open source under the MIT license. You use the agents and subscriptions you already have.</p></details>
+      <details><summary>Why does my Mac block it?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>Apple hasn't notarized it yet. Try to open it once, then click Open Anyway in System Settings > Privacy &amp; Security.</p></details>
+      <details><summary>What is a worktree?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>A second folder for the same git repository, on its own branch. VibeTree makes one for each task, so agents can work at the same time without overwriting each other.</p></details>
+      <details><summary>Can I use it from my phone?<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></summary><p>Partly. Run the server where your code is, then scan its QR code to get worktrees, terminals and diffs in the browser. Tasks is only in the desktop app for now. <a href="docs/server.html">Set up the server</a></p></details>
+    </div>
+  </div>
+</section>
+<section class="grow" id="contribute">
+  <div class="wrap">
+    <div class="words">
+      <h2>Help it grow</h2>
+      <p>VibeTree is free, open source and built in the open. A star helps other people find it. Fixes and ideas are welcome too, from a typo to a whole feature.</p>
+      <div class="acts">
+        <a class="btn" id="star-link" href="https://github.com/sahithvibudhi/vibe-tree"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></svg><span>Star it on GitHub</span></a>
+        <a class="btn plain" href="https://github.com/sahithvibudhi/vibe-tree/blob/main/CONTRIBUTING.md">Start contributing</a>
+      </div>
+      <p class="news">To hear about new releases, choose Watch, then Custom, then Releases on GitHub.</p>
+    </div>
+    <svg id="star-tree" viewBox="0 0 460 440" aria-hidden="true"></svg>
+  </div>
+  <svg class="foothill" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50Q300 0 640 60T1200 20V161H0z" fill="var(--far)"/><path d="M0 100Q420 40 1200 90V161H0z" fill="var(--near)"/></svg>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div id="sleeper"></div>
+    <p>Go and get some rest</p>
+    <a href="https://github.com/sahithvibudhi/vibe-tree">GitHub</a>
+    <a href="https://github.com/sahithvibudhi/vibe-tree/releases">Releases</a>
+    <a href="docs/">Docs</a>
+    <a href="https://github.com/sahithvibudhi/vibe-tree/blob/main/LICENSE">MIT license</a>
+  </div>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Where does my code go?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "VibeTree runs on your computer and has no cloud service. Your agents still talk to their own providers. The desktop app asks once whether it may share anonymous usage, and never sends code or prompts."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is it free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. It's open source under the MIT license. You use the agents and subscriptions you already have."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does my Mac block it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Apple hasn't notarized it yet. Try to open it once, then click Open Anyway in System Settings > Privacy & Security."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is a worktree?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A second folder for the same git repository, on its own branch. VibeTree makes one for each task, so agents can work at the same time without overwriting each other."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use it from my phone?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Partly. Run the server where your code is, then scan its QR code to get worktrees, terminals and diffs in the browser. Tasks is only in the desktop app for now. Set up the server"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "VibeTree",
+  "operatingSystem": "macOS, Windows, Linux",
+  "applicationCategory": "DeveloperApplication",
+  "description": "One screen for all your coding agents. Each task runs in its own git worktree.",
+  "url": "https://sahithvibudhi.github.io/vibe-tree/",
+  "downloadUrl": "https://github.com/sahithvibudhi/vibe-tree/releases/latest",
+  "license": "https://opensource.org/licenses/MIT",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="module" src="js/site.js"></script>
+</body>
+</html>
