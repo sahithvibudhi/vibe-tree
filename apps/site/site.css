@@ -77,7 +77,7 @@ h3 {
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(40px, 5.2vw, 68px);
+  font-size: clamp(40px, 3.7vw, 54px);
   letter-spacing: -0.015em;
 }
 h2 {
@@ -87,6 +87,14 @@ h2 {
 h3 {
   font-size: 22px;
   line-height: 1.2;
+}
+h1 span {
+  display: block;
+}
+@media (min-width: 1001px) {
+  h1 {
+    white-space: nowrap;
+  }
 }
 p {
   margin: 0;
@@ -678,6 +686,91 @@ nav a:not(.brand):hover {
   animation: pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s backwards;
 }
 
+.trees {
+  padding-bottom: 0;
+}
+.graph {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+}
+.graph li {
+  --rise: 48px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 210px;
+  gap: 20px;
+  align-items: center;
+  min-height: 58px;
+  padding: 10px 0 10px 68px;
+}
+.graph li + li {
+  border-top: 1px solid var(--line);
+}
+.graph li::before,
+.graph li::after {
+  content: '';
+  position: absolute;
+  border: 0 solid var(--working);
+}
+.graph li::before {
+  left: 13px;
+  top: calc(var(--rise) * -1);
+  width: 26px;
+  height: calc(50% + var(--rise));
+  border-width: 0 0 3px 3px;
+  border-bottom-left-radius: 18px;
+}
+.graph li::after {
+  left: 32px;
+  top: calc(50% - 9px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--working);
+}
+.graph .you + li {
+  --rise: 30px;
+}
+.graph .you::before {
+  display: none;
+}
+.graph .you::after {
+  left: 6px;
+}
+.graph .needs::after {
+  background: var(--attention);
+}
+.graph b {
+  font-size: 18px;
+}
+.graph code {
+  font-size: 14.5px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.graph .on span,
+.graph .done span {
+  color: var(--working);
+}
+.graph .needs span {
+  color: var(--attention);
+  font-weight: 600;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 3vw, 44px);
+  margin-top: 44px;
+}
+.facts p {
+  color: var(--soft);
+  margin-top: 6px;
+  max-width: 44ch;
+}
+.facts a {
+  color: var(--ink);
+}
 .how ol {
   list-style: none;
   counter-reset: step;
@@ -1172,7 +1265,7 @@ footer a:hover {
 }
 @media (max-width: 700px) {
   h1 {
-    font-size: clamp(36px, 10.6vw, 44px);
+    font-size: clamp(34px, 10vw, 42px);
   }
   .band {
     padding-block: 60px;
@@ -1243,6 +1336,16 @@ footer a:hover {
   }
   .cols,
   .duo,
+  .graph li {
+    --rise: 68px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    padding: 13px 0 13px 60px;
+  }
+  .graph .you + li {
+    --rise: 46px;
+  }
+  .facts,
   .how ol,
   .own {
     grid-template-columns: minmax(0, 1fr);

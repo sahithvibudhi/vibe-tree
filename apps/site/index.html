@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VibeTree - One screen for all your coding agents</title>
-<meta name="description" content="See which of your coding agents needs you, and answer from one list. Works with Claude Code, Codex, OpenCode and Pi, each task in its own git worktree. Free and open source.">
+<title>VibeTree - Run coding agents in parallel, see which one needs you</title>
+<meta name="description" content="Run Claude Code, Codex, OpenCode and Pi in parallel, each task in its own git worktree. See which one needs you and answer from one list. Free and open source.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://sahithvibudhi.github.io/vibe-tree/">
 <meta name="theme-color" content="#a9bcab" media="(prefers-color-scheme: light)">
@@ -12,8 +12,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sahithvibudhi.github.io/vibe-tree/">
 <meta property="og:site_name" content="VibeTree">
-<meta property="og:title" content="VibeTree - One screen for all your coding agents">
-<meta property="og:description" content="See which of your coding agents needs you, and answer from one list. Works with Claude Code, Codex, OpenCode and Pi, each task in its own git worktree. Free and open source.">
+<meta property="og:title" content="VibeTree - Run coding agents in parallel, see which one needs you">
+<meta property="og:description" content="Run Claude Code, Codex, OpenCode and Pi in parallel, each task in its own git worktree. See which one needs you and answer from one list. Free and open source.">
 <meta property="og:image" content="https://sahithvibudhi.github.io/vibe-tree/social-card.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -36,8 +36,8 @@
     </nav>
     <div class="stage">
       <div class="pitch">
-        <h1>One screen for all your coding agents</h1>
-        <p>Give each agent a task and carry on. VibeTree puts the ones that need you at the top, so you can answer without hunting for the right terminal.</p>
+        <h1><span>Run coding agents in parallel.</span> <span>See which one needs you.</span></h1>
+        <p>Give each agent a task in its own git worktree. VibeTree puts the ones waiting on you at the top, so you can answer without hunting for the right terminal.</p>
         <div class="paste">
           <pre aria-hidden="true">Install VibeTree on this computer for me. It's a free, open source desktop app that shows all my coding agents on one screen: https://github.com/sahithvibudhi/vibe-tree</pre>
           <div><a href="#install">Read all of it</a><button class="btn" data-copy id="copy-hero"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy install prompt</span></button></div>
@@ -65,6 +65,25 @@
   </div>
 </section>
 
+<section class="trees band" id="worktrees">
+  <div class="wrap">
+    <h2>A worktree for every task</h2>
+    <p class="lead">A worktree is a second folder of the same git repository, on its own branch. VibeTree makes one per task, so your agents can all work at once.</p>
+    <ul class="graph" aria-label="Five folders of one repository, each on its own branch">
+      <li class="you"><b>main</b><code>acme-shop</code><span>Your own work</span></li>
+      <li class="on"><b>retry-failed-webhooks</b><code>acme-shop-retry-failed-webhooks</code><span>Claude Code is working</span></li>
+      <li class="needs"><b>cap-discounts-at-100</b><code>acme-shop-cap-discounts-at-100</code><span>Codex needs you</span></li>
+      <li class="on"><b>export-sales-report</b><code>acme-shop-export-sales-report</code><span>OpenCode is working</span></li>
+      <li class="done"><b>upgrade-stripe-sdk</b><code>acme-shop-upgrade-stripe-sdk</code><span>Pi is done</span></li>
+    </ul>
+    <div class="facts">
+      <div><h3>No overwritten files</h3><p>Agents never edit the same copy, and none of them touches the folder you work in.</p></div>
+      <div><h3>One branch to review</h3><p>Merge one task, send another back or throw a third away. The rest carry on.</p></div>
+      <div><h3>Ready to run</h3><p>Install packages or copy your .env into each new worktree with a <a href="docs/hooks.html">setup script</a>.</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="how band" id="how">
   <div class="wrap">
     <h2>How it works</h2>
@@ -81,7 +100,7 @@
     <div class="film">
       <div>
         <h2>Now with real agents</h2>
-        <p class="lead">Four Claude Code sessions in one repository, with the waiting cut out. Each has its own branch, folder and terminal, so they never touch each other's files or yours.</p>
+        <p class="lead">Four Claude Code sessions in one repository, working in parallel, with the waiting cut out.</p>
       </div>
       <video class="shot" id="film" src="demo.mp4" poster="demo-poster.jpg" width="1202" height="752" muted loop playsinline controls preload="metadata" aria-label="VibeTree running four Claude Code tasks: starting them, answering a question, allowing a command, then a terminal, a diff and the finished count"></video>
     </div>
