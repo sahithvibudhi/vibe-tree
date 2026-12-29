@@ -1334,8 +1334,6 @@ footer a:hover {
   .say {
     transform: scale(1.35);
   }
-  .cols,
-  .duo,
   .graph li {
     --rise: 68px;
     grid-template-columns: minmax(0, 1fr);
@@ -1345,6 +1343,8 @@ footer a:hover {
   .graph .you + li {
     --rise: 46px;
   }
+  .cols,
+  .duo,
   .facts,
   .how ol,
   .own {
