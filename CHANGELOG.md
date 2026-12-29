@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 - Tasks format what agents write: replies, plans and review summaries show headings, lists, tables, code and links
 - Tasks are listed under their project, with what needs you first. Projects fold, and finished tasks are tucked away under each one
 - Before you remove a worktree, the app says how many uncommitted changes would be lost
+- `vibetree worktrees remove` refuses to discard uncommitted changes unless you add `--force`
 
 ### Fixed
 - Removing a worktree no longer deletes a branch whose commits aren't merged or pushed. The branch is kept, and the app and the command line say so
