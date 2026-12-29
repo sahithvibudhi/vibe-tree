@@ -280,6 +280,56 @@ The agent command gets a one click launch button in every terminal of the projec
 | Cmd/Ctrl+B | Toggle the sidebar (desktop) |
 | ? | Show shortcuts (web) |
 
+## Telemetry
+
+The desktop app asks once whether it may share anonymous usage. Nothing is sent unless you choose Share.
+
+### What is sent
+
+A small summary when you quit VibeTree, and once more when the date changes while it is open. This is all of it:
+
+```
+{
+  "event": "usage",
+  "distinct_id": "a random ID made on your machine",
+  "uuid": "a random ID for this summary",
+  "timestamp": "2026-01-05T12:00:00Z",
+  "properties": {
+    "$process_person_profile": false,
+    "$geoip_disable": true,
+    "app_version": "0.4.0",
+    "os": "darwin",
+    "arch": "arm64",
+    "active_minutes": 90,
+    "max_parallel_terminals": 4
+  }
+}
+```
+
+The timestamp holds only the date; the time is always noon. An active minute is one where VibeTree is in front and the computer was used in the last five minutes. The project's public PostHog key goes along with each summary.
+
+If you turn sharing off later, one last event called `telemetry_off` is sent, with the same random ID, version and system but no usage. It lets us tell opting out apart from no longer using VibeTree. Choosing No thanks when first asked sends nothing.
+
+We use it to learn how many people use VibeTree, for how long, and whether they come back.
+
+### What is never sent
+
+Code, prompts, terminal output, commands, file paths, repository or branch names, emails, usernames, or anything from your agents' accounts.
+
+### Turn it off
+
+| How | What happens |
+|---|---|
+| Settings, General, Share anonymous usage | Sends one last event, then stops. The random ID and any unsent summary are deleted from your machine. |
+| VIBETREE_TELEMETRY=0 | Never sends or asks, whatever the setting says. |
+| DO_NOT_TRACK=1 | The same. |
+
+An app opened from the Dock or a start menu may not see variables set in your shell. Use the setting there.
+
+### Where it goes
+
+To PostHog, on its servers in the US, with IP addresses discarded. The web app, the standalone server, the CLI and development builds send nothing. The code is in posthog.ts and telemetry.ts.
+
 ## Troubleshooting
 
 The short list of things that go wrong, and the fix for each.
