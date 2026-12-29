@@ -3,7 +3,7 @@
 
 # VibeTree
 
-**One screen for all your coding agents.**
+**Run coding agents in parallel. See which one needs you.**
 
 VibeTree shows what's waiting on you across Claude Code, Codex, OpenCode and Pi.<br>
 Each task runs in its own git worktree.
