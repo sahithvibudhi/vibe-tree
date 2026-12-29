@@ -90,12 +90,13 @@ Note: Removing a worktree also deletes its branch, even if it was never merged. 
 
 ## When to use VibeTree
 
-VibeTree is for running several coding agents at once and answering them from one list. If that isn't your day, something simpler may suit you better.
+VibeTree is a desktop app for managing git worktrees and the coding agents working in them. If that's more than you need, something simpler may suit you better.
 
 ### Use VibeTree if
 
 - you keep losing track of which terminal is waiting for you
 - you use more than one of Claude Code, Codex, OpenCode and Pi
+- you want to create, switch and review worktrees without typing git commands
 - you want a desktop app on Windows or Linux as well as macOS
 
 ### Skip it if
@@ -109,16 +110,37 @@ VibeTree is for running several coding agents at once and answering them from on
 
 | Tool | Runs on | Agents | Choose it when |
 |---|---|---|---|
-| VibeTree | macOS, Windows, Linux | Claude Code, Codex, OpenCode, Pi | You mix agents and want to answer them from one list |
+| VibeTree | macOS, Windows, Linux | Claude Code, Codex, OpenCode, Pi | You want to manage worktrees and the agents in them from one app |
 | Plain terminals | Anywhere | Any | You run one or two agents and don't mind switching |
+| Worktrunk | Your terminal, on macOS, Linux and Windows | Any command line agent | You want to manage worktrees with short commands |
+| Treq | macOS, Windows, Linux | Claude Code, Codex, Cursor, Copilot, Devin, Gemini | Your branches build on each other, or you want GitHub issues and pull requests in the app |
+| GitButler | macOS, Windows, Linux | Coding agents, through hooks or a skill | You want a full git client, with agents sharing one folder |
 | Claude Code agent view | Your terminal | Claude Code | Claude Code is the only agent you use |
 | Claude Squad | Your terminal, with tmux and gh | Claude Code, Codex, Gemini, Aider and others | You want to stay in the terminal and use the keyboard |
 | Conductor | macOS | Claude Code, Codex, Cursor, OpenCode and others | You're on a Mac and want to open and merge pull requests in the app |
 | Paradev | macOS, Linux (experimental), and phones | Any command line agent | You want pull requests, a browser preview and a phone app in one place |
 
-All of them can give each task its own git worktree. In plain terminals you make it yourself with `git worktree add`. Agents listed for VibeTree are the ones that appear in Tasks; any other terminal agent runs in a worktree's terminal.
+Most of them can give each task its own git worktree. Treq uses Jujutsu workspaces instead, and GitButler keeps every agent in one folder. In plain terminals you make worktrees yourself with `git worktree add`. Agents listed for VibeTree are the ones that appear in Tasks; any other terminal agent runs in a worktree's terminal.
 
-Checked against each project's own documentation on December 26, 2026. If something is out of date, tell us.
+### VibeTree vs Worktrunk
+
+Both manage git worktrees and run setup scripts. Worktrunk is a command line tool: `wt switch` moves between worktrees, and `wt merge` squashes, merges and cleans up in one command. Its list can also mark which agents are waiting.
+
+VibeTree is a desktop app. You see every worktree, its terminal and its diff in one window, and can answer an agent without opening its terminal. It doesn't merge for you.
+
+### VibeTree vs Treq
+
+Treq is built around stacks: when one branch changes, it rebases the ones on top. It also handles GitHub issues and pull requests in the app. It does this with Jujutsu, which it sets up beside git in your repository.
+
+VibeTree uses plain git worktrees and suits tasks that don't depend on each other. Its Tasks list puts the agents that need you at the top.
+
+### VibeTree vs GitButler
+
+GitButler is a git client where several branches are active in one folder. Agents share the same files and installed packages, so there is less to set up, but they can run into each other's changes.
+
+VibeTree gives each agent its own folder. That takes more disk space and setup, but one agent's half-finished files stay out of another's way.
+
+Checked against each project's own documentation in December 2026. If something is out of date, tell us.
 
 ## Run the server anywhere
 
