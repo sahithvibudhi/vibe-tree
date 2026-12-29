@@ -1,6 +1,6 @@
 # VibeTree
 
-> One screen for all your coding agents. A free, MIT licensed desktop app that shows which of your Claude Code, Codex, OpenCode and Pi tasks need you, with a web app and CLI. Any other terminal agent, such as Gemini CLI or Aider, runs in a worktree's terminal.
+> Run coding agents in parallel, each task in its own git worktree, and see which one needs you. A free, MIT licensed desktop app that shows which of your Claude Code, Codex, OpenCode and Pi tasks need you, with a web app and CLI. Any other terminal agent, such as Gemini CLI or Aider, runs in a worktree's terminal.
 
 VibeTree gives every agent its own git worktree: an isolated checkout with its own branch and a persistent terminal, so several agents can work on one repository without touching each other's files. Sessions live on a local server and survive reloads and reconnects. Everything runs on the user's machine; there is no cloud component. The desktop app shares anonymous usage only if the user agrees, and never sends code or prompts.
 
