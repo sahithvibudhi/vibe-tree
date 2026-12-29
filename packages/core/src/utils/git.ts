@@ -2,6 +2,7 @@ import { spawn } from 'child_process';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import {
+  BranchRemoval,
   Worktree,
   GitStatus,
   WorktreeAddResult,
@@ -10,6 +11,7 @@ import {
 } from '../types';
 import { formatGitError, parseWorktrees, parseGitStatus } from './git-parser';
 import { runWorktreeHookIfPresent } from './worktree-hooks';
+import { describeBranchRemoval } from './worktree-list';
 
 /**
  * Execute a git command and return the output
@@ -184,11 +186,47 @@ export async function addWorktree(
 }
 
 /**
- * Remove a git worktree and optionally its branch
+ * Count the commits that only this branch holds: no other branch, remote
+ * branch or tag reaches them, so deleting the branch would lose them
+ */
+export async function countUnmergedCommits(
+  projectPath: string,
+  branchName: string
+): Promise<number> {
+  const output = await executeGitCommand(
+    [
+      'rev-list',
+      '--count',
+      `refs/heads/${branchName}`,
+      '--not',
+      `--exclude=${branchName}`,
+      '--branches',
+      '--remotes',
+      '--tags'
+    ],
+    projectPath
+  );
+  return Number(output.trim());
+}
+
+async function removeBranch(projectPath: string, branchName: string): Promise<BranchRemoval> {
+  try {
+    const unmergedCommits = await countUnmergedCommits(projectPath, branchName);
+    if (unmergedCommits > 0) return { status: 'kept', unmergedCommits };
+
+    await executeGitCommand(['branch', '-D', branchName], projectPath);
+    return { status: 'deleted' };
+  } catch (error) {
+    return { status: 'failed', error: (error as Error).message };
+  }
+}
+
+/**
+ * Remove a git worktree, and its branch unless that would lose commits
  * @param projectPath - Path to the main git repository
  * @param worktreePath - Path to the worktree to remove
- * @param branchName - Name of the branch to delete
- * @returns Result indicating success and any warnings
+ * @param branchName - Branch of the worktree
+ * @returns What happened to the branch, and any warnings
  */
 export async function removeWorktree(
   projectPath: string,
@@ -203,32 +241,24 @@ export async function removeWorktree(
     worktreePath,
     branch: branchName
   });
-  const hookWarning =
-    hook && !hook.ok
-      ? `pre-remove hook ${hook.timedOut ? 'timed out' : `exited with code ${hook.exitCode}`}`
-      : undefined;
 
   try {
-    // First remove the worktree
     await executeGitCommand(['worktree', 'remove', worktreePath, '--force'], projectPath);
-
-    try {
-      // Then try to delete the branch
-      await executeGitCommand(['branch', '-D', branchName], projectPath);
-      return { success: true, warning: hookWarning, hook };
-    } catch (branchError) {
-      // If branch deletion fails, still consider it success since worktree was removed
-      console.warn('Failed to delete branch but worktree was removed:', branchError);
-      const warning = `Worktree removed but failed to delete branch: ${branchError}`;
-      return {
-        success: true,
-        warning: hookWarning ? `${warning}; ${hookWarning}` : warning,
-        hook
-      };
-    }
   } catch (error) {
     throw new Error(`Failed to remove worktree: ${error}`);
   }
+
+  const branch = await removeBranch(projectPath, branchName);
+
+  const warnings: string[] = [];
+  if (branch.status !== 'deleted') warnings.push(describeBranchRemoval(branchName, branch));
+  if (hook && !hook.ok) {
+    warnings.push(
+      `pre-remove hook ${hook.timedOut ? 'timed out' : `exited with code ${hook.exitCode}`}`
+    );
+  }
+
+  return { success: true, branch, warning: warnings.join('; ') || undefined, hook };
 }
 
 /**

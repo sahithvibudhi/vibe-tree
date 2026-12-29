@@ -71,8 +71,15 @@ export interface WorktreeAddResult {
   hook?: HookResult;
 }
 
+/** What happened to a worktree's branch when the worktree was removed */
+export type BranchRemoval =
+  | { status: 'deleted' }
+  | { status: 'kept'; unmergedCommits: number }
+  | { status: 'failed'; error: string };
+
 export interface WorktreeRemoveResult {
   success: boolean;
+  branch: BranchRemoval;
   warning?: string;
   hook?: HookResult;
 }
