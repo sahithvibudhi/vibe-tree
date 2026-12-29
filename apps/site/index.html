@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VibeTree - Run coding agents in parallel, see which one needs you</title>
-<meta name="description" content="Run Claude Code, Codex, OpenCode and Pi in parallel, each task in its own git worktree. See which one needs you and answer from one list. Free and open source.">
+<meta name="description" content="Manage multiple coding agents and their git worktrees in one free, open source desktop app. Run Claude Code, Codex, OpenCode and Pi in parallel and see which one needs you.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://sahithvibudhi.github.io/vibe-tree/">
 <meta name="theme-color" content="#a9bcab" media="(prefers-color-scheme: light)">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://sahithvibudhi.github.io/vibe-tree/">
 <meta property="og:site_name" content="VibeTree">
 <meta property="og:title" content="VibeTree - Run coding agents in parallel, see which one needs you">
-<meta property="og:description" content="Run Claude Code, Codex, OpenCode and Pi in parallel, each task in its own git worktree. See which one needs you and answer from one list. Free and open source.">
+<meta property="og:description" content="Manage multiple coding agents and their git worktrees in one free, open source desktop app. Run Claude Code, Codex, OpenCode and Pi in parallel and see which one needs you.">
 <meta property="og:image" content="https://sahithvibudhi.github.io/vibe-tree/social-card.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -81,6 +81,24 @@
       <div><h3>One branch to review</h3><p>Merge one task, send another back or throw a third away. The rest carry on.</p></div>
       <div><h3>Ready to run</h3><p>Install packages or copy your .env into each new worktree with a <a href="docs/hooks.html">setup script</a>.</p></div>
     </div>
+  </div>
+</section>
+
+<section class="manage band" id="manage">
+  <div class="wrap">
+    <div class="film">
+      <div>
+        <h2>Worktrees without the git commands</h2>
+        <p class="lead">VibeTree is a git worktree manager too. Press <kbd>Cmd/Ctrl+Shift+K</kbd>, name a branch, and its worktree opens with a terminal ready.</p>
+      </div>
+      <img class="shot" id="shot-worktrees" src="worktrees.webp" width="1960" height="1200" loading="lazy" alt="Five worktrees in the VibeTree sidebar with their changed file counts, and tests passing in the terminal of the selected one">
+    </div>
+    <div class="facts">
+      <div><h3>See them all</h3><p>The sidebar shows which worktrees have a terminal running, and how many files changed in each.</p></div>
+      <div><h3>Switch and carry on</h3><p>Terminals keep running when you move to another worktree. Click one, or step through them from the keyboard.</p></div>
+      <div><h3>Use any tool</h3><p>Run any terminal agent, or just your own commands. You can reach worktrees from <a href="docs/server.html">a browser or phone</a> too.</p></div>
+    </div>
+    <p class="after">Looking at other tools? See <a href="docs/compare.html">VibeTree next to Worktrunk, Treq and GitButler</a>.</p>
   </div>
 </section>
 
@@ -260,7 +278,7 @@ Ask me before you use sudo, and don't change any other settings.</pre><button cl
   "name": "VibeTree",
   "operatingSystem": "macOS, Windows, Linux",
   "applicationCategory": "DeveloperApplication",
-  "description": "Run coding agents in parallel, each task in its own git worktree, and see which one needs you.",
+  "description": "Desktop app to manage multiple coding agents and their git worktrees. Run agents in parallel, each task in its own worktree, and see which one needs you.",
   "url": "https://sahithvibudhi.github.io/vibe-tree/",
   "downloadUrl": "https://github.com/sahithvibudhi/vibe-tree/releases/latest",
   "license": "https://opensource.org/licenses/MIT",
