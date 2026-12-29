@@ -771,6 +771,24 @@ nav a:not(.brand):hover {
 .facts a {
   color: var(--ink);
 }
+.manage {
+  padding-bottom: 0;
+}
+.manage .after {
+  margin-top: 36px;
+}
+.after a {
+  color: var(--ink);
+}
+kbd {
+  font:
+    0.84em 'JetBrains Mono',
+    monospace;
+  color: var(--ink);
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
 .how ol {
   list-style: none;
   counter-reset: step;
@@ -1399,6 +1417,11 @@ footer a:hover {
   .duo .shot {
     aspect-ratio: 5/4;
     object-fit: cover;
+  }
+  #shot-worktrees {
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 0 0;
   }
   #shot-changes {
     object-position: 78% 0;

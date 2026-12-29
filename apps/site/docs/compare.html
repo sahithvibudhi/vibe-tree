@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>When to use VibeTree, and alternatives - VibeTree Docs</title>
-<meta name="description" content="When VibeTree fits, and when plain terminals, Claude Code's agent view, Claude Squad, Conductor or Paradev fit better.">
+<title>VibeTree vs Worktrunk, Treq, GitButler and others - VibeTree Docs</title>
+<meta name="description" content="How VibeTree compares with Worktrunk, Treq, GitButler, Conductor, Claude Squad, Paradev and plain terminals for running coding agents in parallel, and when each fits better.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://sahithvibudhi.github.io/vibe-tree/docs/compare.html">
 <meta name="theme-color" content="#eff3ee" media="(prefers-color-scheme: light)">
@@ -12,8 +12,8 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://sahithvibudhi.github.io/vibe-tree/docs/compare.html">
 <meta property="og:site_name" content="VibeTree">
-<meta property="og:title" content="When to use VibeTree, and alternatives">
-<meta property="og:description" content="When VibeTree fits, and when plain terminals, Claude Code's agent view, Claude Squad, Conductor or Paradev fit better.">
+<meta property="og:title" content="VibeTree vs Worktrunk, Treq, GitButler and others">
+<meta property="og:description" content="How VibeTree compares with Worktrunk, Treq, GitButler, Conductor, Claude Squad, Paradev and plain terminals for running coding agents in parallel, and when each fits better.">
 <meta property="og:image" content="https://sahithvibudhi.github.io/vibe-tree/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="docs.css">
@@ -39,12 +39,13 @@
 
 <p class="crumb">docs / when to use it</p>
 <h1>When to use VibeTree</h1>
-<p class="lead">VibeTree is for running several coding agents at once and answering them from one list. If that isn't your day, something simpler may suit you better.</p>
+<p class="lead">VibeTree is a desktop app for managing git worktrees and the coding agents working in them. If that's more than you need, something simpler may suit you better.</p>
 
 <h2>Use VibeTree if</h2>
 <ul>
 <li>you keep losing track of which terminal is waiting for you</li>
 <li>you use more than one of Claude Code, Codex, OpenCode and Pi</li>
+<li>you want to create, switch and review worktrees without typing git commands</li>
 <li>you want a desktop app on Windows or Linux as well as macOS</li>
 </ul>
 
@@ -60,16 +61,31 @@
 <table class="compare">
 <thead><tr><th>Tool</th><th>Runs on</th><th>Agents</th><th>Choose it when</th></tr></thead>
 <tbody>
-<tr><td>VibeTree</td><td>macOS, Windows, Linux</td><td>Claude Code, Codex, OpenCode, Pi</td><td>You mix agents and want to answer them from one list</td></tr>
+<tr><td>VibeTree</td><td>macOS, Windows, Linux</td><td>Claude Code, Codex, OpenCode, Pi</td><td>You want to manage worktrees and the agents in them from one app</td></tr>
 <tr><td>Plain terminals</td><td>Anywhere</td><td>Any</td><td>You run one or two agents and don't mind switching</td></tr>
+<tr><td><a href="https://github.com/max-sixty/worktrunk">Worktrunk</a></td><td>Your terminal, on macOS, Linux and Windows</td><td>Any command line agent</td><td>You want to manage worktrees with short commands</td></tr>
+<tr><td><a href="https://github.com/tznc/treq">Treq</a></td><td>macOS, Windows, Linux</td><td>Claude Code, Codex, Cursor, Copilot, Devin, Gemini</td><td>Your branches build on each other, or you want GitHub issues and pull requests in the app</td></tr>
+<tr><td><a href="https://docs.gitbutler.com/ai-agents/parallel-agents">GitButler</a></td><td>macOS, Windows, Linux</td><td>Coding agents, through hooks or a skill</td><td>You want a full git client, with agents sharing one folder</td></tr>
 <tr><td><a href="https://code.claude.com/docs/en/agent-view">Claude Code agent view</a></td><td>Your terminal</td><td>Claude Code</td><td>Claude Code is the only agent you use</td></tr>
 <tr><td><a href="https://github.com/smtg-ai/claude-squad">Claude Squad</a></td><td>Your terminal, with tmux and gh</td><td>Claude Code, Codex, Gemini, Aider and others</td><td>You want to stay in the terminal and use the keyboard</td></tr>
 <tr><td><a href="https://www.conductor.build/docs">Conductor</a></td><td>macOS</td><td>Claude Code, Codex, Cursor, OpenCode and others</td><td>You're on a Mac and want to open and merge pull requests in the app</td></tr>
 <tr><td><a href="https://github.com/paradevai/paradev">Paradev</a></td><td>macOS, Linux (experimental), and phones</td><td>Any command line agent</td><td>You want pull requests, a browser preview and a phone app in one place</td></tr>
 </tbody>
 </table>
-<p>All of them can give each task its own git worktree. In plain terminals you make it yourself with <code>git worktree add</code>. Agents listed for VibeTree are the ones that appear in Tasks; any other terminal agent runs in a worktree's terminal.</p>
-<p>Checked against each project's own documentation on December 26, 2026. If something is out of date, <a href="https://github.com/sahithvibudhi/vibe-tree/issues">tell us</a>.</p>
+<p>Most of them can give each task its own git worktree. Treq uses Jujutsu workspaces instead, and GitButler keeps every agent in one folder. In plain terminals you make worktrees yourself with <code>git worktree add</code>. Agents listed for VibeTree are the ones that appear in Tasks; any other terminal agent runs in a worktree's terminal.</p>
+
+<h2>VibeTree vs Worktrunk</h2>
+<p>Both manage git worktrees and run setup scripts. Worktrunk is a command line tool: <code>wt switch</code> moves between worktrees, and <code>wt merge</code> squashes, merges and cleans up in one command. Its list can also mark which agents are waiting.</p>
+<p>VibeTree is a desktop app. You see every worktree, its terminal and its diff in one window, and can answer an agent without opening its terminal. It doesn't merge for you.</p>
+
+<h2>VibeTree vs Treq</h2>
+<p>Treq is built around stacks: when one branch changes, it rebases the ones on top. It also handles GitHub issues and pull requests in the app. It does this with Jujutsu, which it sets up beside git in your repository.</p>
+<p>VibeTree uses plain git worktrees and suits tasks that don't depend on each other. Its Tasks list puts the agents that need you at the top.</p>
+
+<h2>VibeTree vs GitButler</h2>
+<p>GitButler is a git client where several branches are active in one folder. Agents share the same files and installed packages, so there is less to set up, but they can run into each other's changes.</p>
+<p>VibeTree gives each agent its own folder. That takes more disk space and setup, but one agent's half-finished files stay out of another's way.</p>
+<p>Checked against each project's own documentation in December 2026. If something is out of date, <a href="https://github.com/sahithvibudhi/vibe-tree/issues">tell us</a>.</p>
 
 <div class="pager">
 <a href="workflow.html"><span class="dir">previous</span>Working with several agents</a>

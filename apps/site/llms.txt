@@ -1,6 +1,6 @@
 # VibeTree
 
-> Run coding agents in parallel, each task in its own git worktree, and see which one needs you. A free, MIT licensed desktop app that shows which of your Claude Code, Codex, OpenCode and Pi tasks need you, with a web app and CLI. Any other terminal agent, such as Gemini CLI or Aider, runs in a worktree's terminal.
+> A desktop app to manage multiple coding agents and their git worktrees. Run agents in parallel, each task in its own worktree, and see which one needs you. Free and MIT licensed. It shows which of your Claude Code, Codex, OpenCode and Pi tasks need you, with a web app and CLI. Any other terminal agent, such as Gemini CLI or Aider, runs in a worktree's terminal.
 
 VibeTree gives every agent its own git worktree: an isolated checkout with its own branch and a persistent terminal, so several agents can work on one repository without touching each other's files. Sessions live on a local server and survive reloads and reconnects. Everything runs on the user's machine; there is no cloud component. The desktop app shares anonymous usage only if the user agrees, and never sends code or prompts.
 
@@ -8,7 +8,7 @@ VibeTree gives every agent its own git worktree: an isolated checkout with its o
 
 - [Getting started](https://sahithvibudhi.github.io/vibe-tree/docs/): install on macOS, Windows, or Linux, open a project, start your first task
 - [Working with several agents](https://sahithvibudhi.github.io/vibe-tree/docs/workflow.html): split work into parallel tasks, answer agents from one list, review and merge each branch
-- [When to use it](https://sahithvibudhi.github.io/vibe-tree/docs/compare.html): when VibeTree fits, and when plain terminals, Claude Code agent view, Claude Squad, Conductor or Paradev fit better
+- [When to use it](https://sahithvibudhi.github.io/vibe-tree/docs/compare.html): when VibeTree fits, and how it compares with Worktrunk, Treq, GitButler, Conductor, Claude Squad, Paradev and plain terminals
 - [Run the server anywhere](https://sahithvibudhi.github.io/vibe-tree/docs/server.html): standalone server on a VM or home server, auth, phone pairing, remote access
 - [CLI](https://sahithvibudhi.github.io/vibe-tree/docs/cli.html): the vibetree command line client, commands, flags
 - [Worktree hooks](https://sahithvibudhi.github.io/vibe-tree/docs/hooks.html): post-create and pre-remove scripts, environment variables
