@@ -7,6 +7,7 @@ import {
   ShellWriteResult,
   ShellResizeResult,
   WorktreeAddResult,
+  WorktreeRemoveOptions,
   WorktreeRemoveResult,
   IDE
 } from '../types';
@@ -110,16 +111,18 @@ export interface CommunicationAdapter {
   addWorktree(projectPath: string, branchName: string): Promise<WorktreeAddResult>;
 
   /**
-   * Remove a git worktree and optionally its branch
+   * Remove a git worktree, and its branch unless that would lose commits
    * @param projectPath - Path to the main git repository
    * @param worktreePath - Path to the worktree to remove
-   * @param branchName - Name of the branch to delete
-   * @returns Result indicating success and any warnings
+   * @param branchName - Branch of the worktree
+   * @param options - Refuses to discard uncommitted changes unless forced
+   * @returns What happened to the branch, and any warnings
    */
   removeWorktree(
     projectPath: string,
     worktreePath: string,
-    branchName: string
+    branchName: string,
+    options?: WorktreeRemoveOptions
   ): Promise<WorktreeRemoveResult>;
 
   /**
@@ -183,7 +186,8 @@ export abstract class BaseAdapter implements CommunicationAdapter {
   abstract removeWorktree(
     projectPath: string,
     worktreePath: string,
-    branchName: string
+    branchName: string,
+    options?: WorktreeRemoveOptions
   ): Promise<WorktreeRemoveResult>;
 
   abstract detectIDEs(): Promise<IDE[]>;

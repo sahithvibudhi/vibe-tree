@@ -19,6 +19,7 @@ import type {
   Worktree,
   GitStatus,
   WorktreeAddResult,
+  WorktreeRemoveOptions,
   WorktreeRemoveResult,
   ChangedFile,
   ChangeSet,
@@ -179,10 +180,11 @@ export const backend = {
     removeWorktree: async (
       projectPath: string,
       worktreePath: string,
-      branchName: string
+      branchName: string,
+      options?: WorktreeRemoveOptions
     ): Promise<WorktreeRemoveResult> => {
       const adapter = await getAdapter();
-      return adapter.removeWorktree(projectPath, worktreePath, branchName);
+      return adapter.removeWorktree(projectPath, worktreePath, branchName, options);
     },
     status: async (worktreePath: string): Promise<GitStatus[]> => {
       const adapter = await getAdapter();

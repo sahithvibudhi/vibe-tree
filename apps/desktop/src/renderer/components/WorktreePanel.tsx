@@ -336,7 +336,8 @@ export function WorktreePanel({
         const result = await backend.git.removeWorktree(
           projectPath,
           worktreeToDelete.path,
-          branchName
+          branchName,
+          { force: true }
         );
 
         if (!result.hook) {

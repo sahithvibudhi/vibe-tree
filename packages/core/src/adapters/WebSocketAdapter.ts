@@ -19,6 +19,7 @@ import type {
   ShellWriteResult,
   ShellResizeResult,
   WorktreeAddResult,
+  WorktreeRemoveOptions,
   WorktreeRemoveResult,
   IDE
 } from '../types';
@@ -317,9 +318,15 @@ export class WebSocketAdapter extends BaseAdapter {
   async removeWorktree(
     projectPath: string,
     worktreePath: string,
-    branchName: string
+    branchName: string,
+    options?: WorktreeRemoveOptions
   ): Promise<WorktreeRemoveResult> {
-    return this.sendMessage('git:worktree:remove', { projectPath, worktreePath, branchName });
+    return this.sendMessage('git:worktree:remove', {
+      projectPath,
+      worktreePath,
+      branchName,
+      ...options
+    });
   }
 
   async detectIDEs(): Promise<IDE[]> {

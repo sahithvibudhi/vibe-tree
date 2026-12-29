@@ -4,7 +4,7 @@ import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { IPty, Task } from '@vibetree/core';
+import type { IPty, Task, WorktreeRemoveOptions } from '@vibetree/core';
 import { createVibeTreeServer, type VibeTreeServer } from '../server';
 import type { ServerConfig } from '../config';
 
@@ -158,6 +158,42 @@ describe('websocket API', () => {
     expect(diff).toContain('+hello');
     ws.close();
   });
+
+  it.each(['WebSocket', 'REST'])(
+    'discards uncommitted changes over %s only with force',
+    async (api) => {
+      const repo = path.join(worktree, 'repo');
+      const login = path.join(worktree, 'repo-login');
+      const identity = ['-c', 'user.name=Test', '-c', 'user.email=test@example.com'];
+      fs.mkdirSync(repo);
+      for (const args of [
+        ['init', '-b', 'main'],
+        [...identity, 'commit', '--allow-empty', '-m', 'initial'],
+        ['worktree', 'add', '-b', 'login', login]
+      ]) {
+        execFileSync('git', args, { cwd: repo, stdio: 'pipe' });
+      }
+      fs.writeFileSync(path.join(login, 'draft.txt'), 'draft');
+
+      const ws = await connect(port);
+      const remove = async (options: WorktreeRemoveOptions) => {
+        const payload = { projectPath: repo, worktreePath: login, branchName: 'login', ...options };
+        if (api === 'WebSocket') return request(ws, 'git:worktree:remove', payload);
+        const response = await fetch(`http://127.0.0.1:${port}/api/git/worktree`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return response.json();
+      };
+
+      expect((await remove({})).error).toContain('1 uncommitted change');
+      expect(fs.existsSync(login)).toBe(true);
+      expect(await remove({ force: true })).toMatchObject({ success: true });
+      expect(fs.existsSync(login)).toBe(false);
+      ws.close();
+    }
+  );
 
   it('starts a shell and forwards output', async () => {
     const ws = await connect(port);

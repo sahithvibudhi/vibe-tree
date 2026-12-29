@@ -553,7 +553,8 @@ export function setupWebSocketHandlers(wss: WebSocketServer, services: Services)
                 await removeWorktree(
                   message.payload.projectPath,
                   message.payload.worktreePath,
-                  message.payload.branchName
+                  message.payload.branchName,
+                  { force: message.payload.force === true }
                 )
               );
             } catch (error) {

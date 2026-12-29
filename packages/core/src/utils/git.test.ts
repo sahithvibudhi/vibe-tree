@@ -3,6 +3,7 @@ import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import type { WorktreeRemoveOptions } from '../types';
 import { addWorktree, listWorktrees, removeWorktree, validateProjects } from './git';
 
 const git = (cwd: string, ...args: string[]) =>
@@ -59,8 +60,37 @@ describe('removeWorktree', () => {
     worktree = (await addWorktree(dirs.repo, 'feature/login')).path;
   });
 
-  const remove = () => removeWorktree(dirs.repo, worktree, 'feature/login');
+  const remove = (options?: WorktreeRemoveOptions) =>
+    removeWorktree(dirs.repo, worktree, 'feature/login', options);
   const branches = () => git(dirs.repo, 'branch', '--format=%(refname:short)').trim().split('\n');
+
+  it('refuses to discard uncommitted changes, before running the hook', async () => {
+    const hooks = path.join(dirs.repo, '.vibetree/hooks');
+    fs.mkdirSync(hooks, { recursive: true });
+    fs.writeFileSync(path.join(hooks, 'pre-remove'), '#!/bin/sh\ntouch hook-ran\n', {
+      mode: 0o755
+    });
+    fs.writeFileSync(path.join(worktree, 'draft.txt'), 'draft');
+
+    await expect(remove()).rejects.toThrow(/^Worktree has 1 uncommitted change\./);
+    expect(fs.readdirSync(worktree)).not.toContain('hook-ran');
+    expect(fs.existsSync(path.join(worktree, 'draft.txt'))).toBe(true);
+    expect(branches()).toContain('feature/login');
+  });
+
+  it('discards uncommitted changes when forced', async () => {
+    fs.writeFileSync(path.join(worktree, 'draft.txt'), 'draft');
+
+    expect((await remove({ force: true })).success).toBe(true);
+    expect(fs.existsSync(worktree)).toBe(false);
+  });
+
+  it('removes a worktree whose folder is already gone', async () => {
+    fs.rmSync(worktree, { recursive: true });
+
+    expect((await remove()).branch).toEqual({ status: 'deleted' });
+    expect(await listWorktrees(dirs.repo)).toHaveLength(1);
+  });
 
   it('deletes a branch without commits of its own', async () => {
     expect(await remove()).toMatchObject({ branch: { status: 'deleted' }, warning: undefined });
