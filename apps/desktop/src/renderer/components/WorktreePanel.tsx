@@ -12,7 +12,13 @@ import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
 import { Check, Plus, RefreshCw, Trash2, Clock } from 'lucide-react';
 import { BranchLine } from '@vibetree/ui';
-import { sortWorktrees, worktreeLabel, type Worktree } from '@vibetree/core';
+import {
+  branchName as branchNameOf,
+  describeBranchRemoval,
+  sortWorktrees,
+  worktreeLabel,
+  type Worktree
+} from '@vibetree/core';
 import { useToast } from './ui/use-toast';
 import { isProtectedBranch } from '../utils/worktree';
 import { DeletionReportingDialog } from './DeletionReportingDialog';
@@ -261,6 +267,12 @@ export function WorktreePanel({
 
     setWorktreeToDelete(worktree);
     setShowDeleteDialog(true);
+
+    // An agent may have edited files since the sidebar last counted them
+    backend.git
+      .status(worktree.path)
+      .then(({ length }) => setChangeCounts((counts) => ({ ...counts, [worktree.path]: length })))
+      .catch(() => {});
   };
 
   const updateDeletionStep = (index: number, updates: Partial<(typeof deletionSteps)[0]>) => {
@@ -275,7 +287,7 @@ export function WorktreePanel({
     if (!worktreeToDelete) return;
 
     // Store branch and path for the deletion dialog
-    const branchName = (worktreeToDelete.branch ?? '').replace('refs/heads/', '');
+    const branchName = branchNameOf(worktreeToDelete) ?? '';
     const worktreePath = worktreeToDelete.path;
     setDeletionBranchName(branchName);
     setDeletionWorktreePath(worktreePath);
@@ -343,18 +355,13 @@ export function WorktreePanel({
 
         updateDeletionStep(2, { status: 'success' });
 
-        const branchWarning =
-          result.warning && result.warning.includes('failed to delete branch')
-            ? result.warning
-            : undefined;
-        if (branchWarning) {
-          updateDeletionStep(3, {
-            status: 'error',
-            error: branchWarning
-          });
-        } else {
-          updateDeletionStep(3, { status: 'success' });
-        }
+        const branchOutcome = describeBranchRemoval(branchName, result.branch);
+        updateDeletionStep(
+          3,
+          result.branch.status === 'failed'
+            ? { status: 'error', error: branchOutcome }
+            : { status: 'success', message: branchOutcome }
+        );
       } catch (error) {
         updateDeletionStep(1, { status: 'error' });
         updateDeletionStep(2, {
@@ -381,6 +388,8 @@ export function WorktreePanel({
       setWorktreeToDelete(null);
     }
   };
+
+  const uncommittedChanges = worktreeToDelete ? (changeCounts[worktreeToDelete.path] ?? 0) : 0;
 
   return (
     <div
@@ -525,21 +534,25 @@ export function WorktreePanel({
           <DialogHeader>
             <DialogTitle>Delete Worktree</DialogTitle>
             <DialogDescription>
-              This will permanently delete the worktree and branch. This action cannot be undone.
+              This deletes the worktree folder. Its branch is deleted too, unless it has commits
+              that aren&apos;t merged or pushed.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
             {worktreeToDelete && (
               <div className="bg-destructive/10 border border-destructive/20 rounded-md p-4">
                 <p className="text-sm">
-                  <strong>Branch:</strong> {worktreeToDelete.branch?.replace('refs/heads/', '')}
+                  <strong>Branch:</strong> {branchNameOf(worktreeToDelete)}
                 </p>
                 <p className="text-sm">
                   <strong>Path:</strong> {worktreeToDelete.path}
                 </p>
-                <p className="text-sm text-destructive mt-2">
-                  Both the worktree directory and git branch will be permanently deleted.
-                </p>
+                {uncommittedChanges > 0 && (
+                  <p role="alert" className="text-sm text-destructive mt-2">
+                    {uncommittedChanges} uncommitted{' '}
+                    {uncommittedChanges === 1 ? 'change' : 'changes'} will be lost.
+                  </p>
+                )}
               </div>
             )}
           </div>

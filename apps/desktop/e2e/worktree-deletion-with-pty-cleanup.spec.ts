@@ -192,6 +192,37 @@ test.describe('Worktree Deletion with PTY Cleanup', () => {
     expect(branches).not.toContain('test-branch');
   });
 
+  test('keeps an unmerged branch and warns about uncommitted changes', async () => {
+    execSync('git commit -q --allow-empty -m "Unmerged work"', { cwd: testWorktreePath });
+
+    await electronApp.evaluate(async ({ dialog }, repoPath) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [repoPath] });
+    }, dummyRepoPath);
+    await page.getByRole('button', { name: 'Open Project Folder' }).click();
+
+    const row = page.locator('button[data-worktree-branch="test-branch"]');
+    await expect(row).toBeVisible({ timeout: 15000 });
+    fs.writeFileSync(path.join(testWorktreePath, 'draft.txt'), 'draft');
+    await row.hover();
+    await row.locator('..').getByTestId('delete-worktree-button').click();
+
+    await expect(page.getByText('1 uncommitted change will be lost.')).toBeVisible();
+    await page.getByRole('button', { name: 'Delete Permanently' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Deletion Complete' })).toBeVisible({
+      timeout: 10000
+    });
+    await expect(
+      page.getByText("Kept branch test-branch: 1 commit isn't merged or pushed")
+    ).toBeVisible();
+    await page.getByTestId('deletion-dialog-close-button').click();
+
+    await expect(row).toHaveCount(0);
+    expect(fs.existsSync(testWorktreePath)).toBe(false);
+    const subject = execSync('git log -1 --format=%s test-branch', { cwd: dummyRepoPath });
+    expect(subject.toString().trim()).toBe('Unmerged work');
+  });
+
   test('should report errors in deletion dialog if PTY cleanup fails', async () => {
     test.setTimeout(90000);
 
