@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Getting started - VibeTree Docs</title>
-<meta name="description" content="Install VibeTree, open a project, create a worktree, and launch your first agent.">
+<meta name="description" content="Install VibeTree, open a project, and start your first task.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://sahithvibudhi.github.io/vibe-tree/docs/">
 <meta name="theme-color" content="#eff3ee" media="(prefers-color-scheme: light)">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://sahithvibudhi.github.io/vibe-tree/docs/">
 <meta property="og:site_name" content="VibeTree">
 <meta property="og:title" content="Getting started - VibeTree Docs">
-<meta property="og:description" content="Install VibeTree, open a project, create a worktree, and launch your first agent.">
+<meta property="og:description" content="Install VibeTree, open a project, and start your first task.">
 <meta property="og:image" content="https://sahithvibudhi.github.io/vibe-tree/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="docs.css">
@@ -24,6 +24,7 @@
 <a class="wordmark" href="../index.html"><span class="glyph">&gt;_</span>VibeTree</a>
 <p class="group">Start</p>
 <a class="item active" href="index.html">Getting started</a>
+<a class="item" href="workflow.html">Working with several agents</a>
 <a class="item" href="compare.html">When to use it</a>
 <a class="item" href="server.html">Run the server anywhere</a>
 <p class="group">Reference</p>
@@ -54,19 +55,19 @@
 <h2>Open a project</h2>
 <p>Launch VibeTree and pick any git repository with <strong>Open Project Folder</strong>. Projects open as tabs in the titlebar, so you can keep several open at once.</p>
 
-<h2>Create a worktree</h2>
-<p>Press the <code>+</code> button in the Worktrees sidebar, or <code>Cmd/Ctrl+Shift+K</code>, and name a branch. VibeTree runs <code>git worktree add</code> and opens an isolated checkout with its own terminal. Create one worktree per task or per agent; they never touch each other's files.</p>
+<h2>Start your first task</h2>
+<p>Open <strong>Tasks</strong>, write what you want done and choose Claude Code, Codex, OpenCode or Pi. VibeTree makes a branch and worktree for it, and the agent starts. When it needs you, the task moves to the top of the list.</p>
+<p>Ready for more than one? See <a href="workflow.html">working with several agents</a>.</p>
 
-<h2>Launch an agent</h2>
-<p>Type your agent command in the terminal, for example <code>claude</code>, <code>codex</code>, or <code>aider</code>. To make it one click, save it as the project's agent preset: open project settings and set the agent command, which is stored in <code>.vibetree/config.json</code> and shared with your team.</p>
-<p>The sidebar shows each worktree's state while agents run: a green dot for a live session, a badge with the changed file count, and a ding when an agent asks a question or finishes.</p>
+<h2>Use another agent</h2>
+<p>Gemini CLI, Aider and other terminal agents don't appear in Tasks. Create a worktree with <code>+</code> in the Worktrees sidebar or <code>Cmd/Ctrl+Shift+K</code>, then type the agent's command in its terminal.</p>
 
 <h2>Review and ship</h2>
-<p>Switch to the <strong>Changes</strong> view to see the diff beside the terminal. Click a file and send a note straight back to the agent as its next prompt. When the work is good, commit and push from the same terminal.</p>
+<p>Press <strong>Open terminal</strong> on the task, then switch to <strong>Changes</strong> to see everything it changed since it left main. To ask for more, go back to the task and tell the agent what to do next. When the work is good, commit and push from the terminal.</p>
 
 <div class="pager">
 <span></span>
-<a href="compare.html" style="text-align:right"><span class="dir">next</span>When to use it</a>
+<a href="workflow.html" style="text-align:right"><span class="dir">next</span>Working with several agents</a>
 </div>
 </main>
 </div>

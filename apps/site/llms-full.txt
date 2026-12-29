@@ -31,18 +31,62 @@ Download the AppImage or deb from the latest release.
 
 Launch VibeTree and pick any git repository with Open Project Folder. Projects open as tabs in the titlebar, so you can keep several open at once.
 
-### Create a worktree
+### Start your first task
 
-Press the `+` button in the Worktrees sidebar, or `Cmd/Ctrl+Shift+K`, and name a branch. VibeTree runs `git worktree add` and opens an isolated checkout with its own terminal. Create one worktree per task or per agent; they never touch each other's files.
+Open Tasks, write what you want done and choose Claude Code, Codex, OpenCode or Pi. VibeTree makes a branch and worktree for it, and the agent starts. When it needs you, the task moves to the top of the list.
 
-### Launch an agent
+Ready for more than one? See working with several agents.
 
-Type your agent command in the terminal, for example `claude`, `codex`, or `aider`. To make it one click, save it as the project's agent preset: open project settings and set the agent command, which is stored in `.vibetree/config.json` and shared with your team.
-The sidebar shows each worktree's state while agents run: a green dot for a live session, a badge with the changed file count, and a ding when an agent asks a question or finishes.
+### Use another agent
+
+Gemini CLI, Aider and other terminal agents don't appear in Tasks. Create a worktree with `+` in the Worktrees sidebar or `Cmd/Ctrl+Shift+K`, then type the agent's command in its terminal.
 
 ### Review and ship
 
-Switch to the Changes view to see the diff beside the terminal. Click a file and send a note straight back to the agent as its next prompt. When the work is good, commit and push from the same terminal.
+Press Open terminal on the task, then switch to Changes to see everything it changed since it left main. To ask for more, go back to the task and tell the agent what to do next. When the work is good, commit and push from the terminal.
+
+## Working with several agents
+
+Running agents in parallel works best when each one has a small, separate job. This is a simple way to do it with VibeTree.
+
+### Split the work
+
+Pick tasks that don't depend on each other and mostly touch different files. Worktrees stop agents overwriting each other, but two branches that change the same lines will still conflict when you merge.
+
+- Good together: fix a webhook retry, add a report export, update the invoice tests
+- Better one after the other: rename a shared type, then build a feature that uses it
+
+Start with two or three. Add more when you can keep up with the reviews.
+
+### Write a clear task
+
+Say what should change, where, and how the agent can tell it's done. Keep it on one line, because every new line starts another task.
+
+```
+Retry failed webhooks up to 3 times with a growing delay, in src/webhooks.js. Add tests and make sure they all pass.
+```
+
+### Start them from Tasks
+
+Write one line per task and choose an agent. Each task gets its own branch, worktree and terminal.
+
+If VibeTree offers to connect the agent, press Connect so its questions show up in Tasks. If new worktrees need packages or an `.env` file, add a post-create hook so agents don't get stuck on setup.
+
+### Answer what needs you
+
+Tasks that need you move to the top of their project, including those whose agent has finished its turn. You can allow commands there for Claude Code, Codex and OpenCode, and answer questions for Claude Code and OpenCode. Codex and Pi ask their questions in the terminal.
+
+### Review each branch
+
+Press Open terminal on the task, then switch to Changes to read everything it changed since it left main. If something isn't right, go back to the task and tell the agent what to do next. Press Mark done when you're happy with it.
+
+### Merge one at a time
+
+Commit the work on its branch, merge it, and run your tests before merging the next. If another task is still running, ask its agent to bring in the latest main.
+
+Marking a task done keeps its worktree. To remove one, point at it in the Worktrees sidebar and click the trash icon.
+
+Note: Removing a worktree also deletes its branch, even if it was never merged. Merge or push anything you want to keep first.
 
 ## When to use VibeTree
 
@@ -235,6 +279,56 @@ The agent command gets a one click launch button in every terminal of the projec
 | Cmd/Ctrl+Alt+Up/Down | Previous or next worktree |
 | Cmd/Ctrl+B | Toggle the sidebar (desktop) |
 | ? | Show shortcuts (web) |
+
+## Telemetry
+
+The desktop app asks once whether it may share anonymous usage. Nothing is sent unless you choose Share.
+
+### What is sent
+
+A small summary when you quit VibeTree, and once more when the date changes while it is open. This is all of it:
+
+```
+{
+  "event": "usage",
+  "distinct_id": "a random ID made on your machine",
+  "uuid": "a random ID for this summary",
+  "timestamp": "2026-01-05T12:00:00Z",
+  "properties": {
+    "$process_person_profile": false,
+    "$geoip_disable": true,
+    "app_version": "0.4.0",
+    "os": "darwin",
+    "arch": "arm64",
+    "active_minutes": 90,
+    "max_parallel_terminals": 4
+  }
+}
+```
+
+The timestamp holds only the date; the time is always noon. An active minute is one where VibeTree is in front and the computer was used in the last five minutes. The project's public PostHog key goes along with each summary.
+
+If you turn sharing off later, one last event called `telemetry_off` is sent, with the same random ID, version and system but no usage. It lets us tell opting out apart from no longer using VibeTree. Choosing No thanks when first asked sends nothing.
+
+We use it to learn how many people use VibeTree, for how long, and whether they come back.
+
+### What is never sent
+
+Code, prompts, terminal output, commands, file paths, repository or branch names, emails, usernames, or anything from your agents' accounts.
+
+### Turn it off
+
+| How | What happens |
+|---|---|
+| Settings, General, Share anonymous usage | Sends one last event, then stops. The random ID and any unsent summary are deleted from your machine. |
+| VIBETREE_TELEMETRY=0 | Never sends or asks, whatever the setting says. |
+| DO_NOT_TRACK=1 | The same. |
+
+An app opened from the Dock or a start menu may not see variables set in your shell. Use the setting there.
+
+### Where it goes
+
+To PostHog, on its servers in the US, with IP addresses discarded. The web app, the standalone server, the CLI and development builds send nothing. The code is in posthog.ts and telemetry.ts.
 
 ## Troubleshooting
 

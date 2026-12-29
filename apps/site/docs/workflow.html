@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with several agents - VibeTree Docs</title>
+<meta name="description" content="Split work into parallel tasks, answer agents from one list, then review and merge each branch.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://sahithvibudhi.github.io/vibe-tree/docs/workflow.html">
+<meta name="theme-color" content="#eff3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sahithvibudhi.github.io/vibe-tree/docs/workflow.html">
+<meta property="og:site_name" content="VibeTree">
+<meta property="og:title" content="Working with several agents - VibeTree Docs">
+<meta property="og:description" content="Split work into parallel tasks, answer agents from one list, then review and merge each branch.">
+<meta property="og:image" content="https://sahithvibudhi.github.io/vibe-tree/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<div class="layout">
+<aside>
+<a class="wordmark" href="../index.html"><span class="glyph">&gt;_</span>VibeTree</a>
+<p class="group">Start</p>
+<a class="item" href="index.html">Getting started</a>
+<a class="item active" href="workflow.html">Working with several agents</a>
+<a class="item" href="compare.html">When to use it</a>
+<a class="item" href="server.html">Run the server anywhere</a>
+<p class="group">Reference</p>
+<a class="item" href="cli.html">CLI</a>
+<a class="item" href="hooks.html">Worktree hooks</a>
+<a class="item" href="config.html">Configuration</a>
+<a class="item" href="telemetry.html">Telemetry</a>
+<p class="group">Help</p>
+<a class="item" href="troubleshooting.html">Troubleshooting</a>
+</aside>
+<main>
+
+<p class="crumb">docs / working with several agents</p>
+<h1>Working with several agents</h1>
+<p class="lead">Running agents in parallel works best when each one has a small, separate job. This is a simple way to do it with VibeTree.</p>
+
+<h2>Split the work</h2>
+<p>Pick tasks that don't depend on each other and mostly touch different files. Worktrees stop agents overwriting each other, but two branches that change the same lines will still conflict when you merge.</p>
+<ul>
+<li><strong>Good together:</strong> fix a webhook retry, add a report export, update the invoice tests</li>
+<li><strong>Better one after the other:</strong> rename a shared type, then build a feature that uses it</li>
+</ul>
+<p>Start with two or three. Add more when you can keep up with the reviews.</p>
+
+<h2>Write a clear task</h2>
+<p>Say what should change, where, and how the agent can tell it's done. Keep it on one line, because every new line starts another task.</p>
+<pre class="wrap"><code>Retry failed webhooks up to 3 times with a growing delay, in src/webhooks.js. Add tests and make sure they all pass.</code></pre>
+
+<h2>Start them from Tasks</h2>
+<p>Write one line per task and choose an agent. Each task gets its own branch, worktree and terminal.</p>
+<p>If VibeTree offers to connect the agent, press <strong>Connect</strong> so its questions show up in Tasks. If new worktrees need packages or an <code>.env</code> file, add a <a href="hooks.html">post-create hook</a> so agents don't get stuck on setup.</p>
+
+<h2>Answer what needs you</h2>
+<p>Tasks that need you move to the top of their project, including those whose agent has finished its turn. You can allow commands there for Claude Code, Codex and OpenCode, and answer questions for Claude Code and OpenCode. Codex and Pi ask their questions in the terminal.</p>
+
+<h2>Review each branch</h2>
+<p>Press <strong>Open terminal</strong> on the task, then switch to <strong>Changes</strong> to read everything it changed since it left main. If something isn't right, go back to the task and tell the agent what to do next. Press <strong>Mark done</strong> when you're happy with it.</p>
+
+<h2>Merge one at a time</h2>
+<p>Commit the work on its branch, merge it, and run your tests before merging the next. If another task is still running, ask its agent to bring in the latest main.</p>
+<p>Marking a task done keeps its worktree. To remove one, point at it in the Worktrees sidebar and click the trash icon.</p>
+<div class="note"><p>Removing a worktree also deletes its branch, even if it was never merged. Merge or push anything you want to keep first.</p></div>
+
+<div class="pager">
+<a href="index.html"><span class="dir">previous</span>Getting started</a>
+<a href="compare.html" style="text-align:right"><span class="dir">next</span>When to use it</a>
+</div>
+</main>
+</div>
+</body>
+</html>
