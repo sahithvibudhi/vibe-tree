@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { branchName, sortWorktrees, worktreeLabel } from './worktree-list';
+import { branchName, describeBranchRemoval, sortWorktrees, worktreeLabel } from './worktree-list';
 
 const worktree = (branch: string, head = 'abcdef1234567890') => ({
   path: `/w/${head}`,
@@ -25,5 +25,19 @@ describe('worktree list', () => {
     ];
     expect(sortWorktrees(list).map(worktreeLabel)).toEqual([trunk, 'alpha', 'zeta']);
     expect(worktreeLabel(list[0])).toBe('zeta');
+  });
+});
+
+describe('describeBranchRemoval', () => {
+  it.each([
+    [{ status: 'deleted' }, 'Deleted branch login'],
+    [{ status: 'kept', unmergedCommits: 1 }, "Kept branch login: 1 commit isn't merged or pushed"],
+    [
+      { status: 'kept', unmergedCommits: 3 },
+      "Kept branch login: 3 commits aren't merged or pushed"
+    ],
+    [{ status: 'failed', error: 'in use' }, 'Could not delete branch login: in use']
+  ] as const)('describes %o', (removal, text) => {
+    expect(describeBranchRemoval('login', removal)).toBe(text);
   });
 });

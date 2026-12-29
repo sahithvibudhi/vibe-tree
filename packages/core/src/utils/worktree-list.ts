@@ -1,4 +1,4 @@
-import type { Worktree } from '../types';
+import type { BranchRemoval, Worktree } from '../types';
 
 const TRUNKS = ['main', 'master'];
 
@@ -9,6 +9,20 @@ export function branchName({ branch }: Pick<Worktree, 'branch'>): string | null 
 
 export function worktreeLabel(worktree: Worktree): string {
   return branchName(worktree) ?? `detached (${worktree.head.substring(0, 8)})`;
+}
+
+/** Says what happened to a branch after its worktree was removed */
+export function describeBranchRemoval(name: string, removal: BranchRemoval): string {
+  switch (removal.status) {
+    case 'deleted':
+      return `Deleted branch ${name}`;
+    case 'kept': {
+      const count = removal.unmergedCommits;
+      return `Kept branch ${name}: ${count} commit${count === 1 ? " isn't" : "s aren't"} merged or pushed`;
+    }
+    case 'failed':
+      return `Could not delete branch ${name}: ${removal.error}`;
+  }
 }
 
 /** Trunk first, then alphabetical */
