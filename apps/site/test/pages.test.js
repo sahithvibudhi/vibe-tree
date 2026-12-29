@@ -36,6 +36,43 @@ for (const page of pages) {
   });
 }
 
+const docs = pages.filter((page) => page.startsWith('docs/'));
+const menuOf = (page) =>
+  [...read(page).matchAll(/<a class="item(?: active)?" href="([^"]+)">(.*?)<\/a>/g)].map(
+    ([, href, label]) => ({ href, label })
+  );
+
+test('every docs page has the same menu, with a link to each page', () => {
+  const menu = menuOf('docs/index.html');
+  assert.deepEqual(menu.map(({ href }) => `docs/${href}`).sort(), [...docs].sort());
+  for (const page of docs) {
+    assert.deepEqual(menuOf(page), menu, page);
+    const [, active] = read(page).match(/<a class="item active" href="([^"]+)"/);
+    assert.equal(`docs/${active}`, page);
+  }
+});
+
+test('previous and next follow the order of the menu', () => {
+  const order = menuOf('docs/index.html').map(({ href }) => href);
+  order.forEach((href, index) => {
+    const pager = read(`docs/${href}`).split('<div class="pager">')[1];
+    const links = [...pager.matchAll(/<a href="([^"]+)"/g)].map(([, link]) => link);
+    assert.deepEqual(links, [order[index - 1], order[index + 1]].filter(Boolean), href);
+  });
+});
+
+test('search engines and agents are told about every docs page', () => {
+  const full = read('llms-full.txt');
+  for (const page of docs) {
+    const url = `https://sahithvibudhi.github.io/vibe-tree/${page.replace('index.html', '')}`;
+    assert.ok(read('sitemap.xml').includes(`<loc>${url}</loc>`), `sitemap.xml: ${url}`);
+    assert.ok(read('llms.txt').includes(`(${url})`), `llms.txt: ${url}`);
+    for (const [, heading] of read(page).matchAll(/<h[123]>(.*?)<\/h[123]>/g)) {
+      assert.ok(full.includes(`# ${text(heading)}\n`), `llms-full.txt: ${heading}`);
+    }
+  }
+});
+
 test('the install steps use the same Homebrew command everywhere', () => {
   const readme = read('../../README.md');
   for (const source of [prompt, home, read('docs/index.html'), read('llms-full.txt'), readme]) {
