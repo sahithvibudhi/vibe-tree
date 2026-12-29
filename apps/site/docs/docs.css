@@ -181,6 +181,9 @@ pre code {
   font-size: 14px;
   line-height: 1.7;
 }
+pre.wrap {
+  white-space: pre-wrap;
+}
 pre .c {
   color: var(--muted);
 }
