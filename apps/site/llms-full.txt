@@ -220,6 +220,7 @@ vibetree run  ["prompt"]        # start a session, launch the preset agent, send
 | --server <url> | Server URL. Defaults to $VIBETREE_SERVER or http://localhost:3002. |
 | --token <token> | Auth token for servers with auth enabled. Also read from $VIBETREE_TOKEN. |
 | --agent <cmd> | Override the project's agent command. Applies to run only. |
+| --force | Discard uncommitted changes. Applies to worktrees remove only, which refuses without it. |
 | --delay <seconds> | Boot delay before sending the prompt. Default 4. |
 
 ### Example
