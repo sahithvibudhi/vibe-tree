@@ -59,6 +59,9 @@ it('reports a kept branch as a completed deletion', async () => {
   await deleteWith({ status: 'kept', unmergedCommits: 2 });
   await screen.findByRole('dialog', { name: 'Deletion Complete' });
   screen.getByText("Kept branch login: 2 commits aren't merged or pushed");
+  expect(backend.git.removeWorktree).toHaveBeenCalledWith('/code/web', '/code/web-login', 'login', {
+    force: true
+  });
 });
 
 it('reports a branch that could not be deleted', async () => {

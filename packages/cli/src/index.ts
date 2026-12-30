@@ -10,7 +10,8 @@ import {
   WebSocketAdapter,
   type AgentStates,
   type ProjectConfig,
-  type Worktree
+  type Worktree,
+  type WorktreeRemoveResult
 } from '@vibetree/core';
 
 // The shared adapter targets the browser WebSocket global; ws is API
@@ -23,13 +24,15 @@ interface Flags {
   project?: string;
   agent?: string;
   delaySeconds: number;
+  force: boolean;
 }
 
 function parseArgs(argv: string[]): { positional: string[]; flags: Flags } {
   const flags: Flags = {
     server: process.env.VIBETREE_SERVER || 'http://localhost:3002',
     token: process.env.VIBETREE_TOKEN,
-    delaySeconds: 4
+    delaySeconds: 4,
+    force: false
   };
   const positional: string[] = [];
 
@@ -40,6 +43,7 @@ function parseArgs(argv: string[]): { positional: string[]; flags: Flags } {
     else if (arg === '--project') flags.project = argv[++i];
     else if (arg === '--agent') flags.agent = argv[++i];
     else if (arg === '--delay') flags.delaySeconds = Number(argv[++i]) || 4;
+    else if (arg === '--force') flags.force = true;
     else positional.push(arg);
   }
   return { positional, flags };
@@ -107,13 +111,19 @@ async function cmdWorktrees(sub: string, args: string[], flags: Flags): Promise<
   }
   if (sub === 'remove') {
     const branch = args[0];
-    if (!branch) throw new Error('usage: vibetree worktrees remove <branch> [--project <path>]');
+    if (!branch)
+      throw new Error('usage: vibetree worktrees remove <branch> [--force] [--project <path>]');
     const worktrees = await listWorktrees(flags);
     const target = worktrees.find((worktree) => branchName(worktree) === branch);
     if (!target) throw new Error(`no worktree for branch ${branch}`);
-    const result = await api<{ success: boolean; warning?: string }>(flags, '/api/git/worktree', {
+    const result = await api<WorktreeRemoveResult>(flags, '/api/git/worktree', {
       method: 'DELETE',
-      body: { projectPath: requireProject(flags), worktreePath: target.path, branchName: branch }
+      body: {
+        projectPath: requireProject(flags),
+        worktreePath: target.path,
+        branchName: branch,
+        force: flags.force
+      }
     });
     console.log(result.success ? `removed ${branch}` : 'remove failed');
     if (result.warning) console.warn(result.warning);
@@ -212,6 +222,7 @@ flags:
   --server <url>     server URL (default: $VIBETREE_SERVER or http://localhost:3002)
   --token <token>    auth token for servers with auth enabled ($VIBETREE_TOKEN)
   --agent <cmd>      override the project's agent command (run only)
+  --force            discard uncommitted changes (worktrees remove only)
   --delay <seconds>  boot delay before sending the prompt (default 4)
 `;
 

@@ -77,6 +77,11 @@ export type BranchRemoval =
   | { status: 'kept'; unmergedCommits: number }
   | { status: 'failed'; error: string };
 
+export interface WorktreeRemoveOptions {
+  /** Remove the worktree even if uncommitted changes in it would be lost */
+  force?: boolean;
+}
+
 export interface WorktreeRemoveResult {
   success: boolean;
   branch: BranchRemoval;

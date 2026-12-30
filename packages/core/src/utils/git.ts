@@ -6,6 +6,7 @@ import {
   Worktree,
   GitStatus,
   WorktreeAddResult,
+  WorktreeRemoveOptions,
   WorktreeRemoveResult,
   ProjectValidationResult
 } from '../types';
@@ -221,18 +222,35 @@ async function removeBranch(projectPath: string, branchName: string): Promise<Br
   }
 }
 
+async function assertNothingUncommitted(worktreePath: string): Promise<void> {
+  // A folder deleted outside VibeTree has nothing left to lose
+  if (!(await fs.stat(worktreePath).catch(() => null))) return;
+
+  const { length } = await getGitStatus(worktreePath);
+  if (length > 0) {
+    throw new Error(
+      `Worktree has ${length} uncommitted ${length === 1 ? 'change' : 'changes'}. ` +
+        'Commit first, or use --force to discard'
+    );
+  }
+}
+
 /**
  * Remove a git worktree, and its branch unless that would lose commits
  * @param projectPath - Path to the main git repository
  * @param worktreePath - Path to the worktree to remove
  * @param branchName - Branch of the worktree
+ * @param options - Refuses to discard uncommitted changes unless forced
  * @returns What happened to the branch, and any warnings
  */
 export async function removeWorktree(
   projectPath: string,
   worktreePath: string,
-  branchName: string
+  branchName: string,
+  { force = false }: WorktreeRemoveOptions = {}
 ): Promise<WorktreeRemoveResult> {
+  if (!force) await assertNothingUncommitted(worktreePath);
+
   // Per-project pre-remove hook (.vibetree/hooks/pre-remove): stop dev
   // servers, back up state, etc. Failure warns but never blocks removal -
   // the user asked to delete and a broken script should not hold that hostage

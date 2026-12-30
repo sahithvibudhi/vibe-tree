@@ -161,7 +161,9 @@ export function setupRestRoutes(app: Express, services: Services) {
   app.delete('/api/git/worktree', authService.requireAuth, async (req, res) => {
     try {
       res.json(
-        await removeWorktree(req.body.projectPath, req.body.worktreePath, req.body.branchName)
+        await removeWorktree(req.body.projectPath, req.body.worktreePath, req.body.branchName, {
+          force: req.body.force === true
+        })
       );
     } catch (error) {
       res.status(500).json({ error: (error as Error).message });
